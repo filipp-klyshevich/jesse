@@ -1,0 +1,241 @@
+\documentclass[10pt,a4paper]{article}
+
+% Packages
+\usepackage[a4paper,tmargin=0.8cm,lmargin=1.5cm,rmargin=1.5cm,bmargin=0.8cm]{geometry}
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fontspec}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{fontawesome5}
+\usepackage[hidelinks]{hyperref}
+\usepackage{parskip}
+\usepackage{array}
+\usepackage{setspace}
+\usepackage{multicol}
+
+% Background + Typography
+\definecolor{bgcolor}{HTML}{FCFCFC}
+\definecolor{maintextcolor}{HTML}{5C5C5C}
+\definecolor{titlecolor}{HTML}{163861}
+\definecolor{datecolor}{HTML}{163861}
+\definecolor{highlightcolor}{HTML}{000000}
+\definecolor{footnotecolor}{HTML}{A0A0A0}
+
+\pagecolor{bgcolor}
+\color{maintextcolor}
+
+
+% Fonts
+\setmainfont{Lato}
+\newfontfamily\titlefont{Glacial Indifference}
+\newfontfamily\subtitlefont{Arimo}
+
+% Formatting
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.25em}
+\renewcommand{\baselinestretch}{1.03}
+
+\titleformat{\section}
+{\titlefont\fontsize{15}{10}\bfseries\color{titlecolor}\addfontfeatures{LetterSpace=6}}
+{}
+{0em}
+{}
+[\vspace{-0.3em}\rule{\linewidth}{0.3pt}\vspace{0.1em}]
+
+\titlespacing{\section}{0pt}{2.1em}{0.3em}
+
+\newcommand{\jobtitle}[1]{
+    {\subtitlefont\fontsize{11}{16}\bfseries\color{highlightcolor}\addfontfeatures{LetterSpace=6} #1}
+}
+
+\newcommand{\companydate}[2]{
+    \hfill {\color{titlecolor}\textit {#2}}
+}
+
+\newcommand{\entry}[4]{
+    \jobtitle{#1} \companydate{}{#2}\\[-1.9em]
+    {\subtitlefont #3}
+    \begin{itemize}[leftmargin=2em, topsep=0.8em, itemsep=0.05em]
+        #4
+    \end{itemize}
+}
+
+\newcommand{\highlight}[1]{%
+    {\bfseries\color{highlightcolor}#1}%
+}
+
+\begin{document}
+
+
+% Header
+\begin{minipage}[t]{0.24\textwidth}
+    \vspace{0pt}
+    % Profile image
+
+    \begin{center}
+        \includegraphics[width=1.0\linewidth]{cv_icon.png}
+    \end{center}
+
+\end{minipage}
+\hspace{24pt}
+\hfill
+\begin{minipage}[t]{0.7\textwidth}
+    \vspace{18pt}
+
+    {\titlefont\bfseries\fontsize{30}{30}\selectfont\color{titlecolor}\addfontfeatures{LetterSpace=6}
+    FILIPP KLYSHEVICH}
+
+    \vspace{0.8em}
+
+    {\subtitlefont\fontsize{16}{30}\addfontfeatures{LetterSpace=8} MY-ADJUSTED-ROLE-L20}
+
+    \vspace{0.6em}    
+    \rule{\columnwidth}{0.3pt}
+    \vspace{-0.1em}
+
+    {\fontsize{9}{14}\selectfont
+
+    \noindent
+    \begin{minipage}[t]{0.44\linewidth}
+        \begin{tabular}{@{}l p{0.8\linewidth}@{}}
+            \faEnvelope & \href{mailto:filipp.klyshevich@gmail.com}{filipp.klyshevich@gmail.com} \\
+            \faPhone & +48 577 700 569 \\
+        \end{tabular}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.33\linewidth}
+        \begin{tabular}{@{}l p{0.8\linewidth}@{}}
+            \faMapMarker* & Warsaw, Poland \\
+            \faGlobe & Remote available \\
+        \end{tabular}
+    \end{minipage}
+    \hfill
+    \begin{minipage}[t]{0.22\linewidth}
+        \begin{tabular}{@{}l p{0.8\linewidth}@{}}
+            \faGithub & \href{https://github.com/FREEDINN3R}{GitHub} \\
+            \faLinkedin & \href{https://linkedin.com/in/filipp-klyshevich/}{LinkedIn} \\
+        \end{tabular}
+    \end{minipage}
+
+    }
+
+\end{minipage}
+
+\vspace{0.6em}
+
+
+% Professional Summary
+
+\section*{PROFESSIONAL SUMMARY}
+
+SUMMARY-INTRO-L320
+
+SUMMARY-MISSION-L180
+
+
+% Work Experience
+
+\section*{WORK EXPERIENCE}
+
+\entry
+{PAST-ROLE-N1-L30 | PAST-COMPANY-N1-L30}
+{PAST-DATE-N1-L18}
+{}
+{
+    \item PAST-RESULT-N11-L120
+    \item PAST-RESULT-N12-L120
+    \item PAST-RESULT-N13-L120
+    \item PAST-RESULT-N14-L120
+}
+
+\entry
+{PAST-ROLE-N2-L30 | PAST-COMPANY-N2-L30}
+{PAST-DATE-N2-L18}
+{}
+{
+    \item PAST-RESULT-N21-L120
+    \item PAST-RESULT-N22-L120
+    \item PAST-RESULT-N23-L120
+    \item PAST-RESULT-N24-L120
+}
+
+\entry
+{PAST-ROLE-N3-L30 | PAST-COMPANY-N3-L30}
+{PAST-DATE-N3-L18}
+{}
+{
+    \item PAST-RESULT-N31-L120
+    \item PAST-RESULT-N32-L120
+    \item PAST-RESULT-N33-L120
+    \item PAST-RESULT-N34-L120
+}
+
+\vspace{-6pt}
+
+
+% Education
+
+\section*{EDUCATION}
+
+\entry
+{Polish-Japanese Academy of Information Technology}
+{2022 -- 2026}
+{}
+{
+    \item Bachelor of Engineering of Information Management (GPA: 4.0)
+}
+
+
+% Skills & Languages
+
+\begin{minipage}[t]{0.66\textwidth}
+    \vspace{2pt}
+    
+    \section*{SKILLS}
+
+    \begin{multicols}{2}
+        \begin{itemize}[leftmargin=1.1em, itemsep=0.15em]
+            \item HARD-SKILL-N1-L24
+            \item HARD-SKILL-N2-L24
+            \item HARD-SKILL-N3-L24
+            \item HARD-SKILL-N4-L24
+            \item HARD-SKILL-N5-L24
+            \item HARD-SKILL-N6-L24
+            \item SOFT-SKILL-N1-L24
+            \item SOFT-SKILL-N2-L24
+            \item SOFT-SKILL-N3-L24
+            \item SOFT-SKILL-N4-L24
+            \item SOFT-SKILL-N5-L24
+            \item SOFT-SKILL-N6-L24
+        \end{itemize}
+    \end{multicols}
+
+\end{minipage}
+\hspace{48pt}
+\hfill
+\begin{minipage}[t]{0.24\textwidth}
+    \vspace{2pt}
+
+    \section*{LANGUAGES}
+
+    \begin{itemize}[leftmargin=1.1em, itemsep=0.15em]
+            \item English (C2)
+            \item Russian (C2)
+            \item Polish (B2)
+            \item Belarusian (B1)
+        \end{itemize}
+
+\end{minipage}
+
+\vfill
+
+
+% Footer
+
+{\tiny\color{footnotecolor}
+I agree to the processing of personal data provided in this document for realising the recruitment process pursuant to the Personal Data Protection Act of 10 May 2018 (Journal of Laws 2018, item 1000) and in agreement with Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation).
+}
+
+\end{document}

@@ -1,0 +1,38 @@
+Past experience max allowed years:
+Java Programmer / Developer: 2+ years
+HR: 1+ years
+Recruitment: 1+ years
+Administration: 1+ years
+
+Past work experiences:
+
+Human Resources Strategy Intern at Orange Polska; from 07/2025 to 09/2025
+- Conducted 30+ pulse-check interviews with foreign IT employees
+- Managed an internal Viva Engage community with a SharePoint website, used by 50+ expat employees, including Ukrainians, French, Germans, etc.
+- Established and mantained a knowledge base using SharePoint, with 20+ guides on onboarding, software usage, and internal communication
+- Developed and executed a 3-month onboarding process improvement project by defining project milestones, objectives, and implementation strategy
+- Delivered executive-level insight on foreign workforce strategy by analyzing 3 direct competitors, highlighting current onboarding bottlenecks, and proposing 10 actionable recommendations
+
+Technical Lead, Freelance; from 11/2025 to 5/2026
+- Recruited and onboarded a 3-person international team of programmers and artists through online sourcing, networking, and referrals
+- Conducted 10+ technical interviews and aptitude tests
+- Oversaw delivery of large-scale game modifications with 400,000 monthly active users
+- Successfully monetized the product and used the funds to further expand the team
+- Utilized Agile methodologies, coordinatedsprint planning, task allocation, bug tracking, and release management
+- Supervised long-term maintenance, compatibility updates, and feature releases
+
+Software Developer, Freelance; from 05/2023 to 11/2025
+- Built and maintained 3 Java-based game modifications, managing the full SDLC
+- Gained 5+ million total downloads through continuous feature development, community interactions, and online promotion
+- Ported the mods across 25+ game versions and 2 mod loaders, ensuring long-term compatibility and stable cross-platform performance
+- Collaborated with content creators and modpack managers on marketing and partnerships, contributing to a 200%+ increase in downloads
+- Continuously implemented performance improvements and bug fixes while maintaining high code quality and release stability
+
+President at Kaizen Debate Club (PJAIT); from 04/2024 to 10/2025
+- Founded a club in a challenging environment and led its growth into one of the largest student organizations at PJAIT
+- Led full recruitment cycle by sourcing talent across multiple channels, interviewing 10+ candidates, and successfully onboarding 4 new organizers
+- Organized 30+ successful workshops, hosting 400+ total students, with a member retention rate of >60%
+- Performed administrative duties for 3 semesters, ensuring correct scheduling, documentation, communication channels, and workshop materials
+- Maintained a strict data record system, documenting workshop minutes, attendance, and outcomes without errors across 3 semesters
+- Doubled the number of workshops by forming 2 organizational teams
+- Conducted 5+ meetings with university stakeholders, negotiated terms and conditions, and played a key role in securing recognition of club activity as internship credit

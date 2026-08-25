@@ -1,0 +1,133 @@
+\documentclass[11pt,a4paper]{article}
+
+% Layout
+\usepackage[a4paper,margin=0cm]{geometry}
+
+% Core packages
+\usepackage[dvipsnames]{xcolor}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{parskip}
+\usepackage{ragged2e}
+
+% Fonts
+\setmainfont{Lato}
+\newfontfamily\headerfont{Glacial Indifference}
+
+% Colors
+\definecolor{bgcolor}{HTML}{FCFCFC}
+\definecolor{maintextcolor}{HTML}{5C5C5C}
+\definecolor{headercolor}{HTML}{5892B6}
+\definecolor{headerhighlightcolor}{HTML}{285069}
+\definecolor{footnotecolor}{HTML}{A0A0A0}
+
+\pagecolor{bgcolor}
+\color{maintextcolor}
+
+% Formatting
+
+\pagestyle{empty}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+\renewcommand{\baselinestretch}{1.04}
+
+
+\begin{document}
+
+% Header
+\begin{tikzpicture}[remember picture,overlay]
+
+    % Background
+    \fill[headercolor]
+        (current page.north west)
+        rectangle
+        ([yshift=-5.1cm]current page.north east);
+
+    % Darker highlight
+    \fill[headerhighlightcolor]
+        ([xshift=-2.6cm]current page.north east)
+        rectangle
+        (current page.north east);
+
+    % Profile photo
+    \node[anchor=north east] at ([xshift=-1.3cm,yshift=-0.65cm]current page.north east)
+    {
+        \begin{tikzpicture}
+            \clip (0,0) circle (1.8cm);
+
+            \node at (0,0)
+            {\includegraphics[width=3.6cm]{assets/cover_icon.png}};
+
+            \draw[line width=1.2pt,white]
+            (0,0) circle (1.8cm);
+        \end{tikzpicture}
+    };
+
+    % Name
+    \node[
+        anchor=north west,
+        text width=12cm,
+        align=left
+    ]
+    at ([xshift=2cm,yshift=-1.25cm]current page.north west)
+    {%
+        {\headerfont
+        \fontsize{24}{28}\selectfont
+        \bfseries
+        \color{white}
+        \addfontfeatures{LetterSpace=4}
+        Filipp Klyshevich}
+
+        \vspace{0.45cm}
+
+        {\fontsize{11}{15}\selectfont
+        \color{white}
+        Warsaw, Poland\\
+        filipp.klyshevich@gmail.com\\
+        +48 577 700 569}
+    };
+
+\end{tikzpicture}
+
+
+% Date
+\begin{textblock*}{6cm}(2cm,6.4cm)
+    {\fontsize{10}{12}\color{DarkBlue}CURR-DATE-L14}
+\end{textblock*}
+
+\vspace*{6cm}
+
+
+% Title
+\begin{center}
+{\fontsize{22}{32}\selectfont Cover Letter}
+\end{center}
+
+\vspace{0.6cm}
+
+
+% Body
+\begin{minipage}{0.82\textwidth}
+
+{\justifying\setlength{\parindent}{0pt}\setlength{\parskip}{1.4em}\fontsize{11}{19}\selectfont
+
+COVER-LETTER-BODY-L1800}
+
+\end{minipage}
+
+\vfill
+
+
+% Footer
+
+{\tiny\color{footnotecolor}
+\begin{spacing}{1.2}
+I agree to the processing of personal data provided in this document for realising the recruitment process pursuant to the Personal Data Protection Act of 10 May 2018 (Journal of Laws 2018, item 1000) and in agreement with Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation).
+\end{spacing}
+\vspace{-0.5\baselineskip}
+}
+
+\end{document}
