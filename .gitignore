@@ -58,11 +58,8 @@ Desktop.ini
 
 # Project-specific generated files / folders
 .OUTPUT/
-.PAST APPLICATIONS/
 downloaded_files/
 __pycache__/
 
-candidate_exp.txt
-candidate_reqs.txt
-candidate_static_data.json
-recorded_job_ids.txt
+job_reqs.txt
+my_profile.txt

@@ -1,0 +1,111 @@
+\documentclass[11pt,a4paper]{article}
+
+% Packages
+\usepackage[a4paper,margin=0cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage[absolute,overlay]{textpos}
+\usepackage{ragged2e}
+\usepackage{roboto}
+\usepackage{eso-pic}
+
+\renewcommand{\familydefault}{\sfdefault}
+
+% Colors + formatting
+\definecolor{HeaderBlue}{HTML}{5892B6}
+\definecolor{DarkBlue}{HTML}{285069}
+
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+
+% Header background
+\AddToShipoutPictureBG*{%
+    \AtPageUpperLeft{%
+        \raisebox{-5.1cm}[0pt][0pt]{%
+            \color{HeaderBlue}\rule{\paperwidth}{5.1cm}%
+        }%
+    }%
+
+    \AtPageUpperLeft{%
+        \hspace*{\dimexpr\paperwidth-2.6cm\relax}%
+        \raisebox{-5.1cm}[0pt][0pt]{%
+            \color{DarkBlue}\rule{2.6cm}{5.1cm}%
+        }%
+    }%
+}
+
+
+% Header text
+\begin{textblock*}{12cm}(2cm,1.5cm)
+
+{\fontsize{24}{20}\selectfont\color{white}\addfontfeatures{LetterSpace=4}\textbf{Filipp Klyshevich}}
+
+\vspace{0.4cm}
+
+{\fontsize{11}{12}\color{white}Warsaw, Poland}
+
+\vspace{0.12cm}
+
+{\fontsize{11}{12}\color{white}filipp.klyshevich@gmail.com}
+
+\vspace{0.12cm}
+
+{\fontsize{11}{12}\color{white}+48 577 700 569}
+
+\end{textblock*}
+
+
+% Profile photo
+\begin{textblock*}{3.8cm}(16.3cm,0.6cm)
+\includegraphics[width=3.8cm,height=3.8cm]{assets/cover_icon.png}
+\end{textblock*}
+
+
+% Date
+\begin{textblock*}{6cm}(2cm,6.4cm)
+{\fontsize{10}{12}\color{DarkBlue}CURR-DATE-L14}
+\end{textblock*}
+
+\vspace*{6cm}
+
+
+% Title
+\begin{center}
+{\fontsize{22}{32}\selectfont Cover Letter}
+\end{center}
+
+\vspace{0.6cm}
+
+
+% Body
+\begin{minipage}{0.8\textwidth}
+\hspace*{2cm}
+\begin{minipage}{\linewidth}
+
+{\justifying\setlength{\parindent}{0pt}\setlength{\parskip}{1.4em}\fontsize{11}{19}\selectfont
+
+COVER-LETTER-BODY-L1800}
+
+\end{minipage}
+\end{minipage}
+
+
+% Footer
+\begin{textblock*}{17cm}(2cm,27.5cm)
+
+{\tiny\color{gray}
+I agree to the processing of personal data provided in this document for
+realising the recruitment process pursuant to the Personal Data Protection
+Act of 10 May 2018 (Journal of Laws 2018, item 1000) and in agreement with
+Regulation (EU) 2016/679 of the European Parliament and of the Council of
+27 April 2016 on the protection of natural persons with regard to the
+processing of personal data and on the free movement of such data, and
+repealing Directive 95/46/EC (General Data Protection Regulation).
+}
+
+\end{textblock*}
+
+\end{document}

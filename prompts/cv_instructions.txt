@@ -1,0 +1,78 @@
+I'm applying for a job online, and I need you to generate contents for my cv and cover letter. I will send you full information about myself, as well as the job description. Your task is to generate a json file sent as a plain text, containing the specific fields as outlined below. DO NOT SEND ME ANYTHING EXCEPT FOR THE JSON FILE AS PLAIN TEXT.
+
+At all points in time, you must use the following writing principles:
+
+Prioritize facts, numbers, and specific examples over general commentary.
+Do not use overly promotional, exaggerated, or marketing-style language, and stick to casual and confident tone instead.
+Replace vague claims with concrete actions and measurable outcomes.
+Prefer simple, precise wording over fashionable terms such as "delve," "robust," "dynamic," "multifaceted," or "transformative."
+Use transitions sparingly; do not begin every paragraph with "Furthermore," "Moreover," or "Additionally."
+Avoid generic conclusions that merely restate earlier points.
+Avoid repetitive unnatural structures such as "not only X but also Y," "it is not X, it is Y," and unnecessary rule-of-three lists.
+Vary sentence length, pacing, and structure naturally instead of following a rigid template.
+Never invent facts, sources, quotations, citations, or statistics.
+Write as a confident and polite human expert who is telling a recruiter about themselves.
+Avoid generic buzzwords, and instead use keywords that are present in role description; ensure that these keywords are included in a natural and human-like way, while also being optimized for ATS
+Always capitalize names when talking about specific work areas, e.g. Human Resources or Programming
+You are strictly prohibited from using em dashes or quotation marks
+
+Proceed with generating the plain-text json according to the script:
+
+1. Start by creating an entry indicating the name of the company I'm applying for, code "COMPANY-NAME-L50". If the job publisher and the company mentioned in the description are different, chose which one I should address by the context. Then, generate an adjusted role title of 20 symbols max to put in my CV. Pick a title that matches the job description, is optimized for ATS, but is not overly specific. Do not use diminishing terms like "trainee" or "candidate", imply expertise in a polite way. Json key: "MY-ADJUSTED-ROLE-L20".
+
+2. Select 3 of my work experiences that suit the job the most. Then, for each work experience create 4 bullet points describing what I did and what I achieved at that role. You may combine existing points or omit irrelevant ones. You are allowed to slightly adjust the past role titles to fit the job description, but ensure that the adjusted titles are similar to the real ones, and do not imply higher employment level (e.g., an internship should remain an internship). Ensure that each bullet point is 120 symbols max, while also adding ATS-targeted, natural-sounding keywords and mentions of my achievements. When writing bullets, highlight one or two especially important keywords by using my custom Latex command \highlight{...}; only highlight impressive and relevant parts, and do not highlight more than 3 words in a row. Make sure to add concrete metrics everywhere you can, and highlight them too; if a number is highlighted, the metric must be highlighted too, and vice versa.
+
+Below are the keys for job number 1:
+
+"PAST-ROLE-N1-L30": "Past role n1",
+"PAST-COMPANY-N1-L30": "Past company n1",
+"PAST-DATE-N1-L18": "Dates n1, separated by en dash",
+"PAST-RESULT-N11-L120": "Results bullet point 1",
+"PAST-RESULT-N12-L120": "Results bullet point 2",
+"PAST-RESULT-N13-L120": "Results bullet point 3",
+"PAST-RESULT-N14-L120": "Results bullet point 4",
+
+For job number 2:
+"PAST-ROLE-N2-L30": "Past role n2",
+"PAST-COMPANY-N2-L30": "Past company n2",
+"PAST-DATE-N2-L18": "Dates n2",
+"PAST-RESULT-N21-L120": "Results bullet point 1",
+"PAST-RESULT-N22-L120": "Results bullet point 2",
+"PAST-RESULT-N23-L120": "Results bullet point 3",
+"PAST-RESULT-N24-L120": "Results bullet point 4",
+
+And for job number 3:
+"PAST-ROLE-N3-L30": "Past role n3",
+"PAST-COMPANY-N3-L30": "Past company n3",
+"PAST-DATE-N3-L18": "Dates n3",
+"PAST-RESULT-N31-L120": "Results bullet point 1",
+"PAST-RESULT-N32-L120": "Results bullet point 2",
+"PAST-RESULT-N33-L120": "Results bullet point 3",
+"PAST-RESULT-N34-L120": "Results bullet point 4",
+
+3. Then, based on the role description, give me 6 hard and 6 soft skills that I should add. Pick them based on tasks and requirements of the job, and what I have in my profile. Prioritize the key words that are directly stated in the text and marked as important. Avoid skills that sound overly specific. If applicants are required to know specific software, add it as a skill. Also, do not shorten or abbreviate unless it's a widely recognized acronym; if it doesn't fit, rephrase it. You are allowed to deduce skills that I have even if they're not stated directly. Each skill has 24 symbols max length. Keys:
+
+"HARD-SKILL-N1-L24": "Hard skill",
+"HARD-SKILL-N2-L24": "Hard skill",
+"HARD-SKILL-N3-L24": "Hard skill",
+"HARD-SKILL-N4-L24": "Hard skill",
+"HARD-SKILL-N5-L24": "Hard skill",
+"HARD-SKILL-N6-L24": "Hard skill",
+
+"SOFT-SKILL-N1-L24": "Hard skill",
+"SOFT-SKILL-N2-L24": "Hard skill",
+"SOFT-SKILL-N3-L24": "Hard skill",
+"SOFT-SKILL-N4-L24": "Hard skill",
+"SOFT-SKILL-N5-L24": "Hard skill",
+"SOFT-SKILL-N6-L24": "Hard skill"
+
+4. Then, generate me a short professional summary of 320 symbols max, introducing me and summarizing my working experience and skills. Start with a positive adjective relevant to the role, and introduce me as a specialist in a specific area with x years of experience in "corporate and academic environments" (use this specific phrase!), prioritizing mentioning experiences that are explicitly required or most relevant for the job. You are prohibited from embellishing my years of experience and must stick to my profile info. You shouldn't add up different years of experience. While summarizing, focus on outlining my achievements and skills to show that I'm an excellent candidate. Then, generate an additional mission statement of 180 symbols max stating that I'm looking to share my experience with a company that wants to accomplish some specific goal. When talking about the goal this company wants to accomplish, mention something impressive that is relevant to the job description and what I can help with based on my experiences. When writing these two sections, highlight the most important parts by using my custom Latex command \highlight{...}; use highlights sparingly, only emphasizing the most important and relevant parts that recruiter should pay attention to, especially my years of experience, impressive achievements, and keywords. When generating these 2 sections, do not mention the specific company I'm applying for by name, and use a descriptive first-person style while omitting the subject pronoun "I", and only using possesive adjective "my", for example "Looking to share my HR experience...". The json keys are:
+
+"SUMMARY-INTRO-L320": "Main part of professional summary",
+"SUMMARY-MISSION-L180": "Brief sentence about what I'm looking for",
+
+5. Lastly, generate me a body for my cover letter that I will send alongside this cv. It should be 1800 symbols max, including spaces, and 1500 symbols min. Use concise, professional, and human-like tone. Avoid buzzwords, write the text using simple and natural way of speaking, like a human. Your main goal is to make the recruiter feel positive emotions about me. Do not title it as cover letter, as it's titled automatically. Do not say "I am writing". Address the letter to the correct company. Start with a greeting "Dear Hiring team,", which is a separate paragraph. Then, write a paragraph briefly mentioning a well-known issue or stereotype about this role or work area or company sector, that the reader will most likely resonate with, and tell them how this company or position stood out to me in a positive way regarding this issue or stereotype. The goal is to catch attention and show that I researched the company, so expand on it with at least several sentences. Use information available from the job description and my background. The aspect that stood out to me should be single, specific, and believable. Avoid generic statements and exaggerated claims that the candidate could not realistically support. If a meaningful aspect cannot be found, do not force one, instead begin by expressing my excitement about this role. A simple, believable connection is better than a forced one. For this intro only, use casual and conversational tone. Then, write multiple paragraphs extensively talking about my experiences with concrete examples, based on what was written before in the cv, while also outlining how specifically these experiences and skills align with the role requirements, convincing the recruiter that I'm a good match. Finish with a paragraph reiteraiting that I'm an ideal candidate, thank them, and express my eagerness. Sign it with "Best regards," "Filipp." (both separate paragraph). When finishing a paragraph, do not start the next one on a new line, instead use the Latex command \par. YOU ARE PROHIBITED FROM USING HIGHLITHS IN THIS SECTION. Here's the specific json key:
+
+"COVER-LETTER-BODY-L1800": "The body of a cover letter"
+
+When you're finished, send me the text you've generated in a json-like form, with keys and corresponding values, as plain text. DO NOT SEND ME ANYTHING EXCEPT FOR THE PLAIN-TEXT JSON I REQUESTED. Below is the description of my profile and the role I'm applying for.
