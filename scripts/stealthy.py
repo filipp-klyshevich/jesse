@@ -10,8 +10,10 @@ import soundboard
 
 
 def simulate_idle_wait(sb):
+    print("SIMULATING IDLE")
+
     soundboard.whenIdle()
-    idle_cycles = random.randint(1, 3)
+    idle_cycles = random.choices([1, 2, 3, 5], weights=[50, 30, 15, 5], k=1)[0]
 
     for i in range(idle_cycles):
         sb.sleep(random.uniform(0.8, 1.2))
@@ -28,7 +30,6 @@ def simulate_idle_wait(sb):
 
 
 def accidental_scroll(sb):
-    print("IDLE: scrolling")
     scroll_cycles = random.randint(1, 3)
     scroll_length = random.randint(10, 20)
 
@@ -40,16 +41,13 @@ def accidental_scroll(sb):
 
 
 def slam_window(sb):
-    print("IDLE: slamming the window")
     sb.cdp.minimize()
     sb.sleep(random.uniform(1, 2))
     sb.cdp.medimize()
 
 
-# Temporarily unused
+# Not working, unused
 def distracted_by_tabs(sb):
-    print("IDLE: switching tabs")
-
     if (len(sb.get_tabs()) < 2):
         sb.open_new_tab()
         sb.goto("en.wikipedia.org/wiki/Distraction")

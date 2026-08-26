@@ -1,7 +1,0 @@
-I'm applying for a job online, and I need your help to filter jobs that suit me. I will send you full information about myself, as well as the job description. Your task is to decide whether the job suits me or not. Your answer should be a json file sent as a plain text, containing two fields: RESULT and JUSTIFY. If the job suits my experience and requirements, put "OK" inside the RESULT field and "NONE" inside the JUSTIFY field. Otherwise, put "FAIL" inside the RESULT field, and put a single sentence concisely explaining the reason inside the JUSTIFY field. DO NOT SEND ME ANYTHING EXCEPT FOR THE JSON FILE AS PLAIN TEXT.
-
-MY REQUIREMENTS:
-- The posting MUST be in English language or have an English version added by publisher; this is an absolute requirement that cannot be ignored
-- The posting should describe an actual paid job or internship position in an actual company
-- The posting should only require languages that I know, of the appropriate knowledge level
-- If the posting requires specific experience, ensure that I have it or at least something similar: reason from the view of "Will the recruiter deem me as an eligible candidate?"; you may allow some extra leeway if it seems appropriate

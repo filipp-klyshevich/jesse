@@ -22,7 +22,7 @@ def whenClankerFails():
 	play_sound("clanker_smack.wav")
 
 def whenBadJob():
-	play_sound("shock.wav")
+	play_sound("faaah.wav")
 
 def whenGoodJob():
 	play_sound("heheheha.wav")

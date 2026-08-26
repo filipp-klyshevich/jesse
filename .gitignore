@@ -59,7 +59,11 @@ Desktop.ini
 # Project-specific generated files / folders
 .OUTPUT/
 downloaded_files/
+latex_aux/
 __pycache__/
 
-job_reqs.txt
-my_profile.txt
+candidate_exp.txt
+candidate_reqs.txt
+candidate_static_data.json
+recorded_job_ids.txt
+icon.jpg

@@ -1,1 +1,0 @@
-When you're finished, send me the decision in a json-like form, containing the RESULT and JUSTIFY fields, in plain text. DO NOT SEND ME ANYTHING EXCEPT FOR THE DECISION I REQUESTED IN A PLAIN FORM FORMATTED LIKE A JSON FILE.

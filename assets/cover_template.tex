@@ -1,111 +1,124 @@
 \documentclass[11pt,a4paper]{article}
 
+% Layout
+\usepackage[a4paper,tmargin=0.8cm,lmargin=1.8cm,rmargin=1.8cm,bmargin=0.8cm]{geometry}
+
 % Packages
-\usepackage[a4paper,margin=0cm]{geometry}
-\usepackage{xcolor}
-\usepackage{graphicx}
+\usepackage[dvipsnames]{xcolor}
 \usepackage[absolute,overlay]{textpos}
+\usepackage{fontspec}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{fontawesome5}
+\usepackage{hyperref}
+\usepackage{parskip}
+\usepackage{setspace}
 \usepackage{ragged2e}
-\usepackage{roboto}
-\usepackage{eso-pic}
 
-\renewcommand{\familydefault}{\sfdefault}
+\usetikzlibrary{calc,positioning}
 
-% Colors + formatting
-\definecolor{HeaderBlue}{HTML}{5892B6}
-\definecolor{DarkBlue}{HTML}{285069}
+% Colors
+\definecolor{bgcolor}{HTML}{FCFCFC}
+\definecolor{maintextcolor}{HTML}{5C5C5C}
+\definecolor{headercolor}{HTML}{5892B6}
+\definecolor{headerhighlightcolor}{HTML}{285069}
+\definecolor{footnotecolor}{HTML}{A0A0A0}
 
-\pagestyle{empty}
+\pagecolor{bgcolor}
+\color{maintextcolor}
+
+% Fonts
+\setmainfont{Lato}
+\newfontfamily\headerfont{Glacial Indifference}
+
+% Global formatting
 \setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\renewcommand{\baselinestretch}{1.06}
+
 
 \begin{document}
 
+% Tikz header
+\begin{tikzpicture}[remember picture,overlay]
 
-% Header background
-\AddToShipoutPictureBG*{%
-    \AtPageUpperLeft{%
-        \raisebox{-5.1cm}[0pt][0pt]{%
-            \color{HeaderBlue}\rule{\paperwidth}{5.1cm}%
-        }%
-    }%
+    % Background
+    \fill[headercolor]
+        (current page.north west)
+        rectangle
+        ([yshift=-5.4cm]current page.north east);
 
-    \AtPageUpperLeft{%
-        \hspace*{\dimexpr\paperwidth-2.6cm\relax}%
-        \raisebox{-5.1cm}[0pt][0pt]{%
-            \color{DarkBlue}\rule{2.6cm}{5.1cm}%
-        }%
-    }%
+    % Dark highlight
+    \fill[headerhighlightcolor]
+        ([xshift=-2.6cm]current page.north east)
+        rectangle
+        ([yshift=-5.4cm]current page.north east);
+
+    % Profile photo
+    \node[anchor=north east] at ([xshift=-1.2cm,yshift=-0.7cm]current page.north east)
+    {%
+        \begin{tikzpicture}
+            \clip (0,0) circle (1.8cm);
+            \node at (1.9,1.9)
+                {\includegraphics[width=3.6cm]{icon.jpg}};
+            \draw[line width=2pt,white] (0,0) circle (1.8cm);
+        \end{tikzpicture}
+    };
+
+\end{tikzpicture}
+
+\vspace*{0.1cm}
+
+% Candidate name
+
+{\headerfont\fontsize{30}{34}\selectfont
+\addfontfeatures{LetterSpace=4}\color{white}
+CANDIDATE-FULL-NAME}
+
+\vspace{0.5cm}
+
+{\fontsize{12}{15}\selectfont\color{white}
+
+\begin{spacing}{1.3}
+CANDIDATE-LOCATION\\
+\href{mailto:CANDIDATE-EMAIL}{CANDIDATE-EMAIL}\\
+CANDIDATE-PHONE
+\end{spacing}
+
 }
 
-
-% Header text
-\begin{textblock*}{12cm}(2cm,1.5cm)
-
-{\fontsize{24}{20}\selectfont\color{white}\addfontfeatures{LetterSpace=4}\textbf{Filipp Klyshevich}}
-
-\vspace{0.4cm}
-
-{\fontsize{11}{12}\color{white}Warsaw, Poland}
-
-\vspace{0.12cm}
-
-{\fontsize{11}{12}\color{white}filipp.klyshevich@gmail.com}
-
-\vspace{0.12cm}
-
-{\fontsize{11}{12}\color{white}+48 577 700 569}
-
-\end{textblock*}
-
-
-% Profile photo
-\begin{textblock*}{3.8cm}(16.3cm,0.6cm)
-\includegraphics[width=3.8cm,height=3.8cm]{assets/cover_icon.png}
-\end{textblock*}
+\vspace{1.8cm}
 
 
 % Date
-\begin{textblock*}{6cm}(2cm,6.4cm)
-{\fontsize{10}{12}\color{DarkBlue}CURR-DATE-L14}
-\end{textblock*}
+{\fontsize{11}{12}\bfseries\color{headerhighlightcolor}CURR-DATE}
 
-\vspace*{6cm}
+\vspace*{0.4cm}
 
 
 % Title
 \begin{center}
-{\fontsize{22}{32}\selectfont Cover Letter}
+{\fontsize{24}{32}\selectfont\color{black} Cover Letter}
 \end{center}
 
-\vspace{0.6cm}
+\vspace{0.1cm}
 
 
 % Body
-\begin{minipage}{0.8\textwidth}
-\hspace*{2cm}
-\begin{minipage}{\linewidth}
+{\justifying\setlength{\parindent}{0pt}\setlength{\parskip}{1.3em}\fontsize{COVER-LETTER-FONT-SIZE}{14}\selectfont\color{black}
 
-{\justifying\setlength{\parindent}{0pt}\setlength{\parskip}{1.4em}\fontsize{11}{19}\selectfont
+COVER-LETTER-BODY-L1600}
 
-COVER-LETTER-BODY-L1800}
-
-\end{minipage}
-\end{minipage}
+\vfill
 
 
 % Footer
-\begin{textblock*}{17cm}(2cm,27.5cm)
 
-{\tiny\color{gray}
-I agree to the processing of personal data provided in this document for
-realising the recruitment process pursuant to the Personal Data Protection
-Act of 10 May 2018 (Journal of Laws 2018, item 1000) and in agreement with
-Regulation (EU) 2016/679 of the European Parliament and of the Council of
-27 April 2016 on the protection of natural persons with regard to the
-processing of personal data and on the free movement of such data, and
-repealing Directive 95/46/EC (General Data Protection Regulation).
+{\tiny\color{footnotecolor}
+\begin{spacing}{1.2}
+I agree to the processing of personal data provided in this document for realising the recruitment process pursuant to the Personal Data Protection Act of 10 May 2018 (Journal of Laws 2018, item 1000) and in agreement with Regulation (EU) 2016/679 of the European Parliament and of the Council of 27 April 2016 on the protection of natural persons with regard to the processing of personal data and on the free movement of such data, and repealing Directive 95/46/EC (General Data Protection Regulation).
+\end{spacing}
+\vspace{-0.5\baselineskip}
 }
-
-\end{textblock*}
 
 \end{document}

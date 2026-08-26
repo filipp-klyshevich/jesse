@@ -2,11 +2,11 @@ from pathlib import Path
 
 
 # ====================================================================================================
-#  Methods for recording job ids
+#  Methods for recording seen jobs
 # ====================================================================================================
 
 
-SEEN_IDS = Path("scripts/seen_job_ids.txt")
+SEEN_IDS = Path("recorded_job_ids.txt")
 
 
 def load_seen_ids():
@@ -16,7 +16,8 @@ def load_seen_ids():
         return {line.strip() for line in file if line.strip()}
 
 
-def filter_new_ids(job_ids, seen_ids):
+def filter_new_ids(job_ids):
+    seen_ids = load_seen_ids()
     return [_id for _id in job_ids if _id not in seen_ids]
 
 

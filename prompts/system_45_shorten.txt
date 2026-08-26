@@ -1,0 +1,3 @@
+SYSTEM PROMPT: SHORTEN
+
+I'm sending a text from my cv. Shorten it from x to y symbols, by removing redundant wording, repeated info, obvious context, unnecessary details, or by shortening lists-of-three. Preserve important content like accomplishments, impact, result, metrics, goals and missions, responsibilities, leadership, and other recruitment-relevant info. Also preserve my Latex command \highlight{...} and its contents; this command is invisible, so don't count it towards max length, and ignore it for the purposes of grammar. Ensure that your sentences are polished and have proper beginning and ending. Respond with nothing except for the shortened text.
