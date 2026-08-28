@@ -1,6 +1,6 @@
 @echo off
 cd /d "%~dp0"
 
-jessev3\Scripts\python.exe scripts\scraper.py
+.core\.venv\Scripts\python.exe .core\scripts\main.py
 
 pause
