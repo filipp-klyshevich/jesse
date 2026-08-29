@@ -43,3 +43,18 @@ class LinkedInScraper:
                     break
             else:
                 raise TimeoutException("Captcha not passed")
+
+
+    def load_jobs_for(self, candidate_profile, updated_query):
+        # Building and opening a new search URL
+        target_url = "www.linkedin.com/jobs/search/?origin=CLASSIC_SEARCH_MODE_FROM_SEMANTIC"
+        target_url += "&geoId=" + candidate_profile.get_static_data('FILTER-GEO-ID')
+        target_url += "&f_E=" + "%2C".join(candidate_profile.get_static_data("FILTER-EXP-LEVELS"))
+        target_url += "&f_WT=" + "%2C".join(candidate_profile.get_static_data("FILTER-WORK-MODES"))
+        target_url += "&keywords=" + updated_query
+
+        if candidate_profile.get_static_data('FILTER-DATE-RANGE') != "any":
+            target_url += "&f_TPR=" + {"24h": "r86400", "week": "r604800", "month": "r2592000"}[candidate_data['FILTER-DATE-RANGE']]
+            
+        self.sb.goto(target_url)
+        sb.wait_for_ready_state_complete()
