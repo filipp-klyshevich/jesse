@@ -1,0 +1,27 @@
+main.py:36:SB
+--------------------------------------------------------------------
+Last Page: https://www.linkedin.com/jobs/search/?currentJobId=4457901145&f_E=1%2C2%2C3&f_TPR=r604800&f_WT=2&geoId=105072130&keywords=%22AI%20Engineer%22%20OR%20%22Machine%20Learning%20Engineer%22%20OR%20%22AI%20Developer%22%20OR%20%22Data%20Scientist%22%20OR%20%22Data%20Analyst%22%20OR%20%22Software%20Engineer%22%20OR%20%22Backend%20Developer%22%20OR%20%22Python%20Developer%22&origin=CLASSIC_SEARCH_MODE_FROM_SEMANTIC
+ Duration: 32.17s
+  Browser: Chrome 151.0.7922.174
+   Driver: chromedriver 151.0.7922.138
+Timestamp: 1788033687  (Unix Timestamp)
+     Date: Saturday, 29 August 2026
+     Time: 10:01:27 PM  (Центральноевропейский (лето), UTC+02:00)
+--------------------------------------------------------------------
+Traceback:
+  Traceback (most recent call last):
+  File "C:\Users\Phill\Desktop\jesse\.core\scripts\main.py", line 32, in main
+    workflow.run()
+  File "C:\Users\Phill\Desktop\jesse\.core\scripts\jprocessor.py", line 24, in run
+    partial_job_list = self.scraper.scrape_partial_job_info()
+  File "C:\Users\Phill\Desktop\jesse\.core\scripts\scrapers\ld_scraper.py", line 75, in scrape_partial_job_info
+    title = self.sb.get_text(f"#main div.scaffold-layout__list li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__title a")
+  File "C:\Users\Phill\Desktop\jesse\.core\.venv\lib\site-packages\seleniumbase\fixtures\base_case.py", line 1913, in get_text
+    element = page_actions.wait_for_element_visible(
+  File "C:\Users\Phill\Desktop\jesse\.core\.venv\lib\site-packages\seleniumbase\fixtures\page_actions.py", line 517, in wait_for_element_visible
+    timeout_exception(NoSuchElementException, message)
+  File "C:\Users\Phill\Desktop\jesse\.core\.venv\lib\site-packages\seleniumbase\fixtures\page_actions.py", line 270, in timeout_exception
+    raise exc(msg)
+seleniumbase.common.exceptions.NoSuchElementException: Message: 
+ Element {#main div.scaffold-layout__list li[data-occludable-job-id='4437533166'] div.artdeco-entity-lockup__title a} was not present after 10 seconds!
+

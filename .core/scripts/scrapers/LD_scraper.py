@@ -1,6 +1,9 @@
 import os
 
+from colorama import Fore, Style
 from seleniumbase import SB
+
+from data.scraped_job import ScrapedJob
 
 
 class LinkedInScraper:
@@ -18,6 +21,8 @@ class LinkedInScraper:
 
 
     def login(self):
+        print("LOGGING IN TO LINKEDIN")
+
         start_url = "www.linkedin.com/jobs/"
         self.sb.goto(start_url)
         self.sb.wait_for_ready_state_complete()
@@ -33,7 +38,7 @@ class LinkedInScraper:
         self.sb.sleep(1) # loading grace
 
         if destination_url not in self.sb.get_current_url():
-            print("CAPTCHA ENCOUNTERED, REQUESTING MANUAL SOLVE")
+            print(f"{Fore.RED}CAPTCHA ENCOUNTERED, REQUESTING MANUAL SOLVE...{Style.RESET_ALL}")
 
             for i in range(120): # waiting up to 120s
                 self.sb.sleep(1)
@@ -45,7 +50,7 @@ class LinkedInScraper:
                 raise TimeoutException("Captcha not passed")
 
 
-    def load_jobs_for(self, candidate_profile, updated_query):
+    def search_jobs_for(self, candidate_profile, updated_query):
         # Building and opening a new search URL
         target_url = "www.linkedin.com/jobs/search/?origin=CLASSIC_SEARCH_MODE_FROM_SEMANTIC"
         target_url += "&geoId=" + candidate_profile.get_static_data('FILTER-GEO-ID')
@@ -54,7 +59,30 @@ class LinkedInScraper:
         target_url += "&keywords=" + updated_query
 
         if candidate_profile.get_static_data('FILTER-DATE-RANGE') != "any":
-            target_url += "&f_TPR=" + {"24h": "r86400", "week": "r604800", "month": "r2592000"}[candidate_data['FILTER-DATE-RANGE']]
+            target_url += "&f_TPR=" + {"24h": "r86400", "week": "r604800", "month": "r2592000"}[candidate_profile.get_static_data('FILTER-DATE-RANGE')]
             
         self.sb.goto(target_url)
-        sb.wait_for_ready_state_complete()
+        self.sb.wait_for_ready_state_complete()
+
+
+    def scrape_partial_job_info(self):
+        job_list_elements = self.sb.find_elements("#main div.scaffold-layout__list li.scaffold-layout__list-item")
+        job_ids = list(map(lambda el : el.get_attribute("data-occludable-job-id"), job_list_elements))
+
+        scraped_jobs = list()
+
+        for job_id in job_ids:
+            title = self.sb.get_text(f"#main div.scaffold-layout__list li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__title a")
+            publisher = self.sb.get_text(f"#main div.scaffold-layout__list li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__subtitle span")
+            url = f"www.linkedin.com/jobs/view/{job_id}/"
+
+            scraped_jobs.append(ScrapedJob(job_id, title, publisher, url))
+
+        return scraped_jobs
+
+
+    def try_next_page(self):
+        self.sb.scroll_to_bottom()
+        self.sb.click("#jobs-search-results-footer button.jobs-search-pagination__button--next", timeout=3)
+        self.sb.wait_for_ready_state_complete()
+        self.sb.sleep(1)

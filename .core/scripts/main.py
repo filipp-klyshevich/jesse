@@ -10,12 +10,12 @@ from scrapers.ld_scraper import LinkedInScraper
 
 
 def request_shutdown(signum, frame):
-	print(f"{Fore.RED}{Fore.BOLD}MANUAL SHUTDOWN REQUESTED, INITIALIZING...{Style.RESET_ALL}")
+	print(f"{Fore.RED}SHUTDOWN REQUESTED, INITIALIZING...{Style.RESET_ALL}")
 	stop_event.set()
 
 
 def main():
-	print(f"{Fore.YELLOW}PROGRAM STARTED - JESSE V4{Style.RESET_ALL}")
+	print(f"{Fore.MAGENTA}PROGRAM STARTED - JESSE V4{Style.RESET_ALL}")
 
 	# Shutdown sequence
 	stop_event = Event()
@@ -34,3 +34,13 @@ def main():
 
 if __name__ == "__main__":
 	main()
+
+
+"""
+Note to self about colors
+MAGENTA - major events
+GREEN - successful results
+YELLOW - unsuccessful results, abort operation
+RED - errors and interruptions
+CYAN - AI thinking
+"""
