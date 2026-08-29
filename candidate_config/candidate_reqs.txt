@@ -1,0 +1,5 @@
+- Role must not explicitly require driving license
+- Role must not explicitly require relocation outside Warsaw (I live in Warsaw); remote jobs outside of Warsaw are allowed; traveling once per month or less is allowed
+- Role description must not explicitly require overtime
+- Role must belong to or be strongly related to one of these sectors: IT, Software Development, gamedev, AI analysis / engineering, data science, tech leadership, etc.
+- Role must not be primarily payroll, customer support, or front-end development.

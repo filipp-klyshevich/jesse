@@ -1,0 +1,82 @@
+Languages: English(C2), Russian(C2), Polish(B2), Belarusian(B1)
+
+
+WORK EXPERIENCE
+
+entry_code = "JOB1"
+Orange Polska
+Specialist in HR, Administration, Internal Communications, Onboarding
+Official title: "Human Resources Strategy Intern"
+07/2025 – 09/2025 (3 months)
+- Talked to 30+ colleagues from abroad. Asked about joining company, language, work problems.
+- Looked at 3 big rival companies. Gave board 10 ideas to make workers happier and stay longer, boss is happy.
+- Made knowledge base with 20+ guides for workers. Topics: first days, tools, rules, talking to others.
+- Ran Viva Engage + SharePoint for 50+ expat workers, to help with HR stuff: company news, chatting, help for newbies.
+- Helped to improve how teams with foreigners talk to each other.
+
+entry_code = "JOB2"
+Freelance
+Specialist in Tech Management, Recruitment, Sourcing, Development, Agile Project Management
+Official title: "Technical Lead"
+11/2025 – 06/2026 (8 months)
+- Continued fixing mods, still 5+ million downloads, 400,000 monthly users, now make money from them.
+- Got 10+ ppl who wanted to join; tested their coding, thinking, skills, etc.
+- Got team of 3 ppl: engineers, 3D artists; found them online, also networking and referrals.
+- Kept working with Agile: had sprints, gave out tasks, managed ppl between time zones.
+- Kept old stuff working, fixed lots of problems, added new things long-term.
+
+entry_code = "JOB3"
+Freelance
+Specialist in Software Development, Release Management, Project management
+Official title: "Java Software Developer"
+05/2023 – 11/2025 (2 years 6 months)
+- Made 3 Java game mods. Worked on them from start to finish, full cycle.
+- Mods got 5+ million downloads and 400,000 monthly users by me improving and fixing stuff.
+- Made mods work on 22 game versions and 2 mod loaders, also kept things from breaking.
+- Worked with content makers and modpack people to get partnerships that helped downloads go up 200%+.
+- Found bugs, made mods run better, kept my work clean and working.
+
+entry_code = "JOB4"
+Kaizen Debate Club (PJAIT)
+Specialist in Management, Recruitment, Sourcing, Administration, Event Management
+Official title: "Club President"
+04/2024 – 10/2025 (1 year 6 months)
+- Started new student club, built team, hiring, events, systems; it became one of biggest student orgs in uni.
+- Ran 30+ workshops/events for 400+ students, got 60%+ retention.
+- Created 2 org teams, so we had 2x more workshops.
+- Did recruitment stuff, found candidates, talked to them, did 10+ interviews, got 4 new orgs.
+- Had 5+ negotiations with uni bosses, got club work accepted as internship credit.
+- Kept docs about attendance, results, meeting notes for 3 semesters, zero mistakes.
+
+
+OTHER PROJECTS
+
+entry_code = "PROJECT1"
+Automated Job Hunter & CV Generator "Jesse"
+05/2026 – 07/2026 (2 months)
+- Made Python robot for job hunting: it finds jobs, checks fit, makes cool CV + cover letter, spits out PDF.
+- Robot made docs for 200+ jobs, which is 4x more than by hands, got lots of replies.
+- It has SeleniumBase job scraper, it ran for 30+ days without getting caught by anti-bot stuff.
+- It sends jobs to Claude to judge if its good and make text for docs; 95% ppl say the choice and text is good.
+- Made costa 60%+ lower: prompt decomposition, caching, model routing, eliminated redundancy.
+- Robot turns JSON docs into LaTeX files, nice PDFs, and misc docs, also sorts into folders.
+
+
+VOLUNTEERING
+
+entry_code = "VOLUNTEER1"
+Fundacja Zachód-Wschód Wsparcie
+Social Media Manager
+11/2025 – 02/2026 (4 months)
+- For 2 months, made daily Instagram stories about timetables, events, teachers.
+- Made lots of info + promo posts, got it to 5,000+ people online.
+- Made 2 new formats for socials and helped with them; org was happy and kept them.
+- Spoke to ppl about how to market and position ourselves, since we're a charity edu org.
+
+
+EDUCATION
+
+entry_code = "SCHOOL1"
+Polish-Japanese Academy of Information Technology
+10/2022 – 02/2026 (Status: Finished)
+- Bachelor of Engineering in Information Management, GPA: 4.97

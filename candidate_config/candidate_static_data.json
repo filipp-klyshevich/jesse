@@ -1,0 +1,24 @@
+{
+  "CANDIDATE-FULL-NAME": "Filipp Klyshevich",
+  "CANDIDATE-EMAIL": "filipp.klyshevich@gmail.com",
+  "CANDIDATE-PHONE": "+48 577 700 569",
+  "CANDIDATE-LOCATION": "Warsaw, Poland",
+  "CANDIDATE-LD-LINK": "https://www.linkedin.com/in/filipp-klyshevich/",
+  "CANDIDATE-LANGUAGES": [ "English (C2)", "Russian (C2)", "Polish (B2)", "Belarusian (B1)" ],
+
+  "FILTER-GEO-ID": "105072130",
+  "FILTER-EXP-LEVELS": [ "1", "2", "3" ],
+  "FILTER-DATE-RANGE": "week",
+  "FILTER-WORK-MODES": [ "2" ],
+  "FILTER-SEARCH-QUERY": "\"AI Engineer\" OR \"Machine Learning Engineer\" OR \"AI Developer\" OR \"Data Scientist\" OR \"Data Analyst\" OR \"Software Engineer\" OR \"Backend Developer\" OR \"Python Developer\"",
+  "FILTER-BLACKLIST": [ "Bending Spoons", "Jobgether" ],
+
+  "EMBELLISHMENT-MODE": 2,
+  "SHOULD-GENERATE-COVER": 1,
+
+  "SCHOOL1-TITLE-L50": "Polish-Japanese Academy of Information Technology",
+  "SCHOOL1-DATES-L18": "10/2022 – 02/2026",
+  "SCHOOL1-BULLETS-L110": [
+    "Bachelor of Engineering in Information Management, GPA: 4.97"
+  ]
+}
