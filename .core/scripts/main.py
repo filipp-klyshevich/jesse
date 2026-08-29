@@ -1,7 +1,7 @@
 from dotenv import load_dotenv
 
-from jprocessor import JobSearchWorkflow
 from data.candidate_profile import CandidateProfile
+from jprocessor import JobSearchWorkflow
 from scrapers.ld_scraper import LinkedInScraper
 
 

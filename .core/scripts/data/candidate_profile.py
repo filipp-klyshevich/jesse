@@ -11,13 +11,13 @@ class CandidateProfile:
         self.reqs = (file_path / "candidate_reqs.txt").read_text(encoding="utf-8")
 
 
-def get_static_data(self, key):
-    return self.static_data.get(key)
+    def get_static_data(self, key):
+        return self.static_data.get(key)
     
 
-def get_experience(self):
-    return self.experience
+    def get_experience(self):
+        return self.experience
 
 
-def get_reqs(self):
-    return self.reqs
+    def get_reqs(self):
+        return self.reqs

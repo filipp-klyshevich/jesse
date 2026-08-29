@@ -18,15 +18,15 @@ class LinkedInScraper:
 
 
     def login(self):
-        target_url = "www.linkedin.com/jobs/"
-        self.sb.goto(target_url)
+        start_url = "www.linkedin.com/jobs/"
+        self.sb.goto(start_url)
         self.sb.wait_for_ready_state_complete()
 
-        self.sb.type("#session_key", os.getenv("ACC_LOGIN"))
-        self.sb.type("#session_password", os.getenv("ACC_PASSWORD") + "\n")
+        self.sb.type("#session_key", os.getenv("LD_LOGIN"))
+        self.sb.type("#session_password", os.getenv("LD_PASSWORD") + "\n")
         self.sb.wait_for_ready_state_complete()
 
-        solve_if_captcha(target_url)
+        self.solve_if_captcha(start_url)
 
 
     def solve_if_captcha(self, destination_url):
