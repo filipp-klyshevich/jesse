@@ -11,7 +11,7 @@ class JobSearchWorkflow:
 
 
 	def run(self):
-		print(f"\n{Fore.MAGENTA}WORKFLOW INITIALIZED{Style.RESET_ALL}")
+		print(f"\n{Fore.MAGENTA}{Style.BRIGHT}WORKFLOW INITIALIZED{Style.RESET_ALL}")
 		self.scraper.login()
 
 		initial_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')

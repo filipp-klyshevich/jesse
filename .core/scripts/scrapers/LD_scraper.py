@@ -72,8 +72,10 @@ class LinkedInScraper:
         scraped_jobs = list()
 
         for job_id in job_ids:
-            title = self.sb.get_text(f"#main div.scaffold-layout__list li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__title a")
-            publisher = self.sb.get_text(f"#main div.scaffold-layout__list li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__subtitle span")
+            self.sb.scroll_into_view(f"#main li[data-occludable-job-id='{job_id}']")
+
+            title = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__title a")
+            publisher = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__subtitle span")
             url = f"www.linkedin.com/jobs/view/{job_id}/"
 
             scraped_jobs.append(ScrapedJob(job_id, title, publisher, url))

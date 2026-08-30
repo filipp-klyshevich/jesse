@@ -9,16 +9,16 @@ from jprocessor import JobSearchWorkflow
 from scrapers.ld_scraper import LinkedInScraper
 
 
-def request_shutdown(signum, frame):
-	print(f"{Fore.RED}SHUTDOWN REQUESTED, INITIALIZING...{Style.RESET_ALL}")
-	stop_event.set()
-
-
 def main():
-	print(f"{Fore.MAGENTA}PROGRAM STARTED - JESSE V4{Style.RESET_ALL}")
+	print(f"{Fore.MAGENTA}{Style.BRIGHT}PROGRAM STARTED - JESSE V4{Style.RESET_ALL}")
 
 	# Shutdown sequence
 	stop_event = Event()
+
+	def request_shutdown(signum, frame):
+		print(f"{Fore.RED}{Style.BRIGHT}SHUTDOWN REQUESTED, INITIALIZING...{Style.RESET_ALL}")
+		stop_event.set()
+
 	signal.signal(signal.SIGINT, request_shutdown)
 
 	# Loading env variables
@@ -38,9 +38,9 @@ if __name__ == "__main__":
 
 """
 Note to self about colors
-MAGENTA - major events
+BRIGHT MAGENTA - major events
 GREEN - successful results
 YELLOW - unsuccessful results, abort operation
-RED - errors and interruptions
+BRIGHT RED - errors and interruptions
 CYAN - AI thinking
 """
