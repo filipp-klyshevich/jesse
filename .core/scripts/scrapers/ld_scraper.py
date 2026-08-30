@@ -1,9 +1,9 @@
 import os
 
-from colorama import Fore, Style
 from seleniumbase import SB
 
 from data.scraped_job import ScrapedJob
+from misc.colorcoder import print_interruption
 
 
 class LinkedInScraper:
@@ -38,7 +38,7 @@ class LinkedInScraper:
         self.sb.sleep(1) # loading grace
 
         if destination_url not in self.sb.get_current_url():
-            print(f"{Fore.RED}CAPTCHA ENCOUNTERED, REQUESTING MANUAL SOLVE...{Style.RESET_ALL}")
+            print_interruption("CAPTCHA ENCOUNTERED, REQUESTING MANUAL SOLVE...")
 
             for i in range(120): # waiting up to 120s
                 self.sb.sleep(1)
@@ -74,7 +74,7 @@ class LinkedInScraper:
         for job_id in job_ids:
             self.sb.scroll_into_view(f"#main li[data-occludable-job-id='{job_id}']")
 
-            title = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__title a")
+            title = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__title a strong")
             publisher = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__subtitle span")
             url = f"www.linkedin.com/jobs/view/{job_id}/"
 

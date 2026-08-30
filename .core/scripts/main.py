@@ -1,22 +1,22 @@
 import signal
 from threading import Event
 
-from colorama import Fore, Style
 from dotenv import load_dotenv
 
 from data.candidate_profile import CandidateProfile
 from jprocessor import JobSearchWorkflow
+from misc.colorcoder import print_major, print_interruption
 from scrapers.ld_scraper import LinkedInScraper
 
 
 def main():
-	print(f"{Fore.MAGENTA}{Style.BRIGHT}PROGRAM STARTED - JESSE V4{Style.RESET_ALL}")
+	print_major("PROGRAM STARTED - JESSE V4")
 
 	# Shutdown sequence
 	stop_event = Event()
 
 	def request_shutdown(signum, frame):
-		print(f"{Fore.RED}{Style.BRIGHT}SHUTDOWN REQUESTED, INITIALIZING...{Style.RESET_ALL}")
+		print_interruption("SHUTDOWN REQUESTED, INITIALIZING...")
 		stop_event.set()
 
 	signal.signal(signal.SIGINT, request_shutdown)
@@ -34,13 +34,3 @@ def main():
 
 if __name__ == "__main__":
 	main()
-
-
-"""
-Note to self about colors
-BRIGHT MAGENTA - major events
-GREEN - successful results
-YELLOW - unsuccessful results, abort operation
-BRIGHT RED - errors and interruptions
-CYAN - AI thinking
-"""

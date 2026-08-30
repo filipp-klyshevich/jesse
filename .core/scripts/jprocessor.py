@@ -1,6 +1,6 @@
 import time
 
-from colorama import Fore, Style
+from misc.colorcoder import print_major
 
 
 class JobSearchWorkflow:
@@ -11,7 +11,7 @@ class JobSearchWorkflow:
 
 
 	def run(self):
-		print(f"\n{Fore.MAGENTA}{Style.BRIGHT}WORKFLOW INITIALIZED{Style.RESET_ALL}")
+		print_major("WORKFLOW INITIALIZED")
 		self.scraper.login()
 
 		initial_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
