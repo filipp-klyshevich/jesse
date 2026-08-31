@@ -1,3 +1,4 @@
+from pathlib import Path
 import signal
 from threading import Event
 
@@ -5,14 +6,18 @@ from dotenv import load_dotenv
 
 from data.candidate_profile import CandidateProfile
 from jprocessor import JobSearchWorkflow
-from misc.colorcoder import print_major, print_interruption
+from misc.colorcoder import print_major, print_interruption, ask_input
 from scrapers.ld_scraper import LinkedInScraper
 
 
 def main():
 	print_major("PROGRAM STARTED - JESSE V4")
 
-	# Shutdown sequence
+	# Loading env variables
+	load_dotenv(".core/.env")
+
+
+	# Shutdown sequence setup
 	stop_event = Event()
 
 	def request_shutdown(signum, frame):
@@ -21,11 +26,23 @@ def main():
 
 	signal.signal(signal.SIGINT, request_shutdown)
 
-	# Loading env variables
-	load_dotenv(".core/.env")
+
+	# Loading user name
+	Path("users").mkdir(parents=True, exist_ok=True)
+	prev_user_path = Path("users/prev_user")
+
+	if prev_user_path.is_file():
+		candidate_name = prev_user_path.read_text(encoding="utf-8")
+		print(f"Previous user: {candidate_name}, continue using their profile?")
+
+		if ask_input("Choose y/n: ").lower() not in "yes":
+			candidate_name = ask_input("Provide an existing candidate name: ")
+	else:
+		candidate_name = ask_input("Provide an existing candidate name: ")
+	
 
 	# Loading components
-	candidate_profile = CandidateProfile()
+	candidate_profile = CandidateProfile(candidate_name)
 
 	with LinkedInScraper() as scraper:
 		workflow = JobSearchWorkflow(scraper, candidate_profile, stop_event)

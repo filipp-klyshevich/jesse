@@ -1,11 +1,12 @@
-from colorama import Fore, Style
+from colorama import Fore, Back, Style
 
 """
 MAGENTA - major events
 GREEN - successful results
 YELLOW - unsuccessful results, abort operation
 RED - errors and interruptions
-CYAN - AI thinking
+BLUE - AI thinking
+CYAN - user input request
 """
 
 def print_major(text):
@@ -21,4 +22,7 @@ def print_interruption(text):
 	print(f"{Fore.RED}{Style.BRIGHT}{text}{Style.RESET_ALL}")
 
 def print_thinking(text):
-	print(f"{Fore.CYAN}{text}{Style.RESET_ALL}")
+	print(f"{Fore.BLUE}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+
+def ask_input(text):
+	return input(f"{Fore.CYAN}{Style.BRIGHT}{text}{Style.RESET_ALL}")

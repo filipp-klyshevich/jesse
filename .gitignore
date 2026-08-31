@@ -58,5 +58,4 @@ Desktop.ini
 # Project-specific generated files / folders
 downloaded_files/
 latex_aux/
-output/
-candidate_data/
+users/
