@@ -4,7 +4,7 @@ from threading import Event
 
 from dotenv import load_dotenv
 
-from data.candidate_profile import CandidateProfile
+from containers.candidate_profile import CandidateProfile
 from jprocessor import JobSearchWorkflow
 from misc.colorcoder import print_major, print_interruption, ask_input
 from scrapers.ld_scraper import LinkedInScraper
@@ -30,15 +30,15 @@ def main():
 	# Loading user name
 	Path("users").mkdir(parents=True, exist_ok=True)
 	prev_user_path = Path("users/prev_user")
+	candidate_name = prev_user_path.read_text(encoding="utf-8") if prev_user_path.is_file() else "?"
 
-	if prev_user_path.is_file():
-		candidate_name = prev_user_path.read_text(encoding="utf-8")
+	if candidate_name != "?":
 		print(f"Previous user: {candidate_name}, continue using their profile?")
-
 		if ask_input("Choose y/n: ").lower() not in "yes":
-			candidate_name = ask_input("Provide an existing candidate name: ")
-	else:
-		candidate_name = ask_input("Provide an existing candidate name: ")
+			candidate_name = "?"
+	
+	while not Path(f"users/{candidate_name}").is_dir():
+		candidate_name = ask_input("Provide an existing candidate name: ").strip().lower().replace(" ", "_")
 	
 
 	# Loading components

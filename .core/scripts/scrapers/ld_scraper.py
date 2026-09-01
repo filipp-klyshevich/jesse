@@ -2,7 +2,7 @@ import os
 
 from seleniumbase import SB
 
-from data.scraped_job import ScrapedJob
+from containers.scraped_job import ScrapedJob
 from misc.colorcoder import print_interruption
 
 
