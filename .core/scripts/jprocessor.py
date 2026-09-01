@@ -4,9 +4,10 @@ from misc.colorcoder import print_major
 
 
 class JobSearchWorkflow:
-	def __init__(self, scraper, candidate_profile, stop_event):
+	def __init__(self, scraper, candidate_profile, database_manager, stop_event):
 		self.scraper = scraper
 		self.candidate_profile = candidate_profile
+		self.database_manager = database_manager
 		self.stop_event = stop_event
 
 

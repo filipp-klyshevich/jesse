@@ -5,6 +5,7 @@ from threading import Event
 from dotenv import load_dotenv
 
 from containers.candidate_profile import CandidateProfile
+from data.database_manager import DatabaseManager
 from jprocessor import JobSearchWorkflow
 from misc.colorcoder import print_major, print_interruption, ask_input
 from scrapers.ld_scraper import LinkedInScraper
@@ -43,10 +44,13 @@ def main():
 
 	# Loading components
 	candidate_profile = CandidateProfile(candidate_name)
+	database_manager = DatabaseManager(candidate_name)
 
 	with LinkedInScraper() as scraper:
-		workflow = JobSearchWorkflow(scraper, candidate_profile, stop_event)
+		workflow = JobSearchWorkflow(scraper, candidate_profile, database_manager, stop_event)
 		workflow.run()
+
+	database_manager.close_connections()
 
 
 if __name__ == "__main__":
