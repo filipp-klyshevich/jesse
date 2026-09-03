@@ -30,24 +30,24 @@ class DatabaseManager:
 		self.candConn.commit()
 
 
-	def filter_seen_ids(self, job_ids, website):
-		cursor = self.candConn.execute(f"""
-			SELECT job_id
-			FROM jobs
-			WHERE website = ?
-			AND job_id IN ({','.join('?' * len(job_ids))})
-			""",
-			(website, *job_ids)
-		)
+	def select_rows_where(self, *target_columns: str, **column_values_pairs: list[str]):
+		where_clauses = []
+		subst_args = []
 
-		seen_ids = {row[0] for row in cursor.fetchall()}
+		for column, values in column_values_pairs.items():
+			args_placeholder = ", ".join("?" * len(values))
+			where_clauses.append(f"{column} IN ({args_placeholder})")
+			subst_args.extend(values)
 
-		remaining = [j for j in job_ids if j not in seen_ids]
-		filtered_out = [j for j in job_ids if j in seen_ids]
+		sql_query = f"SELECT {', '.join(target_columns)} FROM jobs"
 
-		return remaining, filtered_out
+		if where_clauses:
+			sql_query += " WHERE " + " AND ".join(where_clauses)
+
+		cursor = self.candConn.execute(sql_query, subst_args)
+		return cursor.fetchall()
 
 
 	def terminate(self):
-		print(f"CLOSING DATABASES")
+		print(f"CLOSING ALL DATABASES")
 		self.candConn.close()

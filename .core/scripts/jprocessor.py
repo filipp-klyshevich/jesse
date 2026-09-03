@@ -1,6 +1,7 @@
 import time
 
 from misc.colorcoder import print_major
+import process.filters as filters
 
 
 class JobSearchWorkflow:
@@ -24,12 +25,15 @@ class JobSearchWorkflow:
 
 			# Repeatedly go through pages
 			while not self.stop_event.is_set():
-				job_ids = scraper.scrape_job_ids()
-				print(f"FOUND {len(job_ids)} JOBS")
+				job_ids = self.scraper.scrape_job_ids()
+				print(f"FOUND {len(job_ids)} JOB IDS")
 
-				job_ids, filtered_out = database.filter_seen_ids(job_ids, scraper.get_website_name())
+				job_ids, filtered_out = filters.remove_seen_ids(job_ids, self.scraper.get_website_name(), self.database)
 				print(f"FILTERED OUT {len(filtered_out)} SEEN IDS")
 
-				scraped_jobs = self.scraper.scrape_partial_info(job_ids)
+				scraped_previews = self.scraper.scrape_job_previews(job_ids)
+				print(f"SCRAPED {len(scraped_previews)} JOB PREVIEWS")
+
+				time.sleep(3)
 
 			self.scraper.try_next_page()

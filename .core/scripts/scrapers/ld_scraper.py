@@ -20,7 +20,7 @@ class LinkedInScraper:
         self.sb_context.__exit__(exc_type, exc_value, traceback)
 
 
-    def get_website_name():
+    def get_website_name(self):
         return "linkedin"
 
 
@@ -76,8 +76,8 @@ class LinkedInScraper:
         return job_ids
 
 
-    def scrape_partial_info_for(self, job_ids):
-        scraped_jobs = list()
+    def scrape_job_previews(self, job_ids):
+        scraped_previews = list()
 
         for job_id in job_ids:
             self.sb.scroll_into_view(f"#main li[data-occludable-job-id='{job_id}']")
@@ -86,9 +86,9 @@ class LinkedInScraper:
             publisher = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__subtitle span")
             url = f"www.linkedin.com/jobs/view/{job_id}/"
 
-            scraped_jobs.append(ScrapedJob(job_id, title, publisher, url))
+            scraped_previews.append(ScrapedJob(job_id, title, publisher, url))
 
-        return scraped_jobs
+        return scraped_previews
 
 
     def try_next_page(self):
