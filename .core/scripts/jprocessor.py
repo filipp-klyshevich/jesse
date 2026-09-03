@@ -34,6 +34,9 @@ class JobSearchWorkflow:
 				scraped_previews = self.scraper.scrape_job_previews(job_ids)
 				print(f"SCRAPED {len(scraped_previews)} JOB PREVIEWS")
 
+				scraped_previews, filtered_out = filters.remove_blacklisted(scraped_previews, self.candidate_profile)
+				print(f"FILTERED OUT {len(filtered_out)} BLACKLISTED PUBLISHERS")
+
 				time.sleep(3)
 
-			self.scraper.try_next_page()
+				self.scraper.try_next_page()
