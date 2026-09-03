@@ -20,6 +20,10 @@ class LinkedInScraper:
         self.sb_context.__exit__(exc_type, exc_value, traceback)
 
 
+    def get_website_name():
+        return "linkedin"
+
+
     def login(self):
         print("LOGGING IN TO LINKEDIN")
 
@@ -50,7 +54,7 @@ class LinkedInScraper:
                 raise TimeoutException("Captcha not passed")
 
 
-    def search_jobs_for(self, candidate_profile, updated_query):
+    def intitiate_search_for(self, candidate_profile, updated_query):
         # Building and opening a new search URL
         target_url = "www.linkedin.com/jobs/search/?origin=CLASSIC_SEARCH_MODE_FROM_SEMANTIC"
         target_url += "&geoId=" + candidate_profile.get_static_data('FILTER-GEO-ID')
@@ -65,10 +69,14 @@ class LinkedInScraper:
         self.sb.wait_for_ready_state_complete()
 
 
-    def scrape_partial_job_info(self):
+    def scrape_job_ids(self):
         job_list_elements = self.sb.find_elements("#main div.scaffold-layout__list li.scaffold-layout__list-item")
         job_ids = list(map(lambda el : el.get_attribute("data-occludable-job-id"), job_list_elements))
 
+        return job_ids
+
+
+    def scrape_partial_info_for(self, job_ids):
         scraped_jobs = list()
 
         for job_id in job_ids:
@@ -87,4 +95,3 @@ class LinkedInScraper:
         self.sb.scroll_to_bottom()
         self.sb.click("#jobs-search-results-footer button.jobs-search-pagination__button--next", timeout=3)
         self.sb.wait_for_ready_state_complete()
-        self.sb.sleep(1)

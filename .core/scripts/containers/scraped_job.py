@@ -5,5 +5,5 @@ class ScrapedJob:
 	posting_id: str
 	title: str
 	publisher: str
-	url: str | None = None
+	url: str
 	description: str | None = None

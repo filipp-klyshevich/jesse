@@ -44,13 +44,15 @@ def main():
 
 	# Loading components
 	candidate_profile = CandidateProfile(candidate_name)
-	database_manager = DatabaseManager(candidate_name)
+	database = DatabaseManager(candidate_name)
 
 	with LinkedInScraper() as scraper:
-		workflow = JobSearchWorkflow(scraper, candidate_profile, database_manager, stop_event)
+		workflow = JobSearchWorkflow(scraper, candidate_profile, database, stop_event)
 		workflow.run()
 
-	database_manager.close_connections()
+	database.terminate()
+
+	print_major("PROGRAM EXECUTION FINISHED SUCCESSFULLY")
 
 
 if __name__ == "__main__":
