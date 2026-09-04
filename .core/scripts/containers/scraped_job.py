@@ -1,4 +1,6 @@
 from dataclasses import dataclass
+import re
+import unicodedata
 
 @dataclass
 class ScrapedJob:
@@ -7,3 +9,20 @@ class ScrapedJob:
 	publisher: str
 	url: str
 	description: str | None = None
+
+
+	def normalized_title(self):
+		return self.__normalize(self.title)
+
+
+	def normalized_publisher(self):
+		return self.__normalize(self.title)
+
+
+	def __normalize(self, text):
+		text = unicodedata.normalize("NKFC", text)
+		text = text.lower()
+		text = re.sub(r"[^\w\s]", " ", text)
+		text = re.sub(r"\s+", " ", s).strip()
+
+		return text

@@ -18,3 +18,7 @@ def remove_blacklisted(scraped_jobs, candidate_profile):
 	filtered_out = [j for j in scraped_jobs if j.publisher in blacklisted]
 
 	return remaining, filtered_out
+
+
+def remove_duplicates(scraped_jobs, database):
+	return scraped_jobs
