@@ -1,5 +1,7 @@
 import sqlite3
 
+from misc.timemaster import past_date_time
+
 
 class DatabaseManager:
 	def __init__(self, candidate_name):
@@ -29,7 +31,7 @@ class DatabaseManager:
 				status TEXT NOT NULL CHECK (status IN ("SUCCESS", "DUPLICATE", "BLACKLIST", "REJECT")),
 				status_details TEXT,
 				discovery_dt TEXT NOT NULL,
-				
+
 				PRIMARY KEY (job_id, website)
 			)
 		""")
@@ -37,22 +39,40 @@ class DatabaseManager:
 		self.candConn.commit()
 
 
-	def select_rows_where(self, *target_columns: str, **column_values_pairs: list[str]):
-		where_clauses = []
-		subst_args = []
+	# The master select method for customization by other methods
+	def __select_where_master(self, initial_where, initial_args, *select_columns: str, **column_values_pairs: list[str]):
+		where_clauses = initial_where
+		subst_args = initial_args
 
 		for column, values in column_values_pairs.items():
 			args_placeholder = ", ".join("?" * len(values))
 			where_clauses.append(f"{column} IN ({args_placeholder})")
 			subst_args.extend(values)
 
-		sql_query = f"SELECT {', '.join(target_columns)} FROM jobs"
+		sql_query = f"SELECT {', '.join(select_columns)} FROM jobs"
 
 		if where_clauses:
 			sql_query += " WHERE " + " AND ".join(where_clauses)
 
 		cursor = self.candConn.execute(sql_query, subst_args)
-		return cursor.fetchall()
+
+
+	def select_rows_where(self, *select_columns: str, **column_values_pairs: list[str]):
+		return __select_where_master(
+			[],
+			[],
+			select_columns,
+			column_values_pairs
+		)
+
+
+	def select_recent_rows_where(self, days_period: int, *select_columns: str, **column_values_pairs: list[str]):
+		return __select_where_master(
+			["processed_at >= ?"],
+			[past_date_time(days_ago=days_period)],
+			select_columns,
+			column_values_pairs
+		)
 
 
 	def terminate(self):
