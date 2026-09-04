@@ -37,7 +37,7 @@ class JobSearchWorkflow:
 				scraped_previews, filtered_out = filters.remove_blacklisted(scraped_previews, self.candidate_profile)
 				print(f"FILTERED OUT {len(filtered_out)} BLACKLISTED PUBLISHERS")
 
-				scraped_previews, filtered_out = filters.remove_duplicates(scraped_previews, self.database)
+				scraped_previews, filtered_out = filters.remove_duplicates(scraped_previews, self.candidate_profile, self.database)
 				print(f"FILTERED OUT {len(filtered_out)} DUPLICATE JOBS")
 
 				time.sleep(3)

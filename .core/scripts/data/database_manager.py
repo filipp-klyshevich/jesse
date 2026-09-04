@@ -23,8 +23,8 @@ class DatabaseManager:
 				publisher TEXT NOT NULL,
 				url TEXT NOT NULL,
 
-				normal_title TEXT NOT NULL,
-				normal_publisher TEXT NOT NULL,
+				normalized_title TEXT NOT NULL,
+				normalized_publisher TEXT NOT NULL,
 
 				desc TEXT,
 				
