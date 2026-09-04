@@ -30,7 +30,7 @@ class DatabaseManager:
 				
 				status TEXT NOT NULL CHECK (status IN ("SUCCESS", "DUPLICATE", "BLACKLIST", "REJECT")),
 				status_details TEXT,
-				discovery_dt TEXT NOT NULL,
+				discovered_at TEXT NOT NULL,
 
 				PRIMARY KEY (job_id, website)
 			)
@@ -55,23 +55,24 @@ class DatabaseManager:
 			sql_query += " WHERE " + " AND ".join(where_clauses)
 
 		cursor = self.candConn.execute(sql_query, subst_args)
+		return cursor.fetchall()
 
 
 	def select_rows_where(self, *select_columns: str, **column_values_pairs: list[str]):
-		return __select_where_master(
+		return self.__select_where_master(
 			[],
 			[],
-			select_columns,
-			column_values_pairs
+			*select_columns,
+			**column_values_pairs
 		)
 
 
 	def select_recent_rows_where(self, days_period: int, *select_columns: str, **column_values_pairs: list[str]):
-		return __select_where_master(
-			["processed_at >= ?"],
+		return self.__select_where_master(
+			["discovered_at >= ?"],
 			[past_date_time(days_ago=days_period)],
-			select_columns,
-			column_values_pairs
+			*select_columns,
+			**column_values_pairs
 		)
 
 
