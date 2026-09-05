@@ -44,7 +44,7 @@ class JobSearchWorkflow:
 				self.database.record_jobs(filtered_out, website, curr_date_time(), "DUPLICATE")
 				print(f"FILTERED OUT {len(filtered_out)} DUPLICATE JOBS")
 
-				self.database.record_jobs(filtered_out, website, curr_date_time(), "SUCCESS")
+				self.database.record_jobs(scraped_previews, website, curr_date_time(), "SUCCESS")
 				print(f"RECORDED ALL REMAINING {len(scraped_previews)} JOBS AS SUCCESS")
 
 				time.sleep(3)

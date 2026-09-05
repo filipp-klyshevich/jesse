@@ -1,5 +1,7 @@
 import sqlite3
 
+import time
+
 from misc.timemaster import past_date_time, curr_date_time
 
 
@@ -41,14 +43,17 @@ class DatabaseManager:
 
 	def record_jobs(self, scraped_jobs, website, timestamp, status, status_details=None):
 		for job in scraped_jobs:
-			connection.execute("""
+			self.candConn.execute("""
 				INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, status, status_details, discovered_at)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				""",
-				(job.job_id, website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher, job.description, status, status_details, timestamp)
+				(job.job_id, website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.description, status, status_details, timestamp)
 			)
 
+			self.candConn.commit()
+
 			print(f"Made a record for {job.normalized_title()} by {job.publisher}; date and time {timestamp}")
+			time.sleep(1)
 
 
 	# The master method for perfoming custom select by other methods
@@ -81,7 +86,7 @@ class DatabaseManager:
 
 	def select_recent_rows_where(self, days_period: int, *select_columns: str, **column_values_pairs: list[str]):
 		dt = past_date_time(days_ago=days_period)
-		print(f"Scanning jobs from {days_period} days ago, i.e., since {dt} (curr time: {curr_date_time})")
+		print(f"Scanning jobs from {days_period} days ago, i.e., since {dt} (curr time: {curr_date_time()})")
 
 		return self.__select_where_master(
 			["discovered_at >= ?"],

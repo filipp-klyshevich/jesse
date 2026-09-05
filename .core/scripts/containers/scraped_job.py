@@ -16,7 +16,7 @@ class ScrapedJob:
 
 
 	def normalized_publisher(self):
-		return self.__normalize(self.title)
+		return self.__normalize(self.publisher)
 
 
 	def __normalize(self, text):

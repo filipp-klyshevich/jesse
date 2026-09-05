@@ -43,7 +43,7 @@ def remove_duplicates(scraped_jobs, candidate_profile, database):
 
 		other_roles = [row[0] for row in selected_rows]
 
-		if job.normalized_title in other_roles:
+		if job.normalized_title() in other_roles:
 			filtered_out.append(job)
 		else:
 			remaining.append(job)

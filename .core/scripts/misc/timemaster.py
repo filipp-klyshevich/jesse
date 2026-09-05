@@ -11,4 +11,4 @@ def curr_date_time():
 
 
 def past_date_time(days_ago):
-	__format_date_time(datetime.now(timezone.utc) - timedelta(days=days_ago))
+	return __format_date_time(datetime.now(timezone.utc) - timedelta(days=days_ago))

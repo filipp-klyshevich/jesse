@@ -1,0 +1,27 @@
+main.py:59:SB
+--------------------------------------------------------------------
+Last Page: [WARNING! Browser Not Open!]
+ Duration: 47.57s
+  Browser: Chrome 152.0.7977.82
+   Driver: chromedriver 152.0.7977.75
+Timestamp: 1788630411  (Unix Timestamp)
+     Date: Saturday, 5 September 2026
+     Time: 7:46:51 PM  (Центральноевропейский (лето), UTC+02:00)
+--------------------------------------------------------------------
+Traceback:
+  Traceback (most recent call last):
+  File "C:\Users\Phill\Desktop\jesse\.core\scripts\main.py", line 51, in main
+    workflow.run()
+  File "C:\Users\Phill\Desktop\jesse\.core\scripts\jprocessor.py", line 52, in run
+    self.scraper.try_next_page()
+  File "C:\Users\Phill\Desktop\jesse\.core\scripts\scrapers\ld_scraper.py", line 96, in try_next_page
+    self.sb.click("#jobs-search-results-footer button.jobs-search-pagination__button--next", timeout=3)
+  File "C:\Users\Phill\Desktop\jesse\.core\.venv\lib\site-packages\seleniumbase\fixtures\base_case.py", line 455, in click
+    element = page_actions.wait_for_element_visible(
+  File "C:\Users\Phill\Desktop\jesse\.core\.venv\lib\site-packages\seleniumbase\fixtures\page_actions.py", line 517, in wait_for_element_visible
+    timeout_exception(NoSuchElementException, message)
+  File "C:\Users\Phill\Desktop\jesse\.core\.venv\lib\site-packages\seleniumbase\fixtures\page_actions.py", line 270, in timeout_exception
+    raise exc(msg)
+seleniumbase.common.exceptions.NoSuchElementException: Message: 
+ Element {#jobs-search-results-footer button.jobs-search-pagination__button--next} was not present after 3 seconds!
+
