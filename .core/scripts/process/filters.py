@@ -27,6 +27,9 @@ def remove_blacklisted(scraped_jobs, candidate_profile):
 
 
 def remove_duplicates(scraped_jobs, candidate_profile, database):
+	remaining = []
+	filtered_out = []
+
 	for job in scraped_jobs:
 		selected_rows = database.select_recent_rows_where(
 			candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS"),
@@ -38,4 +41,11 @@ def remove_duplicates(scraped_jobs, candidate_profile, database):
 		for row in selected_rows:
 			print(f"Duplicate: {row[0]}")
 
-	return scraped_jobs, []
+		other_roles = [row[0] for row in selected_rows]
+
+		if job.normalized_title in other_roles:
+			filtered_out.append(job)
+		else:
+			remaining.append(job)
+
+	return remaining, filtered_out

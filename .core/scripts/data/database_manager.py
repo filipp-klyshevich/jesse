@@ -39,6 +39,18 @@ class DatabaseManager:
 		self.candConn.commit()
 
 
+	def record_jobs(self, scraped_jobs, website, timestamp, status, status_details=None):
+		for job in scraped_jobs:
+			connection.execute("""
+				INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, status, status_details, discovered_at)
+				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+				""",
+				(job.job_id, website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher, job.description, status, status_details, timestamp)
+			)
+
+			print(f"Made a record for {job.normalized_title()} by {job.publisher}; date and time {timestamp}")
+
+
 	# The master method for perfoming custom select by other methods
 	def __select_where_master(self, initial_where, initial_args, *select_columns: str, **column_values_pairs: list[str]):
 		where_clauses = initial_where

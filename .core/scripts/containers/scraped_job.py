@@ -4,7 +4,7 @@ import unicodedata
 
 @dataclass
 class ScrapedJob:
-	posting_id: str
+	job_id: str
 	title: str
 	publisher: str
 	url: str

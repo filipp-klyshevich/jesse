@@ -1,6 +1,7 @@
 import time
 
 from misc.colorcoder import print_major
+from misc.timemaster import curr_date_time
 import process.filters as filters
 
 
@@ -16,6 +17,7 @@ class JobSearchWorkflow:
 		print_major("WORKFLOW INITIALIZED")
 		self.scraper.login()
 
+		website = self.scraper.get_website_name()
 		initial_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
 		updated_query = initial_query
 
@@ -28,17 +30,22 @@ class JobSearchWorkflow:
 				job_ids = self.scraper.scrape_job_ids()
 				print(f"FOUND {len(job_ids)} JOB IDS")
 
-				job_ids, filtered_out = filters.remove_seen_ids(job_ids, self.scraper.get_website_name(), self.database)
+				job_ids, filtered_out = filters.remove_seen_ids(job_ids, website, self.database)
 				print(f"FILTERED OUT {len(filtered_out)} SEEN IDS")
 
 				scraped_previews = self.scraper.scrape_job_previews(job_ids)
 				print(f"SCRAPED {len(scraped_previews)} JOB PREVIEWS")
 
 				scraped_previews, filtered_out = filters.remove_blacklisted(scraped_previews, self.candidate_profile)
-				print(f"FILTERED OUT {len(filtered_out)} BLACKLISTED PUBLISHERS")
+				self.database.record_jobs(filtered_out, website, curr_date_time(), "BLACKLIST")
+				print(f"RECORDED AND FILTERED OUT {len(filtered_out)} BLACKLISTED PUBLISHERS")
 
 				scraped_previews, filtered_out = filters.remove_duplicates(scraped_previews, self.candidate_profile, self.database)
+				self.database.record_jobs(filtered_out, website, curr_date_time(), "DUPLICATE")
 				print(f"FILTERED OUT {len(filtered_out)} DUPLICATE JOBS")
+
+				self.database.record_jobs(filtered_out, website, curr_date_time(), "SUCCESS")
+				print(f"RECORDED ALL REMAINING {len(scraped_previews)} JOBS AS SUCCESS")
 
 				time.sleep(3)
 
