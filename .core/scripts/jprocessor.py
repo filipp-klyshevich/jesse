@@ -23,29 +23,32 @@ class JobSearchWorkflow:
 
 		# Repeatedly perform new searches
 		while not self.stop_event.is_set():
+			print_major("APPLYING NEW SEARCH QUERY")
 			self.scraper.intitiate_search_for(self.candidate_profile, updated_query)
 
 			# Repeatedly go through pages
 			while not self.stop_event.is_set():
 				job_ids = self.scraper.scrape_job_ids()
-				print(f"FOUND {len(job_ids)} JOB IDS")
+				print_major(f"SCRAPED {len(job_ids)} JOB IDS")
 
 				job_ids, filtered_out = filters.remove_seen_ids(job_ids, website, self.database)
-				print(f"FILTERED OUT {len(filtered_out)} SEEN IDS")
+				print_major(f"FILTERED OUT {len(filtered_out)} SEEN IDS")
 
 				scraped_previews = self.scraper.scrape_job_previews(job_ids)
-				print(f"SCRAPED {len(scraped_previews)} JOB PREVIEWS")
+				print_major(f"SCRAPED {len(scraped_previews)} JOB PREVIEWS")
 
 				scraped_previews, filtered_out = filters.remove_blacklisted(scraped_previews, self.candidate_profile)
 				self.database.record_jobs(filtered_out, website, curr_date_time(), "BLACKLIST")
-				print(f"RECORDED AND FILTERED OUT {len(filtered_out)} BLACKLISTED PUBLISHERS")
+				print_major(f"RECORDED AND FILTERED OUT {len(filtered_out)} BLACKLISTED PUBLISHERS")
+
+
 
 				scraped_previews, filtered_out = filters.remove_duplicates(scraped_previews, self.candidate_profile, self.database)
 				self.database.record_jobs(filtered_out, website, curr_date_time(), "DUPLICATE")
-				print(f"FILTERED OUT {len(filtered_out)} DUPLICATE JOBS")
+				print_major(f"FILTERED OUT {len(filtered_out)} DUPLICATE JOBS")
 
 				self.database.record_jobs(scraped_previews, website, curr_date_time(), "SUCCESS")
-				print(f"RECORDED ALL REMAINING {len(scraped_previews)} JOBS AS SUCCESS")
+				print_major(f"RECORDED ALL REMAINING {len(scraped_previews)} JOBS AS SUCCESS")
 
 				time.sleep(3)
 

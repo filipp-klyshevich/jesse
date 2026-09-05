@@ -25,7 +25,7 @@ class LinkedInScraper:
 
 
     def login(self):
-        print("LOGGING IN TO LINKEDIN")
+        print("Logging in to LinkedIn...")
 
         start_url = "www.linkedin.com/jobs/"
         self.sb.goto(start_url)
@@ -42,7 +42,7 @@ class LinkedInScraper:
         self.sb.sleep(1) # loading grace
 
         if destination_url not in self.sb.get_current_url():
-            print_interruption("CAPTCHA ENCOUNTERED, REQUESTING MANUAL SOLVE...")
+            print_interruption("CAPTCHA ENCOUNTERED, AWAITING MANUAL SOLVE")
 
             for i in range(120): # waiting up to 120s
                 self.sb.sleep(1)
@@ -54,13 +54,13 @@ class LinkedInScraper:
                 raise TimeoutException("Captcha not passed")
 
 
-    def intitiate_search_for(self, candidate_profile, updated_query):
+    def intitiate_search_for(self, candidate_profile, boolean_search):
         # Building and opening a new search URL
         target_url = "www.linkedin.com/jobs/search/?origin=CLASSIC_SEARCH_MODE_FROM_SEMANTIC"
         target_url += "&geoId=" + candidate_profile.get_static_data('FILTER-GEO-ID')
         target_url += "&f_E=" + "%2C".join(candidate_profile.get_static_data("FILTER-EXP-LEVELS"))
         target_url += "&f_WT=" + "%2C".join(candidate_profile.get_static_data("FILTER-WORK-MODES"))
-        target_url += "&keywords=" + updated_query
+        target_url += "&keywords=" + boolean_search
 
         if candidate_profile.get_static_data('FILTER-DATE-RANGE') != "any":
             target_url += "&f_TPR=" + {"24h": "r86400", "week": "r604800", "month": "r2592000"}[candidate_profile.get_static_data('FILTER-DATE-RANGE')]

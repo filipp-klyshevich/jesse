@@ -1,6 +1,6 @@
 import sqlite3
 
-import time
+from tabulate import tabulate
 
 from misc.timemaster import past_date_time, curr_date_time
 
@@ -10,7 +10,7 @@ class DatabaseManager:
 		self.candidate_name = candidate_name
 		self.candConn = sqlite3.connect(f"users/{candidate_name}/recorded_jobs.db")
 
-		print(f"DATABASE CONNECTION ESTABLISHED FOR {candidate_name}")
+		print(f"Database connection established for {candidate_name}")
 
 		self.create_tables()
 
@@ -30,34 +30,37 @@ class DatabaseManager:
 
 				desc TEXT,
 				
+				discovered_at TEXT NOT NULL,
 				status TEXT NOT NULL CHECK (status IN ("SUCCESS", "DUPLICATE", "BLACKLIST", "REJECT")),
 				status_details TEXT,
-				discovered_at TEXT NOT NULL,
 
 				PRIMARY KEY (job_id, website)
 			)
 		""")
 
 		self.candConn.commit()
+		print("Database table setup complete")
 
 
 	def record_jobs(self, scraped_jobs, website, timestamp, status, status_details=None):
+		print(f"Inserting {len(scraped_jobs)} job records from {website}, timestamp: {timestamp}")
+
 		for job in scraped_jobs:
 			self.candConn.execute("""
-				INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, status, status_details, discovered_at)
+				INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, discovered_at, status, status_details)
 				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 				""",
-				(job.job_id, website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.description, status, status_details, timestamp)
+				(job.job_id, website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.desc, timestamp, status, status_details)
 			)
 
 			self.candConn.commit()
-
-			print(f"Made a record for {job.normalized_title()} by {job.publisher}; date and time {timestamp}")
-			time.sleep(1)
+			print(f"Recorded job {job.title} ({job.job_id}) by {job.publisher} with status {status}")
 
 
 	# The master method for perfoming custom select by other methods
 	def __select_where_master(self, initial_where, initial_args, *select_columns: str, **column_values_pairs: list[str]):
+		print(f"Performing SQL select; target columns: {', '.join(select_columns)}")
+
 		where_clauses = initial_where
 		subst_args = initial_args
 
@@ -69,10 +72,17 @@ class DatabaseManager:
 		sql_query = f"SELECT {', '.join(select_columns)} FROM jobs"
 
 		if where_clauses:
-			sql_query += " WHERE " + " AND ".join(where_clauses)
+			full_where = " AND ".join(where_clauses)
+			print(f"Conditions for select: {full_where}")
+			sql_query += " WHERE " + full_where
 
 		cursor = self.candConn.execute(sql_query, subst_args)
-		return cursor.fetchall()
+		selected_rows = cursor.fetchall()
+
+		print(f"Selected {len(selected_rows)} rows" + ", preview:" if selected_rows else "")
+		print(tabulate(selected_rows[:3], tablefmt="plain"))
+
+		return selected_rows
 
 
 	def select_rows_where(self, *select_columns: str, **column_values_pairs: list[str]):
@@ -85,12 +95,12 @@ class DatabaseManager:
 
 
 	def select_recent_rows_where(self, days_period: int, *select_columns: str, **column_values_pairs: list[str]):
-		dt = past_date_time(days_ago=days_period)
-		print(f"Scanning jobs from {days_period} days ago, i.e., since {dt} (curr time: {curr_date_time()})")
+		past_date = past_date_time(days_period)
+		print(f"Only for rows from the last {days_period} days (since {past_date}):")
 
 		return self.__select_where_master(
 			["discovered_at >= ?"],
-			[dt],
+			[past_date],
 			*select_columns,
 			**column_values_pairs
 		)

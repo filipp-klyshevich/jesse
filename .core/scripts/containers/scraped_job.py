@@ -8,7 +8,7 @@ class ScrapedJob:
 	title: str
 	publisher: str
 	url: str
-	description: str | None = None
+	desc: str | None = None
 
 
 	def normalized_title(self):

@@ -1,18 +1,18 @@
 main.py:59:SB
 --------------------------------------------------------------------
-Last Page: [WARNING! Browser Not Open!]
- Duration: 47.57s
+Last Page: https://www.linkedin.com/jobs/search/?currentJobId=4461036764&f_E=1%2C2%2C3&f_TPR=r604800&f_WT=2&geoId=105072130&keywords=%22AI%20Engineer%22%20OR%20%22Machine%20Learning%20Engineer%22%20OR%20%22AI%20Developer%22%20OR%20%22Data%20Scientist%22%20OR%20%22Data%20Analyst%22%20OR%20%22Software%20Engineer%22%20OR%20%22Backend%20Developer%22%20OR%20%22Python%20Developer%22&origin=CLASSIC_SEARCH_MODE_FROM_SEMANTIC&start=25
+ Duration: 39.72s
   Browser: Chrome 152.0.7977.82
    Driver: chromedriver 152.0.7977.75
-Timestamp: 1788630411  (Unix Timestamp)
-     Date: Saturday, 5 September 2026
-     Time: 7:46:51 PM  (Центральноевропейский (лето), UTC+02:00)
+Timestamp: 1788645916  (Unix Timestamp)
+     Date: Sunday, 6 September 2026
+     Time: 12:05:16 AM  (Центральноевропейский (лето), UTC+02:00)
 --------------------------------------------------------------------
 Traceback:
   Traceback (most recent call last):
   File "C:\Users\Phill\Desktop\jesse\.core\scripts\main.py", line 51, in main
     workflow.run()
-  File "C:\Users\Phill\Desktop\jesse\.core\scripts\jprocessor.py", line 52, in run
+  File "C:\Users\Phill\Desktop\jesse\.core\scripts\jprocessor.py", line 55, in run
     self.scraper.try_next_page()
   File "C:\Users\Phill\Desktop\jesse\.core\scripts\scrapers\ld_scraper.py", line 96, in try_next_page
     self.sb.click("#jobs-search-results-footer button.jobs-search-pagination__button--next", timeout=3)
