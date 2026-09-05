@@ -1,6 +1,6 @@
 import sqlite3
 
-from misc.timemaster import past_date_time
+from misc.timemaster import past_date_time, curr_date_time
 
 
 class DatabaseManager:
@@ -39,7 +39,7 @@ class DatabaseManager:
 		self.candConn.commit()
 
 
-	# The master select method for customization by other methods
+	# The master method for perfoming custom select by other methods
 	def __select_where_master(self, initial_where, initial_args, *select_columns: str, **column_values_pairs: list[str]):
 		where_clauses = initial_where
 		subst_args = initial_args
@@ -68,9 +68,12 @@ class DatabaseManager:
 
 
 	def select_recent_rows_where(self, days_period: int, *select_columns: str, **column_values_pairs: list[str]):
+		dt = past_date_time(days_ago=days_period)
+		print(f"Scanning jobs from {days_period} days ago, i.e., since {dt} (curr time: {curr_date_time})")
+
 		return self.__select_where_master(
 			["discovered_at >= ?"],
-			[past_date_time(days_ago=days_period)],
+			[dt],
 			*select_columns,
 			**column_values_pairs
 		)
