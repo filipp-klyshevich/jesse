@@ -70,7 +70,7 @@ class DatabaseManager:
 
 		if where_clauses:
 			full_where_clause = " AND ".join(where_clauses)
-			print(f"Conditions schema: {full_where_clause.replace('?', '').replace(',', '')}")
+			print(f"Conditions schema: {full_where_clause.replace(',', '')}")
 			sql_query += " WHERE " + full_where_clause
 
 		cursor = self.candConn.execute(sql_query, subst_args)

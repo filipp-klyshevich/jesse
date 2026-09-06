@@ -26,10 +26,10 @@ def find_duplicate(scraped_job, candidate_profile, database):
 	# Selecting same company roles
 	selected_rows = database.select_recent_rows_where(
 		candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS"),
-		"job_id", "title", "publisher", "url", "desc", "normalized_title", # All needed for unpacking with from_row
+		"job_id", "title", "publisher", "normalized_title",
 		normalized_publisher=[scraped_job.normalized_publisher()]
 	)
 
-	dup_entries = [row for row in selected_rows if row[5] == scraped_job.normalized_title()]
+	dupes = [row for row in selected_rows if row[3] == scraped_job.normalized_title()]
 
-	return ScrapedJob.from_row(dup_entries[0]) if dup_entries else None
+	return ScrapedJob(dupes[0][0], dupes[0][1], dupes[0][2], "") if dupes else None
