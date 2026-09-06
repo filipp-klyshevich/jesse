@@ -1,6 +1,6 @@
 import time
 
-from misc.colorcoder import print_major
+from misc.colorcoder import print_major, print_success, print_failure
 from misc.timemaster import curr_date_time
 import process.filters as filters
 
@@ -34,22 +34,33 @@ class JobSearchWorkflow:
 				job_ids, filtered_out = filters.remove_seen_ids(job_ids, website, self.database)
 				print_major(f"FILTERED OUT {len(filtered_out)} SEEN IDS")
 
-				scraped_previews = self.scraper.scrape_job_previews(job_ids)
-				print_major(f"SCRAPED {len(scraped_previews)} JOB PREVIEWS")
+				# Go through all new job ids
+				for job_id in job_ids:
+					job_preview = self.scraper.scrape_preview_for(job_id)
+					print_major(f"SCRAPED JOB PREVIEW: {job_preview.title} BY {job_preview.publisher}")
 
-				scraped_previews, filtered_out = filters.remove_blacklisted(scraped_previews, self.candidate_profile)
-				self.database.record_jobs(filtered_out, website, curr_date_time(), "BLACKLIST")
-				print_major(f"RECORDED AND FILTERED OUT {len(filtered_out)} BLACKLISTED PUBLISHERS")
+					if filters.is_blacklisted(job_preview, self.candidate_profile):
+						print_failure(f"PUBLISHER {job_preview.publisher} IS BLACKLISTED, RECORDING AND SKIPPING")
+						self.database.record_job(job_preview, website, curr_date_time(), "BLACKLIST")
+						continue
+					else:
+						print_success(f"BLACKLIST FILTER PASSED")
 
+					dup_job = filters.find_duplicate(job_preview, self.candidate_profile, self.database)
 
+					if dup_job:
+						print_failure(f"JOB MOST LIKELY A DUPLICATE OF {dup_job.title} BY {dup_job.publisher}, RECORDING AND SKIPPING")
+						self.database.record_job(job_preview, website, curr_date_time(), "DUPLICATE", f"Duplicate of {dup_job.job_id} on {website}")
+						continue
+					else:
+						print_success(f"DUPLICATE FILTER PASSED")
 
-				scraped_previews, filtered_out = filters.remove_duplicates(scraped_previews, self.candidate_profile, self.database)
-				self.database.record_jobs(filtered_out, website, curr_date_time(), "DUPLICATE")
-				print_major(f"FILTERED OUT {len(filtered_out)} DUPLICATE JOBS")
+					self.database.record_job(job_preview, website, curr_date_time(), "SUCCESS")
+					print_success(f"RECORDED THE JOB AS SUCCESS - THIS IS TEMPORARY")
 
-				self.database.record_jobs(scraped_previews, website, curr_date_time(), "SUCCESS")
-				print_major(f"RECORDED ALL REMAINING {len(scraped_previews)} JOBS AS SUCCESS")
+					if self.stop_event.is_set():
+						break
 
-				time.sleep(3)
-
+					time.sleep(2)
+				
 				self.scraper.try_next_page()

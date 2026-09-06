@@ -11,6 +11,11 @@ class ScrapedJob:
 	desc: str | None = None
 
 
+	@staticmethod
+	def from_row(sql_row):
+		return ScrapedJob(sql_row[0], sql_row[1], sql_row[2], sql_row[3], sql_row[4])
+
+
 	def normalized_title(self):
 		return self.__normalize(self.title)
 

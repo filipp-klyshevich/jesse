@@ -1,3 +1,6 @@
+from containers.scraped_job import ScrapedJob
+
+
 def remove_seen_ids(job_ids, website, database):
 	selected_rows = database.select_rows_where(
 		"job_id",
@@ -12,40 +15,21 @@ def remove_seen_ids(job_ids, website, database):
 	return remaining, filtered_out
 
 
-def remove_blacklisted(scraped_jobs, candidate_profile):
+def is_blacklisted(scraped_job, candidate_profile):
 	blacklisted = candidate_profile.get_static_data("FILTER-BLACKLIST")
-	remaining = [j for j in scraped_jobs if j.publisher not in blacklisted]
-	filtered_out = [j for j in scraped_jobs if j.publisher in blacklisted]
-
-	return remaining, filtered_out
+	return scraped_job.publisher in blacklisted
 
 
-def remove_duplicates(scraped_jobs, candidate_profile, database):
-	remaining = []
-	filtered_out = []
+def find_duplicate(scraped_job, candidate_profile, database):
+	print(f"Looking for possible duplicates of {scraped_job.title}")
 
-	for job in scraped_jobs:
-		print(f"Looking for possible duplicates of {job.title}")
+	# Selecting same company roles
+	selected_rows = database.select_recent_rows_where(
+		candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS"),
+		"job_id", "title", "publisher", "url", "desc", "normalized_title", # All needed for unpacking with from_row
+		normalized_publisher=[scraped_job.normalized_publisher()]
+	)
 
-		# Selecting same company roles
-		selected_rows = database.select_recent_rows_where(
-			candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS"),
-			"normalized_title", "publisher",
-			normalized_publisher=[job.normalized_publisher()]
-		)
+	dup_entries = [row for row in selected_rows if row[5] == scraped_job.normalized_title()]
 
-		# Adding same company roles already seen in this batch
-		possible_dupes = [row[0] for row in selected_rows]
-		same_batch_dupes = [j.normalized_title() for j in (remaining + filtered_out) if j.normalized_publisher() == job.normalized_publisher()]
-		possible_dupes.extend(same_batch_dupes)
-
-		if same_batch_dupes:
-			print(f"Also including {len(same_batch_dupes)} titles already processed in this batch")
-
-		# Actual decision is here
-		if job.normalized_title() in possible_dupes:
-			filtered_out.append(job)
-		else:
-			remaining.append(job)
-
-	return remaining, filtered_out
+	return ScrapedJob.from_row(dup_entries[0]) if dup_entries else None

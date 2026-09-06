@@ -76,19 +76,14 @@ class LinkedInScraper:
         return job_ids
 
 
-    def scrape_job_previews(self, job_ids):
-        scraped_previews = list()
+    def scrape_preview_for(self, job_id):
+        self.sb.scroll_into_view(f"#main li[data-occludable-job-id='{job_id}']")
 
-        for job_id in job_ids:
-            self.sb.scroll_into_view(f"#main li[data-occludable-job-id='{job_id}']")
+        title = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__title a strong")
+        publisher = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__subtitle span")
+        url = f"www.linkedin.com/jobs/view/{job_id}/"
 
-            title = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__title a strong")
-            publisher = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__subtitle span")
-            url = f"www.linkedin.com/jobs/view/{job_id}/"
-
-            scraped_previews.append(ScrapedJob(job_id, title, publisher, url))
-
-        return scraped_previews
+        return ScrapedJob(job_id, title, publisher, url)
 
 
     def try_next_page(self):

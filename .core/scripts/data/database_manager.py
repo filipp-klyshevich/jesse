@@ -42,45 +42,45 @@ class DatabaseManager:
 		print("Database table setup complete")
 
 
-	def record_jobs(self, scraped_jobs, website, timestamp, status, status_details=None):
-		print(f"Inserting {len(scraped_jobs)} job records from {website}, timestamp: {timestamp}")
+	def record_job(self, job, website, timestamp, status, status_details=None):
+		self.candConn.execute("""
+			INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, discovered_at, status, status_details)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			""",
+			(job.job_id, website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.desc, timestamp, status, status_details)
+		)
 
-		for job in scraped_jobs:
-			self.candConn.execute("""
-				INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, discovered_at, status, status_details)
-				VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-				""",
-				(job.job_id, website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.desc, timestamp, status, status_details)
-			)
-
-			self.candConn.commit()
-			print(f"Recorded job {job.title} ({job.job_id}) by {job.publisher} with status {status}")
+		self.candConn.commit()
+		print(f"Inserted job {job.title} by {job.publisher} with status {status}, timestamp: {timestamp}")
 
 
 	# The master method for perfoming custom select by other methods
 	def __select_where_master(self, initial_where, initial_args, *select_columns: str, **column_values_pairs: list[str]):
-		print(f"Performing SQL select; target columns: {', '.join(select_columns)}")
+		print(f"Performing SQL select, target columns: {', '.join(select_columns)}")
 
 		where_clauses = initial_where
 		subst_args = initial_args
 
 		for column, values in column_values_pairs.items():
-			args_placeholder = ", ".join("?" * len(values))
+			args_placeholder = ",".join("?" * len(values))
 			where_clauses.append(f"{column} IN ({args_placeholder})")
 			subst_args.extend(values)
 
-		sql_query = f"SELECT {', '.join(select_columns)} FROM jobs"
+		sql_query = f"SELECT {','.join(select_columns)} FROM jobs"
 
 		if where_clauses:
-			full_where = " AND ".join(where_clauses)
-			print(f"Conditions for select: {full_where}")
-			sql_query += " WHERE " + full_where
+			full_where_clause = " AND ".join(where_clauses)
+			print(f"Conditions schema: {full_where_clause.replace('?', '').replace(',', '')}")
+			sql_query += " WHERE " + full_where_clause
 
 		cursor = self.candConn.execute(sql_query, subst_args)
 		selected_rows = cursor.fetchall()
 
-		print(f"Selected {len(selected_rows)} rows" + ", preview:" if selected_rows else "")
-		print(tabulate(selected_rows[:3], tablefmt="plain"))
+		if selected_rows:
+			print(f"Selected {len(selected_rows)} rows, preview:")
+			print(tabulate(selected_rows[:3], tablefmt="plain"))
+		else:
+			print(f"No rows selected")
 
 		return selected_rows
 
