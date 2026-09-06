@@ -49,6 +49,7 @@ Desktop.ini
 
 # Logs
 *.log
+latest_log/
 
 # Temporary files
 *.tmp
