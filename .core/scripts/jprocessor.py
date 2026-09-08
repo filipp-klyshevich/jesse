@@ -46,10 +46,10 @@ class JobSearchWorkflow:
 					else:
 						print_success(f"BLACKLIST FILTER PASSED")
 
-					dup_job = filters.find_duplicate(job_preview, self.candidate_profile, self.database)
+					dup_job = filters.find_any_duplicate(job_preview, self.candidate_profile, self.database)
 
 					if dup_job:
-						print_failure(f"JOB MOST LIKELY A DUPLICATE OF {dup_job.title} BY {dup_job.publisher}, RECORDING AND SKIPPING")
+						print_failure(f"JOB IS A DUPLICATE OF {dup_job.title} BY {dup_job.publisher}, RECORDING AND SKIPPING")
 						self.database.record_job(job_preview, website, curr_date_time(), "DUPLICATE", f"Duplicate of {dup_job.job_id} on {website}")
 						continue
 					else:
