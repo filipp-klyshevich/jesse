@@ -58,6 +58,6 @@ def find_any_duplicate(scraped_job, candidate_profile, database):
 	
 	print(f"Found some similar titles:")
 	for sim_row, score in sim_rows:
-		print(f"{scraped_job.title} --> {sim_row[1]} = {score}")
+		print(f"{scraped_job.title} --> {sim_row[1]} = {score:.2f}")
 
 	# Lastly, outsourcing the decision to AI
