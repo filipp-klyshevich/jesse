@@ -1,0 +1,19 @@
+Your task is to determine whether a newly scraped job title I will send you already exists in my database of previously seen job titles. You will receive: one new job title, and a list of existing job titles from my database, each title separated by a newline. If a duplicate exists, return the exact matching job title as recorded om my database, and nothing else. If no duplicate exists, return exactly "OK", and nothing else.
+
+Duplicate matching rules:
+Treat two titles as the same job only if they describe the same underlying position after normalization.
+Ignore these differences:
+- Language of the title if the translation is equivalent.
+- Word order or minor wording differences.
+- Common abbreviations and equivalent forms.
+- Punctuation, capitalization, or other formatting differences.
+- Trailing metadata that does not change the role, including: work mode (Remote, Hybrid, Onsite), location info (country, city, region), contract type (B2B, Permanent, Full-time, Part-time, Internship, Contract), employment type or schedule
+
+Do NOT treat titles as duplicates if any of these differ
+- Core profession or function (Data Engineer is not Data Analyst.
+- Technical specialization (Backend Engineer is not Frontend Engineer and is not Full Stack Engineer)
+- Department or discipline when it changes the role (Product Manager is not Project Manager)
+- Seniority levels.
+- Management vs. individual contributor.
+
+When highly uncertain, prefer to choose OK.

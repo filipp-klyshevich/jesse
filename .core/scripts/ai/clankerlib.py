@@ -1,22 +1,28 @@
 import json
-import os
-import time
-from datetime import datetime
 from pathlib import Path
 
-import anthropic
-from colorama import Fore, Style
-
-import datagrabber
-from prompts import Prompts
-import soundboard
+import ai.claude_client as claude
+import ai.gemini_client as gemini
+from ai.prompts import Prompts
 
 
-# ====================================================================================================
-#  Generic Claude methods used throughout the code
-# ====================================================================================================
+def identify_dupes(new_title, existing_titles):
+	prompt = (
+		Prompts.new()
+		.add_file_prompt("identify_dupes")
+		.add_literal("The new job title is:")
+		.add_literal(new_title)
+		.add_literal("Below is the list of existing titles in my database:")
+		.add_literal("\n".join(existing_titles))
+		.build()
+	)
+
+	ai_response = gemini.request(prompt)
+
+	return ai_response
 
 
+"""
 def sanitize_json(text):
 	start = text.find('{')
 	end = text.rfind('}')
@@ -26,89 +32,6 @@ def sanitize_json(text):
 		return ""
 
 	return text[start:end + 1]
-
-
-def send_claude_request(prompt, system_prompt, max_tokens, model, should_think=False, effort="medium"):
-	start_time = datetime.now()
-	retry_timer = 5
-
-	# Trying until it responds
-	while True:
-		try:
-			client = anthropic.Anthropic()
-
-			request_params = {
-				"model": model,
-				"max_tokens": max_tokens,
-				"system": [
-					{
-						"type": "text",
-						"text": system_prompt,
-						"cache_control": {
-							"type": "ephemeral"
-						}
-					}
-				],
-				"messages": [
-					{
-						"role": "user",
-						"content": prompt,
-					}
-				]
-			}
-
-			if should_think:
-				if "haiku" in model.lower():
-					request_params["thinking"] = {
-						"type": "enabled",
-						"budget_tokens": max(1024, max_tokens // 2) # not very practical, but 1024 is a hard minimum
-					}
-				else:
-					request_params["thinking"] = {
-						"type": "adaptive",
-						"display": "summarized"
-					}
-					request_params["output_config"] = {
-						"effort": effort
-					}
-			elif "haiku" not in model.lower():
-				request_params["thinking"] = {
-					"type": "disabled"
-				}
-
-			ai_response = client.messages.create(**request_params)
-
-			break  # Indicates success
-
-		except Exception as e:
-			print(f"CLAUDE {model} FAILED WITH {Fore.RED}{type(e).__name__}{Style.RESET_ALL}, RETRYING IN {retry_timer} SECONDS...")
-			soundboard.whenClankerFails()
-
-			time.sleep(retry_timer)
-			retry_timer *= 2
-
-
-	elapsed = datetime.now() - start_time
-
-
-	# Putting together the response
-	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
-	full_response = full_response.strip().strip("`").strip()
-
-	# Processing thinking data
-	thinking_tokens = ai_response.usage.output_tokens_details.thinking_tokens if should_think else 0
-	ai_thoughts = "\n".join(block.thinking for block in ai_response.content if block.type == "thinking").strip()
-	
-	if ai_thoughts:
-		print(f"{Fore.CYAN}{ai_thoughts}{Style.RESET_ALL}")
-
-
-	return full_response, elapsed, thinking_tokens
-
-
-# ====================================================================================================
-#  Claude Haiku 4.5 is used to: perform language filtering, shorten texts
-# ====================================================================================================
 
 
 SYSTEM_PROMPT_LANGUAGE_FILTER = (
@@ -191,11 +114,6 @@ def ensure_max_length(text, max_length, key):
 	print(f"CLAUDE SHORTENED THE TEXT FROM {true_length(text)} TO {true_length(best_attempt)} SYMBOLS, TOOK {shorten_attempts} ATTEMPT(S) AND {total_elapsed:.2f} SECONDS")
 
 	return best_attempt
-
-
-# ====================================================================================================
-#  Claude Sonnet 5 is used to: filter roles, create JSONs
-# ====================================================================================================
 
 
 EMBELLISHMENT_MODE = datagrabber.candidate_static_data()["EMBELLISHMENT-MODE"]
@@ -306,3 +224,4 @@ def broaden_query(current_query):
 	print(f"NEW QUERY: {ai_response}")
 
 	return ai_response
+"""
