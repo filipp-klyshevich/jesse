@@ -32,10 +32,11 @@ def request(prompt, retries=3):
 	while True:
 		try:
 			gemini_client = genai.Client(api_key=get_rotating_api_key())
-			ai_response = gemini_client.models.generate_content(
-				model="gemini-3.1-flash-lite",
-				contents=prompt
+			gemini_chat = gemini_client.chats.create(
+				model="gemini-3.1-flash-lite"
 			)
+
+			ai_response = gemini_chat.send_message(prompt)
 
 			break # Indicates success
 

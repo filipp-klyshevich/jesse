@@ -38,18 +38,20 @@ def find_any_duplicate(scraped_job, candidate_profile, database):
 		return None
 
 	# Obviously, trying for exact matches
-	exact_dup = next([row for row in selected_rows if row[3] == scraped_job.normalized_title()], None)
+	exact_dup = next(
+		iter([row for row in selected_rows if row[3] == scraped_job.normalized_title()]),
+	None)
 
 	if exact_dup:
 		print(f"Found an exact duplicate from {scraped_job.publisher}")
 		return ScrapedJob(exact_dup[0], exact_dup[1], exact_dup[2], "")
 
 	# Trying for character similarity with RapidFuzz
-	sim_threshold = 0.6 # arbitrary, TODO: adjust after testing
+	sim_threshold = 0.8 # Chosen through testing, goal: high precision
 	sim_rows = []
 
 	for row in selected_rows:
-		score = fuzz.token_set_ratio(row[1], scraped_job.title)
+		score = fuzz.token_set_ratio(row[1], scraped_job.title) / 100.0
 		if score > sim_threshold:
 			sim_rows.append((row, score))
 
@@ -63,7 +65,9 @@ def find_any_duplicate(scraped_job, candidate_profile, database):
 
 	# Lastly, outsourcing the decision to AI
 	ai_response = clankerlib.identify_dupes(scraped_job.title, {row[1] for row, _ in sim_rows})
-	ai_dupe = next([row for row, _ in sim_rows if row[1] == ai_response], None)
+	ai_dupe = next(
+		iter([row for row, _ in sim_rows if row[1] == ai_response]),
+	None)
 
 	if ai_dupe:
 		print(f"AI found a probable duplicate title: {ai_response}")
