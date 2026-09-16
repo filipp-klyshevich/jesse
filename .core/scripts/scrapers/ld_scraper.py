@@ -54,7 +54,7 @@ class LinkedInScraper:
                 raise TimeoutException("Captcha not passed")
 
 
-    def intitiate_search_for(self, candidate_profile, boolean_search):
+    def apply_new_query(self, candidate_profile, boolean_search):
         # Building and opening a new search URL
         target_url = "www.linkedin.com/jobs/search/?origin=CLASSIC_SEARCH_MODE_FROM_SEMANTIC"
         target_url += "&geoId=" + candidate_profile.get_static_data('FILTER-GEO-ID')
