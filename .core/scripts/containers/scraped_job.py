@@ -21,7 +21,7 @@ class ScrapedJob:
 	def __normalize(self, text):
 		text = unicodedata.normalize("NFKC", text)
 		text = text.lower()
-		text = re.sub(r"[^\w\s]", " ", text)
-		text = re.sub(r"\s+", " ", text).strip()
+		text = re.sub(r"[^\w\s]", "", text)
+		text = re.sub(r"\s+", "", text)
 
 		return text
