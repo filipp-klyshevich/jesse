@@ -44,14 +44,14 @@ def request(prompt, retries=3):
 			retry_count += 1
 
 			if retry_count <= retries:
-				print_interruption(f"GEMINI REQUEST FAILED WITH {type(e).__name__}, RETRYING IN 10 SECONDS...")
+				print_interruption(f"Gemini request failed with {type(e).__name__}, retrying in 10 seconds...")
 			else:
-				print_interruption(f"GEMINI COULDN'T COMPLETE REQUEST AFTER {retries} RETRIES")
+				print_interruption(f"Gemini couldn't complete request after {retries} retries")
 				return None
 
 			time.sleep(10)
 
 	elapsed = datetime.now() - start_time
-	print(f"GEMINI COMPLETED REQUEST IN {elapsed.total_seconds():.2f} SECONDS")
+	print(f"Gemini completed request in {elapsed.total_seconds():.2f} seconds")
 
 	return ai_response.text

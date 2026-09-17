@@ -31,8 +31,8 @@ class CandidateProfile:
     
 
     def get_experience(self):
-        return self.experience
+        return f"Candidate experience:\n{self.experience}"
 
 
     def get_reqs(self):
-        return self.reqs
+        return f"Candidate job requirements:\n{self.reqs}"

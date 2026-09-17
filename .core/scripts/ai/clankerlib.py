@@ -18,7 +18,26 @@ def identify_dupes(new_title, existing_titles):
 	)
 
 	ai_response = gemini.request(prompt)
+	return ai_response
 
+
+def broaden_query(old_query, candidate_profile):
+	system_prompt = (
+		Prompts.new()
+		.add_from_file("broaden_search_query")
+		.add_literal(candidate_profile.get_experience())
+		.add_literal(candidate_profile.get_reqs())
+		.add_literal(f"Here's the current search query, broaden it:")
+		.build()
+	)
+
+	prompt = (
+		Prompts.new()
+		.add_literal(old_query)
+		.build()
+	)
+
+	ai_response = clankerlib.request_sonnet(prompt, system_prompt, 1000, should_think=True)
 	return ai_response
 
 
@@ -156,14 +175,7 @@ SYSTEM_PROMPT_GEN_COVER = (
 	.replace("CANDIDATE-FULL-NAME", datagrabber.candidate_static_data()["CANDIDATE-FULL-NAME"])
 )
 
-SYSTEM_PROMPT_BROADEN_QUERY = (
-	Prompts.new()
-	.add_from_file("system_46_broaden_query")
-	.add_candidate_exp()
-	.add_literal("\n" + "Job requirements:")
-	.add_literal(datagrabber.candidate_reqs())
-	.build()
-)
+
 
 
 
@@ -206,22 +218,6 @@ def create_cover_contents(role_desc, company_name, entries):
 
 	ai_response, elapsed, *_ = send_claude_request(prompt, SYSTEM_PROMPT_GEN_COVER, 1000, "claude-sonnet-5")
 	print(f"CLAUDE GENERATED COVER CONTENTS, TOOK {elapsed.total_seconds():.2f} SECONDS")
-
-	return ai_response
-
-
-
-def broaden_query(current_query):
-	prompt = (
-		Prompts.new()
-		.add_literal(f"Here's the current search query, broaden it:")
-		.add_role_desc(current_query)
-		.build()
-	)
-
-	ai_response, elapsed, ttokens = send_claude_request(prompt, SYSTEM_PROMPT_BROADEN_QUERY, 1000, "claude-sonnet-5", True)
-	print(f"CLAUDE BROADENED SEARCH QUERY, TOOK {elapsed.total_seconds():.2f} SECONDS, USED {ttokens} THINKING TOKENS")
-	print(f"NEW QUERY: {ai_response}")
 
 	return ai_response
 """

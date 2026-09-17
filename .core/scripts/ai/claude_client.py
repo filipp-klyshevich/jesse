@@ -5,7 +5,7 @@ import time
 
 import anthropic
 
-from misc.colorcoder import print_interruption, print_thinking
+from misc.colorcoder import print_interruption, print_success, print_thinking
 
 
 def request_haiku(prompt, system_prompt, max_tokens, retries=3):
@@ -43,15 +43,15 @@ def request_haiku(prompt, system_prompt, max_tokens, retries=3):
 			retry_count += 1
 
 			if retry_count <= retries:
-				print_interruption(f"CLAUDE HAIKU REQUEST FAILED WITH {type(e).__name__}, RETRYING IN 10 SECONDS...")
+				print_interruption(f"Claude request failed with {type(e).__name__}, retrying in 10 seconds...")
 			else:
-				print_interruption(f"CLAUDE HAIKU COULDN'T COMPLETE REQUEST AFTER {retries} RETRIES")
+				print_interruption(f"Claude couldn't complete the request after {retries} retries")
 				return None
 
 			time.sleep(10)
 
 	elapsed = datetime.now() - start_time
-	print(f"CLAUDE HAIKU COMPLETED REQUEST IN {elapsed.total_seconds():.2f} SECONDS")
+	print_success(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
 
 	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
 	full_response = full_response.strip().strip("`").strip()
@@ -100,9 +100,9 @@ def request_sonnet(prompt, system_prompt, max_tokens, should_think=False, effort
 			retry_count += 1
 
 			if retry_count <= retries:
-				print_interruption(f"CLAUDE SONNET REQUEST FAILED WITH {type(e).__name__}, RETRYING IN 10 SECONDS...")
+				print_interruption(f"Claude request failed with {type(e).__name__}, retrying in 10 seconds...")
 			else:
-				print_interruption(f"CLAUDE SONNET COULDN'T COMPLETE REQUEST AFTER {retries} RETRIES")
+				print_interruption(f"Claude couldn't complete request after {retries} retries")
 				return None
 
 			time.sleep(10)
@@ -116,9 +116,9 @@ def request_sonnet(prompt, system_prompt, max_tokens, should_think=False, effort
 			ai_thoughts = "\n".join(block.thinking for block in ai_response.content if block.type == "thinking").strip()
 			print_thinking(ai_thoughts)
 
-		print(f"CLAUDE SONNET COMPLETED REQUEST IN {elapsed.total_seconds():.2f} SECONDS, USED {thinking_tokens} THINKING TOKENS")
+		print_success(f"Claude completed request in {elapsed.total_seconds():.2f} seconds, used {thinking_tokens} thinking tokens")
 	else:
-		print(f"CLAUDE SONNET COMPLETED REQUEST IN {elapsed.total_seconds():.2f} SECONDS")
+		print_success(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
 
 	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
 	full_response = full_response.strip().strip("`").strip()

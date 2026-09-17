@@ -2,6 +2,7 @@ import os
 
 from seleniumbase import SB
 
+import ai.clankerlib as clankerlib
 from containers.scraped_job import ScrapedJob
 from misc.colorcoder import print_interruption
 
@@ -88,5 +89,11 @@ class LinkedInScraper:
 
     def try_next_page(self):
         self.sb.scroll_to_bottom()
-        self.sb.click("#jobs-search-results-footer button.jobs-search-pagination__button--next", timeout=3)
+
+        try:
+            self.sb.click("#jobs-search-results-footer button.jobs-search-pagination__button--next", timeout=3)
+        except NoSuchElementException:
+            return False
+
         self.sb.wait_for_ready_state_complete()
+        return True
