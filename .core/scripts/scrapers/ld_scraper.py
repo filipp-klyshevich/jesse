@@ -1,6 +1,7 @@
 import os
 
 from seleniumbase import SB
+from seleniumbase.common.exceptions import NoSuchElementException
 
 import ai.clankerlib as clankerlib
 from containers.scraped_job import ScrapedJob

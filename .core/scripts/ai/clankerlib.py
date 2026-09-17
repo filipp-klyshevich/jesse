@@ -24,7 +24,7 @@ def identify_dupes(new_title, existing_titles):
 def broaden_query(old_query, candidate_profile):
 	system_prompt = (
 		Prompts.new()
-		.add_from_file("broaden_search_query")
+		.add_file_prompt("broaden_search_query")
 		.add_literal(candidate_profile.get_experience())
 		.add_literal(candidate_profile.get_reqs())
 		.add_literal(f"Here's the current search query, broaden it:")
@@ -37,7 +37,7 @@ def broaden_query(old_query, candidate_profile):
 		.build()
 	)
 
-	ai_response = clankerlib.request_sonnet(prompt, system_prompt, 1000, should_think=True)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1000, should_think=True)
 	return ai_response
 
 

@@ -1,5 +1,6 @@
 import time
 
+import ai.clankerlib as clankerlib
 from misc.colorcoder import print_major, print_success, print_failure
 from misc.timemaster import curr_date_time
 import process.filters as filters
@@ -61,7 +62,7 @@ class JobSearchWorkflow:
 		job_ids = self.scraper.scrape_job_ids()
 		print(f"Found {len(job_ids)} jobs available")
 
-		job_ids, filtered_out = filters.remove_seen_ids(job_ids, website, self.database)
+		job_ids, filtered_out = filters.remove_seen_ids(job_ids, self.website, self.database)
 
 		if job_ids:
 			print_success(f"Filtered out {len(filtered_out)} seen ids, {len(job_ids)} remaining")
@@ -85,7 +86,7 @@ class JobSearchWorkflow:
 
 		if filters.is_blacklisted(job_preview, self.candidate_profile):
 			print_failure(f"Publisher {job_preview.publisher} is blacklisted, recording and skipping")
-			self.database.record_job(job_preview, website, curr_date_time(), "BLACKLIST")
+			self.database.record_job(job_preview, self.website, curr_date_time(), "BLACKLIST")
 			return
 		else:
 			print_success(f"Blacklist filter passed")
@@ -94,12 +95,12 @@ class JobSearchWorkflow:
 
 		if dup_job:
 			print_failure(f"Job is a duplicate of {dup_job.title} by {dup_job.publisher}, recording and skipping")
-			self.database.record_job(job_preview, website, curr_date_time(), "DUPLICATE", f"Duplicate of {dup_job.job_id} on {website}")
+			self.database.record_job(job_preview, self.website, curr_date_time(), "DUPLICATE", f"Duplicate of {dup_job.job_id} on {self.website}")
 			return
 		else:
 			print_success(f"Duplicate filter passed")
 
-		self.database.record_job(job_preview, website, curr_date_time(), "SUCCESS")
+		self.database.record_job(job_preview, self.website, curr_date_time(), "SUCCESS")
 		print_success(f"RECORDED THE JOB AS SUCCESS - THIS IS TEMPORARY")
 
 		time.sleep(2)
