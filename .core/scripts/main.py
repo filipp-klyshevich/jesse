@@ -6,8 +6,8 @@ from dotenv import load_dotenv
 
 from containers.candidate_profile import CandidateProfile
 from data.database_manager import DatabaseManager
-from jprocessor import JobSearchWorkflow
 from misc.colorcoder import print_major, print_interruption, ask_input
+from process.jprocessor import JobSearchWorkflow
 from scrapers.ld_scraper import LinkedInScraper
 
 
