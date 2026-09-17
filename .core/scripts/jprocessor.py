@@ -13,45 +13,47 @@ class JobSearchWorkflow:
 		self.stop_event = stop_event
 
 
+	def still_running(self):
+		return not self.stop_event.is_set()
+
+
 	def run(self):
 		print_major("WORKFLOW INITIALIZED")
 		self.scraper.login()
 
 		curr_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
-		first_run = True
 
-		while not self.stop_event.is_set():
-			if not first_run:
-				curr_query = clankerlib.broaden_query(curr_query, self.candidate_profile)
-
+		while self.still_running():
 			self.process_jobs_for_query(curr_query)
-			first_run = False
+
+			if self.still_running():
+				curr_query = clankerlib.broaden_query(curr_query, self.candidate_profile)
 
 		print("Current workflow has ended")
 
 
-	def process_jobs_for_query(boolean_search):
+	def process_jobs_for_query(self, boolean_search):
 		print_major("APPLYING NEW SEARCH QUERY")
 		print(f"New query: {boolean_search}")
 
 		self.scraper.apply_new_query(self.candidate_profile, boolean_search)
-		first_run = True
 
-		while not self.stop_event.is_set():
-			if not first_run:
-				page_exists = self.scraper.try_next_page()
-
-				if not page_exists:
-					print("Next page is not found, exiting the cycle...")
-					break
-				
+		while self.still_running():
 			self.process_curr_page()
-			first_run = False
+
+			if not self.still_running():
+				break
+
+			page_exists = self.scraper.try_next_page()
+
+			if not page_exists:
+				print("Next page is not found, exiting the cycle...")
+				break
 
 		print("Processing for current query is over")
 
 
-	def process_curr_page():
+	def process_curr_page(self):
 		website = self.scraper.get_website_name()
 		job_ids = self.scraper.scrape_job_ids()
 
