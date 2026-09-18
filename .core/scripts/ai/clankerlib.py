@@ -6,14 +6,14 @@ import ai.gemini_client as gemini
 from ai.prompts import Prompts
 
 
-def identify_dupes(new_title, existing_titles):
+def identify_dupes(new_string, existing_strings, of_publisher):
 	prompt = (
 		Prompts.new()
-		.add_file_prompt("identify_dupes")
-		.add_literal("The new job title is:")
-		.add_literal(new_title)
-		.add_literal("Below is the list of existing titles in my database:")
-		.add_literal("\n".join(existing_titles))
+		.add_file_prompt("identify_dupes_pub" if of_publisher else "identify_dupes")
+		.add_literal("The new string is:")
+		.add_literal(new_string)
+		.add_literal("Below is the list of existing strings in my database:")
+		.add_literal("\n".join(existing_strings))
 		.build()
 	)
 

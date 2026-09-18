@@ -1,4 +1,4 @@
-Your task is to determine whether a newly scraped job title I will send you already exists in my database of previously seen job titles. You will receive: one new job title, and a list of existing job titles from my database, each title separated by a newline. If a duplicate exists, return the exact matching job title as recorded om my database, and nothing else. If no duplicate exists, return exactly "OK", and nothing else.
+Your task is to determine whether a newly scraped job title I will send you already exists in my database of previously seen job titles. You will receive one new job title, and a list of existing job titles from my database, each title separated by a newline. If a duplicate exists, return the exact matching job title as recorded in my database, and nothing else. If no duplicate exists, return exactly "OK", and nothing else.
 
 Duplicate matching rules:
 Treat two titles as the same job only if they describe the same underlying position after normalization.

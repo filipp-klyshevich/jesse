@@ -1,0 +1,19 @@
+Your task is to determine whether a newly scraped company name I will send you already exists in my database of previously seen companies. You will receive one new company name, and a list of existing companies from my database, each separated by a newline. If a duplicate exists, return the exact matching company name as recorded in my database, and nothing else. If no duplicate exists, return exactly "OK", and nothing else.
+
+Duplicate matching rules:
+Treat two company names as the same company only if they refer to the same underlying organization after normalization.
+Ignore these differences:
+- Spelling variations, transliterations, or equivalent writing in different languages.
+- Capitalization, punctuation, spelling, or other formatting differences.
+- Common abbreviations (e.g. IBM vs International Business Machines).
+- Legal entity suffixes that do not change the identity, including: Inc, LLC, Ltd, Sp. z o.o., Co., Company, Corp., and equivalent legal forms.
+- Irrelevant trailing metadata, including: country, region, office location, branch designation, hiring entity labels, or similar administrative additions.
+- Minor wording variations when they clearly refer to the same company.
+- One name clearly refers to a well-known subsidiary, division, or branded business that is effectively the same employer as the second company.
+
+Do NOT treat companies as duplicates if any of these differ
+- Two genuinely different companies, even if names are similar.
+- One is a parent company and the other is a distinct subsidiary that operates as a separate employer (e.g. YouTube is not Google).
+- The names are ambiguous and cannot be confidently resolved to be the same organization.
+
+When highly uncertain, prefer to choose OK.
