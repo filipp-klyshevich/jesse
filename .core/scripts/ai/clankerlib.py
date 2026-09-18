@@ -10,9 +10,9 @@ def identify_dupes(new_string, existing_strings, of_publisher):
 	prompt = (
 		Prompts.new()
 		.add_file_prompt("identify_dupes_pub" if of_publisher else "identify_dupes")
-		.add_literal("The new string is:")
+		.add_literal("The new name is:")
 		.add_literal(new_string)
-		.add_literal("Below is the list of existing strings in my database:")
+		.add_literal("Below is the list of existing names in my database:")
 		.add_literal("\n".join(existing_strings))
 		.build()
 	)

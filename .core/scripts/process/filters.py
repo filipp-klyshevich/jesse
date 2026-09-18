@@ -2,6 +2,7 @@ from rapidfuzz import fuzz
 
 import ai.clankerlib as clankerlib
 from containers.scraped_job import ScrapedJob
+from misc.colorcoder import print_interruption
 
 
 def remove_seen_ids(job_ids, website, database):
@@ -76,6 +77,8 @@ def find_any_dup_company(scraped_job, candidate_profile, database):
 	if not same_title_rows:
 		print(f"This is the first role called {scraped_job.title}, skipping duplicate detection")
 		return None
+
+	print_interruption("Role name dup, check it out!!!") # Temporary, will be removed
 
 	same_title_rows = collapse_internal_dupes(same_title_rows)
 	exact_dup = try_exact_dupes(same_title_rows, scraped_job.normalized_publisher(), scraped_job.title)
