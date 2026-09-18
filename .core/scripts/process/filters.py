@@ -46,11 +46,15 @@ def find_any_duplicate(scraped_job, candidate_profile, database):
 		print(f"Found an exact duplicate from {scraped_job.publisher}")
 		return ScrapedJob(exact_dup[0], exact_dup[1], exact_dup[2], "")
 
+	# Removing internal duplicates among selected rows
+	selected_rows_uq = list({row[3]: row for row in selected_rows}.values())
+	print(f"Collapsed {len(selected_rows) - len(selected_rows_uq)} internal duplicates")
+
 	# Trying for character similarity with RapidFuzz
 	sim_threshold = 0.8 # Chosen through testing, goal: high precision
 	sim_rows = []
 
-	for row in selected_rows:
+	for row in selected_rows_uq:
 		score = fuzz.token_set_ratio(row[1], scraped_job.title) / 100.0
 		if score > sim_threshold:
 			sim_rows.append((row, score))
