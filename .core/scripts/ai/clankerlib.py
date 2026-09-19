@@ -4,9 +4,12 @@ from pathlib import Path
 import ai.claude_client as claude
 import ai.gemini_client as gemini
 from ai.prompts import Prompts
+from misc.colorcoder import print_ai
 
 
 def identify_dupes(new_string, existing_strings, of_publisher):
+	print_ai("Identifying dupes with Gemini...")
+
 	prompt = (
 		Prompts.new()
 		.add_file_prompt("identify_dupes_pub" if of_publisher else "identify_dupes")
@@ -22,6 +25,8 @@ def identify_dupes(new_string, existing_strings, of_publisher):
 
 
 def broaden_query(old_query, candidate_profile):
+	print_ai("Broadening boolean query with Claude...")
+
 	system_prompt = (
 		Prompts.new()
 		.add_file_prompt("broaden_search_query")

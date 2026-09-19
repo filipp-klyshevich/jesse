@@ -5,7 +5,7 @@ import time
 
 import anthropic
 
-from misc.colorcoder import print_interruption, print_success, print_thinking
+from misc.colorcoder import print_interruption, print_ai
 
 
 def request_haiku(prompt, system_prompt, max_tokens, retries=3):
@@ -51,7 +51,7 @@ def request_haiku(prompt, system_prompt, max_tokens, retries=3):
 			time.sleep(10)
 
 	elapsed = datetime.now() - start_time
-	print_success(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
+	print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
 
 	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
 	full_response = full_response.strip().strip("`").strip()
@@ -114,11 +114,11 @@ def request_sonnet(prompt, system_prompt, max_tokens, should_think=False, effort
 
 		if thinking_tokens > 0:
 			ai_thoughts = "\n".join(block.thinking for block in ai_response.content if block.type == "thinking").strip()
-			print_thinking(ai_thoughts)
+			print_ai(ai_thoughts)
 
-		print_success(f"Claude completed request in {elapsed.total_seconds():.2f} seconds, used {thinking_tokens} thinking tokens")
+		print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds, used {thinking_tokens} thinking tokens")
 	else:
-		print_success(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
+		print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
 
 	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
 	full_response = full_response.strip().strip("`").strip()

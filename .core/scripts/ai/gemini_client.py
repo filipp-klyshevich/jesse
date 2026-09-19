@@ -6,7 +6,7 @@ import time
 from google import genai
 from google.genai.errors import ServerError
 
-from misc.colorcoder import print_interruption
+from misc.colorcoder import print_ai, print_interruption
 
 
 INDEX_FILE = Path(".core/scripts/ai/gemini_index")
@@ -52,6 +52,6 @@ def request(prompt, retries=3):
 			time.sleep(10)
 
 	elapsed = datetime.now() - start_time
-	print(f"Gemini completed request in {elapsed.total_seconds():.2f} seconds")
+	print_ai(f"Gemini completed request in {elapsed.total_seconds():.2f} seconds")
 
 	return ai_response.text
