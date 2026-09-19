@@ -88,6 +88,19 @@ class LinkedInScraper:
         return ScrapedJob(job_id, title, publisher, url)
 
 
+    def scrape_details_for(self, job_preview):
+        self.sb.scroll_into_view(f"#main li[data-occludable-job-id='{job_preview.job_id}']")
+
+        self.sb.click(f"#main li[data-occludable-job-id='{job_preview.job_id}']")
+        self.sb.wait_for_ready_state_complete()
+
+        title = self.sb.get_text("div.job-details-jobs-unified-top-card__job-title a")
+        publisher = self.sb.get_text("div.job-details-jobs-unified-top-card__company-name a")
+        desc = self.sb.get_text("#job-details p")
+
+        return ScrapedJob(job_preview.job_id, title, publisher, job_preview.url, desc)
+
+
     def try_next_page(self):
         self.sb.scroll_to_bottom()
 

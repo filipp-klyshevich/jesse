@@ -79,7 +79,7 @@ class JobSearchWorkflow:
 
 
 	def process_job(self, job_id):
-		print_major("PROCESSING NEXT JOB ON THE LIST")
+		print_major("PRE-PROCESSING NEXT JOB ON THE LIST")
 
 		job_preview = self.scraper.scrape_preview_for(job_id)
 		print(f"Job preview: {job_preview.title} by {job_preview.publisher}")
@@ -100,7 +100,9 @@ class JobSearchWorkflow:
 		else:
 			print_success(f"Duplicate filter passed")
 
-		self.database.record_job(job_preview, self.website, curr_date_time(), "SUCCESS")
-		print_success(f"RECORDED THE JOB AS SUCCESS - THIS IS TEMPORARY")
+		job_details = self.scraper.scrape_details_for(job_preview)
+		print(f"Processing job: {job_details.title} by {job_details.publisher}")
+
+		# TODO process job
 
 		time.sleep(2)
