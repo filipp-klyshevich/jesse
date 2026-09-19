@@ -27,14 +27,11 @@ def is_blacklisted(scraped_job, candidate_profile):
 def find_any_duplicate(scraped_job, candidate_profile, database):
 	print(f"Looking for possible duplicates of {scraped_job.title} by {scraped_job.publisher}")
 
-	title_dup = find_any_dup_title(scraped_job, candidate_profile, database)
-
-	if title_dup:
-		return title_dup
-
-	company_dup = find_any_dup_company(scraped_job, candidate_profile, database)
-
-	return company_dup
+	return (
+		find_any_dup_title(scraped_job, candidate_profile, database)
+		or
+		find_any_dup_company(scraped_job, candidate_profile, database)
+	)
 
 
 # === Technical methods =====================================================================================
@@ -101,7 +98,7 @@ def try_exact_dupes(selected_rows, comp_string, dup_owner):
 
 	if exact_dup:
 		print(f"Found an exact duplicate with {dup_owner}")
-		return ScrapedJob(exact_dup[0], exact_dup[1], exact_dup[2], "")
+		return ScrapedJob(*exact_dup[:3], "")
 	else:
 		return None
 
@@ -148,7 +145,7 @@ def try_ai_comp(sim_rows, comp_string, comp_field, of_publisher=False):
 
 	if ai_dupe:
 		print(f"AI found a probable duplicate: {ai_response}")
-		return ScrapedJob(ai_dupe[0], ai_dupe[1], ai_dupe[2], "")
+		return ScrapedJob(*ai_dupe[:3], "")
 	else:
 		print(f"AI responded with {ai_response}, meaning no duplicates found")
 		return None
