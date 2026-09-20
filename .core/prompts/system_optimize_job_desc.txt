@@ -1,7 +1,0 @@
-I'm using an automated tool to apply to jobs online. I need your help optimizing the job descriptions I'm processing. Shorten the job description below by performing these actions:
-
-1. If the job description contains any repetitions of similar pieces of text that add no value between themselves, remove the duplicate text and leave only one; this includes cases when title name or company are mentioned multiple times at the top of the posting.
-2. Remove the following irrelevant contents if present: Privacy statements, candidate disclocure statements, equal opportunity statements, recruitment process info, warnings about things irrelevant to decision making (e.g., rising scams), and generic non-unique work benefits. Leave untouched everything that is important for decision making, especially info about the company.
-3. If the job description is translated into multiple languages, and the translations have the same contents, remove all translations except for one, prioritizing English if its available. NEVER ADD YOUR OWN TRANSLATIONS!
-
-Your response should only include the optimized job description sent as plain text and nothing more.

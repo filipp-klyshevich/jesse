@@ -37,7 +37,7 @@ class JobSearchWorkflow:
 
 	def process_jobs_for_query(self, boolean_search):
 		print_major("APPLYING NEW SEARCH QUERY")
-		print(f"New query: {boolean_search}")
+		print(f"Current query: {boolean_search}")
 
 		self.scraper.apply_new_query(self.candidate_profile, boolean_search)
 
@@ -81,6 +81,8 @@ class JobSearchWorkflow:
 	def process_job(self, job_id):
 		print_major("PRE-PROCESSING NEXT JOB ON THE LIST")
 
+		# Filtering
+
 		job_preview = self.scraper.scrape_preview_for(job_id)
 		print(f"Job preview: {job_preview.title} by {job_preview.publisher}")
 
@@ -100,9 +102,12 @@ class JobSearchWorkflow:
 		else:
 			print_success(f"Duplicate filter passed")
 
+		# Filter passed, scraping details
 		job_details = self.scraper.scrape_details_for(job_preview)
-		print(f"Processing job: {job_details.title} by {job_details.publisher}")
+		print(f"All filters passed, continue processing: {job_details.title} by {job_details.publisher}")
 
-		# TODO process job
+		# Optimizing desc
+		job_details.desc = clankerlib.optimize_desc(job_details.desc)
+
 
 		time.sleep(2)

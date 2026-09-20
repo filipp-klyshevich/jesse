@@ -21,11 +21,31 @@ def identify_dupes(new_string, existing_strings, of_publisher):
 	)
 
 	ai_response = gemini.request(prompt)
+	print_ai(f"Gemini responded with {ai_response}")
+
+	return ai_response
+
+
+def optimize_desc(job_desc):
+	print_ai("Optimizing description with Gemini...")
+
+	prompt = (
+		Prompts.new()
+		.add_file_prompt("optimize_job_desc")
+		.add_literal("Below is the job description:")
+		.add_literal(job_desc)
+		.build()
+	)
+
+	ai_response = gemini.request(prompt)
+	optimization = 1 - len(ai_response) / len(job_desc)
+	print_ai(f"Gemini optimized desc by {optimization:.1%}")
+
 	return ai_response
 
 
 def broaden_query(old_query, candidate_profile):
-	print_ai("Broadening boolean query with Claude...")
+	print_ai("Broadening search query with Claude...")
 
 	system_prompt = (
 		Prompts.new()
@@ -43,6 +63,8 @@ def broaden_query(old_query, candidate_profile):
 	)
 
 	ai_response = claude.request_sonnet(prompt, system_prompt, 1000, should_think=True)
+	print_ai(f"New search query: {ai_response}")
+
 	return ai_response
 
 
