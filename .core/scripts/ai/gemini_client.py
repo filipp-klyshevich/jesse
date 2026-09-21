@@ -26,6 +26,8 @@ def get_rotating_api_key():
 
 
 def request(prompt, retries=3):
+	print_ai("Now requesting Gemini...")
+
 	start_time = datetime.now()
 	retry_count = 0
 

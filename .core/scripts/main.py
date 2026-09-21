@@ -12,7 +12,7 @@ from scrapers.ld_scraper import LinkedInScraper
 
 
 def main():
-	print_major("PROGRAM STARTED - JESSE V4")
+	print_major("Program started - Jesse V4")
 
 	# Loading env variables
 	load_dotenv(".core/.env")
@@ -22,7 +22,7 @@ def main():
 	stop_event = Event()
 
 	def request_shutdown(signum, frame):
-		print_interruption("SHUTDOWN REQUESTED, INITIALIZING...")
+		print_interruption("Shutdown requested, initializing...")
 		stop_event.set()
 
 	signal.signal(signal.SIGINT, request_shutdown)
@@ -52,7 +52,7 @@ def main():
 
 	database.terminate()
 
-	print_major("PROGRAM EXECUTION FINISHED SUCCESSFULLY")
+	print_major("Program execution finished successfully")
 
 
 if __name__ == "__main__":

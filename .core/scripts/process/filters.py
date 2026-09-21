@@ -26,7 +26,14 @@ def remove_seen_ids(job_ids, website, database):
 
 def is_blacklisted(scraped_job, candidate_profile):
 	blacklisted = candidate_profile.get_static_data("FILTER-BLACKLIST")
-	return scraped_job.publisher in blacklisted or scraped_job.normalized_publisher() in blacklisted
+	is_bl = scraped_job.publisher in blacklisted or scraped_job.normalized_publisher() in blacklisted
+
+	if is_bl:
+		print_failure(f"Publisher {job_preview.publisher} is blacklisted")
+	else:
+		print_success(f"Published is not blacklisted")
+
+	return is_bl
 
 
 def find_any_duplicate(job, candidate_profile, database):
@@ -59,7 +66,7 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 
 	# Preliminary check
 	if not selected_rows:
-		print(f"This is the first role {conn} {dup_owner}, skipping duplicate detection")
+		print_success(f"Duplicate filter passed: this is the first role {conn} {dup_owner}")
 		return None
 
 	# Collapse identical rows, assuming #3 is the normalized target field
@@ -70,7 +77,7 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 	exact_dup = next((row for row in selected_rows if row[3] == target_str_normal), None)
 
 	if exact_dup:
-		print(f"Found an exact duplicate {conn} {dup_owner}")
+		print_failure(f"Duplicate filter failed with an exact match {conn} {dup_owner}")
 		return ScrapedJob(*exact_dup[:3], "")
 	
 	# Fuzzy string comp
@@ -84,7 +91,7 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 			sim_rows.append((row, score))
 
 	if not sim_rows:
-		print(f"No roles {conn} {dup_owner} score similarity higher than {sim_threshold}")
+		print_success(f"Duplicate filter passed: no roles {conn} {dup_owner} score sim higher than {sim_threshold}")
 		return None
 	
 	print(f"Found some potential dupes:")
@@ -96,11 +103,13 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 	ai_dupe = next((row for row, _ in sim_rows if row[target_field] == ai_response), None)
 
 	if ai_dupe:
-		print(f"AI found a probable duplicate: {ai_response}")
+		print_failure(f"Duplicate filter failed, AI found a match: {ai_response}")
 		return ScrapedJob(*ai_dupe[:3], "")
 	else:
 		print(f"AI found no duplicates")
-		return None
+
+	print_success(f"Duplicate filter passed")
+	return None
 
 
 def en_masse_screening(job_previews, candidate_profile):

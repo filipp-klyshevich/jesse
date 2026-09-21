@@ -21,7 +21,7 @@ class JobSearchWorkflow:
 
 
 	def run(self):
-		print_major("WORKFLOW INITIALIZED")
+		print_major("Workflow initialized")
 		self.scraper.login()
 
 		curr_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
@@ -36,7 +36,7 @@ class JobSearchWorkflow:
 
 
 	def process_jobs_for_query(self, boolean_search):
-		print_major("APPLYING NEW SEARCH QUERY")
+		print_major("Applying new search query")
 		print(f"Current query: {boolean_search}")
 
 		self.scraper.apply_new_query(self.candidate_profile, boolean_search)
@@ -50,33 +50,27 @@ class JobSearchWorkflow:
 			next_page_exists = self.scraper.try_next_page()
 
 			if not next_page_exists:
-				print_failure("Next page is not found, exiting the cycle...")
 				break
 
 		print("Processing for current query is over")
 
 
 	def process_curr_page(self):
-		print_major("PROCESSING NEW PAGE")
+		print_major("Processing new page")
 
-		# Id scraping
+		# Scraping new IDs
 		job_ids = self.scraper.scrape_job_ids()
-		print(f"Found {len(job_ids)} jobs available")
-
-		# Filtering out seen ids
 		job_ids, filtered_out = filters.remove_seen_ids(job_ids, self.website, self.database)
 
 		if not job_ids:
 			return
 	
-		# Applying basic filters
 		job_previews = []
 
 		for job_id in job_ids:
-			job_preview = self.scraper.scrape_preview_for(job_id)
-			print(f"Job preview: {job_preview.title} by {job_preview.publisher}")
+			job_preview = self.pre_filter_or_none(job_id)
 
-			if self.apply_basic_filters(job_preview):
+			if job_preview:
 				job_previews.append(job_preview)
 
 			if not self.still_running():
@@ -86,43 +80,33 @@ class JobSearchWorkflow:
 			print_failure("Not a single job passed basic filters")
 			return
 
-		# Applying en masse AI filter
+		"""# Applying en masse AI filter I DON'T KNOW HOW TO DO IT CUZ IT CLASHES WITH DUP DETECTION ASSUMING EVERY SEEN JOB IS IMMEDIATELY RECORDED
 		job_previews, filtered_out_dict = filters.en_masse_screening(job_previews, self.candidate_profile)
 
 		for job, reason in filtered_out_dict:
 			self.database.record_job(job, self.website, curr_date_time(), "REJECT", reason)
 
 		for job in job_previews:
-			self.database.record_job(job, self.website, curr_date_time(), "SUCCESS", "This is temporary")
-
+			self.database.record_job(job, self.website, curr_date_time(), "SUCCESS", "This is temporary")"""
 
 		time.sleep(3)
 
 
-		#job_details = self.scraper.scrape_details_for(job_preview)
-		# Optimizing desc
-		#job_details.desc = clankerlib.optimize_desc(job_details.desc)
 
 
-	def apply_basic_filters(self, job_preview):
-		print_major("APPLYING BASIC FILTERS")
+	def pre_filter_or_none(self, job_id):
+		print(f"Pre-filtering for id {job_id}")
+
+		job_preview = self.scraper.scrape_preview_for(job_id)
 
 		if filters.is_blacklisted(job_preview, self.candidate_profile):
-			print_failure(f"Publisher {job_preview.publisher} is blacklisted, recording and skipping")
 			self.database.record_job(job_preview, self.website, curr_date_time(), "BLACKLIST")
-			return False
-		else:
-			print_success(f"Blacklist filter passed")
+			return None
 
 		dup_job = filters.find_any_duplicate(job_preview, self.candidate_profile, self.database)
 
 		if dup_job:
-			print_failure(f"Job is a duplicate of {dup_job.title} by {dup_job.publisher}, recording and skipping")
 			self.database.record_job(job_preview, self.website, curr_date_time(), "DUPLICATE", f"Duplicate of {dup_job.job_id} on {self.website}")
-			return False
-		else:
-			print_success(f"Duplicate filter passed")
+			return None
 
-		print(f"All basic filters passed")
-
-		return True
+		return job_preview

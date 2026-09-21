@@ -11,7 +11,7 @@ from misc.colorcoder import print_ai, print_interruption
 
 
 def identify_dupes(new_string, existing_strings, of_publisher):
-	print_ai("Identifying dupes with Gemini...")
+	print_ai(f"Identifying dupes of {new_string}...")
 
 	prompt = (
 		Prompts.new()
@@ -24,13 +24,13 @@ def identify_dupes(new_string, existing_strings, of_publisher):
 	)
 
 	ai_response = gemini.request(prompt)
-	print_ai(f"Gemini responded with {ai_response}")
+	print_ai(f"AI responded with {ai_response}")
 
 	return ai_response
 
 
 def optimize_desc(job_desc):
-	print_ai("Optimizing description with Gemini...")
+	print_ai("Optimizing job description...")
 
 	prompt = (
 		Prompts.new()
@@ -42,13 +42,14 @@ def optimize_desc(job_desc):
 
 	ai_response = gemini.request(prompt)
 	optimization = 1 - len(ai_response) / len(job_desc)
-	print_ai(f"Gemini optimized desc by {optimization:.1%}")
+
+	print_ai(f"AI optimized desc by {optimization:.1%}")
 
 	return ai_response
 
 
 def broaden_query(old_query, candidate_profile):
-	print_ai("Broadening search query with Claude...")
+	print_ai("Broadening search query...")
 
 	system_prompt = (
 		Prompts.new()
@@ -66,13 +67,13 @@ def broaden_query(old_query, candidate_profile):
 	)
 
 	ai_response = claude.request_sonnet(prompt, system_prompt, 700, should_think=True)
-	print_ai(f"New search query: {ai_response}")
+	print_ai(f"AI generated a new query: {ai_response}")
 
 	return ai_response
 
 
 def en_masse_screening(job_previews, candidate_profile):
-	print_ai("Screening titles en masse with Claude...")
+	print_ai(f"Screening {job_previews} job titles en masse...")
 
 	system_prompt = (
 		Prompts.new()
@@ -92,8 +93,8 @@ def en_masse_screening(job_previews, candidate_profile):
 	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, should_think=True)
 	json_list = json_repair.loads(ai_response)
 
-	print_ai(f"Claude returned a list of {len(json_list)} screened entries")
-	print_ai(ai_response)
+	print_ai(f"AI returned a list of {len(json_list)} screened titles")
+	print_ai(ai_response) # DEBUG
 
 	return json_list
 

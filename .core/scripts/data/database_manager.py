@@ -39,10 +39,12 @@ class DatabaseManager:
 		""")
 
 		self.candConn.commit()
-		print("Database table setup complete")
+		print("Table setup complete")
 
 
 	def record_job(self, job, website, timestamp, status, status_details=None):
+		print(f"Inserting job {job.title} by {job.publisher} with status {status}, timestamp: {timestamp}")
+
 		self.candConn.execute("""
 			INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, discovered_at, status, status_details)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -51,7 +53,6 @@ class DatabaseManager:
 		)
 
 		self.candConn.commit()
-		print(f"Inserted job {job.title} by {job.publisher} with status {status}, timestamp: {timestamp}")
 
 
 	# The master method for perfoming custom select by other methods
@@ -96,7 +97,7 @@ class DatabaseManager:
 
 	def select_recent_rows_where(self, days_period: int, *select_columns: str, **column_values_pairs: list[str]):
 		past_date = past_date_time(days_period)
-		print(f"Only for rows from the last {days_period} days (since {past_date}):")
+		print(f"Limiting selection to the last {days_period} days (since {past_date})")
 
 		return self.__select_where_master(
 			["discovered_at >= ?"],
@@ -107,5 +108,5 @@ class DatabaseManager:
 
 
 	def terminate(self):
-		print(f"CLOSING ALL DATABASES")
+		print(f"Closing all databases...")
 		self.candConn.close()

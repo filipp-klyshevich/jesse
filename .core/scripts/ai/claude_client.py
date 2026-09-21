@@ -12,6 +12,8 @@ CRITICAL_TOKEN_LIMIT = 5000
 
 
 def request_haiku(prompt, system_prompt, expected_max_tokens, retries=3):
+	print_ai("Now requesting Claude Haiku...")
+
 	start_time = datetime.now()
 	retry_count = 0
 
@@ -54,18 +56,20 @@ def request_haiku(prompt, system_prompt, expected_max_tokens, retries=3):
 			time.sleep(10)
 
 	elapsed = datetime.now() - start_time
+	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
+	full_response = full_response.strip().strip("`").strip()
+
 	print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
 
 	if ai_response.usage.output_tokens > expected_max_tokens:
 		print_interruption(f"Warning: expected token limit was exceeded ({ai_response.usage.output_tokens} > {expected_max_tokens})")
 
-	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
-	full_response = full_response.strip().strip("`").strip()
-
 	return full_response
 
 
 def request_sonnet(prompt, system_prompt, expected_max_tokens, should_think=False, effort="medium", retries=3):
+	print_ai("Now requesting Claude Sonnet...")
+
 	start_time = datetime.now()
 	retry_count = 0
 
@@ -114,23 +118,19 @@ def request_sonnet(prompt, system_prompt, expected_max_tokens, should_think=Fals
 			time.sleep(10)
 
 	elapsed = datetime.now() - start_time
-	ttokens = 0
+	ttokens = ai_response.usage.output_tokens_details.thinking_tokens if should_think else 0
 
-	if should_think:
-		ttokens = ai_response.usage.output_tokens_details.thinking_tokens
-
-		if ttokens > 0:
-			ai_thoughts = "\n".join(block.thinking for block in ai_response.content if block.type == "thinking").strip()
-			print_ai(ai_thoughts)
-
-		print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds, used {ttokens} thinking tokens")
-	else:
-		print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
-
-	if ai_response.usage.output_tokens + ttokens > expected_max_tokens:
-		print_interruption(f"Warning: expected token limit was exceeded ({ai_response.usage.output_tokens + ttokens} > {expected_max_tokens})")
-
+	ai_thoughts = "\n".join(block.thinking for block in ai_response.content if block.type == "thinking").strip()
 	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
 	full_response = full_response.strip().strip("`").strip()
 
+	if ttokens > 0:
+		print_ai(ai_thoughts)
+		print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds, used {ttokens} thinking tokens")
+	else:
+		print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
+		
+	if ai_response.usage.output_tokens + ttokens > expected_max_tokens:
+		print_interruption(f"Warning: expected token limit was exceeded ({ai_response.usage.output_tokens + ttokens} > {expected_max_tokens})")
+	
 	return full_response
