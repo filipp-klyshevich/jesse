@@ -2,7 +2,7 @@ from rapidfuzz import fuzz
 
 import ai.clankerlib as clankerlib
 from containers.scraped_job import ScrapedJob
-from misc.colorcoder import print_interruption
+from misc.colorcoder import print_interruption, print_success, print_failure
 
 
 def remove_seen_ids(job_ids, website, database):
@@ -15,6 +15,11 @@ def remove_seen_ids(job_ids, website, database):
 	seen_ids = [row[0] for row in selected_rows]
 	remaining = [j for j in job_ids if j not in seen_ids]
 	filtered_out = [j for j in job_ids if j in seen_ids]
+
+	if not remaining:
+		print_failure("No new jobs present on the page")
+	else:
+		print_success(f"Filtered out {len(filtered_out)} seen ids, {len(remaining)} remaining")
 
 	return remaining, filtered_out
 
@@ -50,7 +55,7 @@ def find_any_duplicate(job, candidate_profile, database):
 
 
 def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_field, dup_owner, of_publisher):
-	conn = "from" if of_publisher else "titled"
+	conn = "titled" if of_publisher else "from"
 
 	# Preliminary check
 	if not selected_rows:
@@ -94,5 +99,40 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 		print(f"AI found a probable duplicate: {ai_response}")
 		return ScrapedJob(*ai_dupe[:3], "")
 	else:
-		print(f"AI responded with {ai_response}, meaning no duplicates found")
+		print(f"AI found no duplicates")
 		return None
+
+
+def en_masse_screening(job_previews, candidate_profile):
+	print(f"Now screening {len(job_previews)} job titles")
+	ai_response_list = clankerlib.en_masse_screening(job_previews, candidate_profile)
+
+	remaining = []
+	filtered_out_dict = {}
+
+	for entry in ai_response_list:
+		original_job = (
+			next((job for job in job_previews if entry["ID"] == job.job_id), None)
+			or next((job for job in job_previews if entry["TITLE"] == job.title), None)
+		)
+
+		if not original_job:
+			print_interruption(f"Job with title {entry['TITLE']} ({entry['ID']}) from AI screening results couldn't be matched")
+			continue
+
+		if entry["RESULT"] == "OK":
+			remaining.append(original_job)
+		else:
+			filtered_out[original_job] = entry["RESULT"]
+
+	remaining.extend(
+		missing for missing in job_previews
+		if missing not in remaining and missing not in filtered_out_dict
+	)
+
+	if not remaining:
+		print_failure("All jobs were filtered out by AI screening")
+	else:
+		print_success(f"Filtered out {len(filtered_out_dict)} jobs with AI screening, {len(remaining)} remaining")
+
+	return remaining, filtered_out_dict

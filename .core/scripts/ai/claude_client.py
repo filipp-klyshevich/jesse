@@ -8,7 +8,10 @@ import anthropic
 from misc.colorcoder import print_interruption, print_ai
 
 
-def request_haiku(prompt, system_prompt, max_tokens, retries=3):
+CRITICAL_TOKEN_LIMIT = 5000
+
+
+def request_haiku(prompt, system_prompt, expected_max_tokens, retries=3):
 	start_time = datetime.now()
 	retry_count = 0
 
@@ -16,7 +19,7 @@ def request_haiku(prompt, system_prompt, max_tokens, retries=3):
 		try:
 			request_params = {
 				"model": "claude-haiku-4-5",
-				"max_tokens": max_tokens,
+				"max_tokens": CRITICAL_TOKEN_LIMIT,
 				"system": [
 					{
 						"type": "text",
@@ -53,13 +56,16 @@ def request_haiku(prompt, system_prompt, max_tokens, retries=3):
 	elapsed = datetime.now() - start_time
 	print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
 
+	if ai_response.usage.output_tokens > expected_max_tokens:
+		print_interruption(f"Warning: expected token limit was exceeded ({ai_response.usage.output_tokens} > {expected_max_tokens})")
+
 	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
 	full_response = full_response.strip().strip("`").strip()
 
 	return full_response
 
 
-def request_sonnet(prompt, system_prompt, max_tokens, should_think=False, effort="medium", retries=3):
+def request_sonnet(prompt, system_prompt, expected_max_tokens, should_think=False, effort="medium", retries=3):
 	start_time = datetime.now()
 	retry_count = 0
 
@@ -67,7 +73,7 @@ def request_sonnet(prompt, system_prompt, max_tokens, should_think=False, effort
 		try:
 			request_params = {
 				"model": "claude-sonnet-5",
-				"max_tokens": max_tokens,
+				"max_tokens": CRITICAL_TOKEN_LIMIT,
 				"system": [
 					{
 						"type": "text",
@@ -108,17 +114,21 @@ def request_sonnet(prompt, system_prompt, max_tokens, should_think=False, effort
 			time.sleep(10)
 
 	elapsed = datetime.now() - start_time
+	ttokens = 0
 
 	if should_think:
-		thinking_tokens = ai_response.usage.output_tokens_details.thinking_tokens
+		ttokens = ai_response.usage.output_tokens_details.thinking_tokens
 
-		if thinking_tokens > 0:
+		if ttokens > 0:
 			ai_thoughts = "\n".join(block.thinking for block in ai_response.content if block.type == "thinking").strip()
 			print_ai(ai_thoughts)
 
-		print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds, used {thinking_tokens} thinking tokens")
+		print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds, used {ttokens} thinking tokens")
 	else:
 		print_ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
+
+	if ai_response.usage.output_tokens + ttokens > expected_max_tokens:
+		print_interruption(f"Warning: expected token limit was exceeded ({ai_response.usage.output_tokens + ttokens} > {expected_max_tokens})")
 
 	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
 	full_response = full_response.strip().strip("`").strip()

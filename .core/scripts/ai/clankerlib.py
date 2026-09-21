@@ -1,10 +1,13 @@
 import json
 from pathlib import Path
 
+import json_repair
+
 import ai.claude_client as claude
 import ai.gemini_client as gemini
 from ai.prompts import Prompts
-from misc.colorcoder import print_ai
+from misc.colorcoder import print_ai, print_interruption
+
 
 
 def identify_dupes(new_string, existing_strings, of_publisher):
@@ -62,23 +65,40 @@ def broaden_query(old_query, candidate_profile):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1000, should_think=True)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 700, should_think=True)
 	print_ai(f"New search query: {ai_response}")
 
 	return ai_response
 
 
+def en_masse_screening(job_previews, candidate_profile):
+	print_ai("Screening titles en masse with Claude...")
+
+	system_prompt = (
+		Prompts.new()
+		.add_file_prompt("en_masse_screening")
+		.add_literal(candidate_profile.get_experience())
+		.add_literal(candidate_profile.get_reqs())
+		.add_literal(f"Below is the list of job titles:")
+		.build()
+	)
+
+	prompt = (
+		Prompts.new()
+		.add_literal("\n".join([f"ID: {job.job_id}; TITLE: {job.title}" for job in job_previews]))
+		.build()
+	)
+
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, should_think=True)
+	json_list = json_repair.loads(ai_response)
+
+	print_ai(f"Claude returned a list of {len(json_list)} screened entries")
+	print_ai(ai_response)
+
+	return json_list
+
+
 """
-def sanitize_json(text):
-	start = text.find('{')
-	end = text.rfind('}')
-
-	if start == -1 or end == -1 or start > end:
-		print(f"JSON SANITIZATION {Fore.RED}FAILED{Style.RESET_ALL}; start = {start}, end = {end}")
-		return ""
-
-	return text[start:end + 1]
-
 
 SYSTEM_PROMPT_LANGUAGE_FILTER = (
 	Prompts.new()
