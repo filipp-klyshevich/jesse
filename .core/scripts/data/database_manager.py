@@ -31,8 +31,8 @@ class DatabaseManager:
 				desc TEXT,
 				
 				discovered_at TEXT NOT NULL,
-				status TEXT NOT NULL CHECK (status IN ("SUCCESS", "DUPLICATE", "BLACKLIST", "REJECT")),
-				status_details TEXT,
+				verdict TEXT NOT NULL CHECK (verdict IN ("SUCCESS", "REJECT", "DUPLICATE", "BLACKLIST")),
+				verdict_data TEXT,
 
 				PRIMARY KEY (job_id, website)
 			)
@@ -42,14 +42,14 @@ class DatabaseManager:
 		print("Table setup complete")
 
 
-	def record_job(self, job, website, timestamp, status, status_details=None):
-		print(f"Inserting job {job.title} by {job.publisher} with status {status}, timestamp: {timestamp}")
+	def record_job(self, job, website, timestamp, verdict, verdict_data=None):
+		print(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
 
 		self.candConn.execute("""
-			INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, discovered_at, status, status_details)
+			INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, discovered_at, verdict, verdict_data)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			""",
-			(job.job_id, website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.desc, timestamp, status, status_details)
+			(job.job_id, website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.desc, timestamp, verdict, verdict_data)
 		)
 
 		self.candConn.commit()

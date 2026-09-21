@@ -36,7 +36,7 @@ def is_blacklisted(scraped_job, candidate_profile):
 	return is_bl
 
 
-def find_any_duplicate(job, candidate_profile, database):
+def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
 	print(f"Looking for possible duplicates of {job.title} by {job.publisher}")
 
 	# Selecting same company roles
@@ -44,6 +44,12 @@ def find_any_duplicate(job, candidate_profile, database):
 		candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS"),
 		"job_id", "title", "publisher", "normalized_title",
 		normalized_publisher=[job.normalized_publisher()]
+	)
+
+	# Adding prefiltered jobs from the ongoing batch
+	same_company_rows.extend(
+		(bjob.job_id, bjob.title, bjob.publisher, bjob.normalized_title()) for bjob in ongoing_batch
+		if bjob.normalized_publisher() == job.normalized_publisher()
 	)
 
 	title_dup = __find_dupes_by_field(same_company_rows, job.title, job.normalized_title(), 1, job.publisher, False)
@@ -56,6 +62,12 @@ def find_any_duplicate(job, candidate_profile, database):
 		candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS"),
 		"job_id", "title", "publisher", "normalized_publisher",
 		normalized_title=[job.normalized_title()]
+	)
+
+	# Adding prefiltered jobs from the ongoing batch
+	same_company_rows.extend(
+		(bjob.job_id, bjob.title, bjob.publisher, bjob.normalized_publisher()) for bjob in ongoing_batch
+		if bjob.normalized_title() == job.normalized_title()
 	)
 
 	return __find_dupes_by_field(same_title_rows, job.publisher, job.normalized_publisher(), 2, job.title, True)

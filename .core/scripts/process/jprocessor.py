@@ -68,7 +68,7 @@ class JobSearchWorkflow:
 		job_previews = []
 
 		for job_id in job_ids:
-			job_preview = self.pre_filter_or_none(job_id)
+			job_preview = self.apply_pre_filter(job_id, job_previews)
 
 			if job_preview:
 				job_previews.append(job_preview)
@@ -92,9 +92,7 @@ class JobSearchWorkflow:
 		time.sleep(3)
 
 
-
-
-	def pre_filter_or_none(self, job_id):
+	def apply_pre_filter(self, job_id, ongoing_batch):
 		print(f"Pre-filtering for id {job_id}")
 
 		job_preview = self.scraper.scrape_preview_for(job_id)
@@ -103,10 +101,10 @@ class JobSearchWorkflow:
 			self.database.record_job(job_preview, self.website, curr_date_time(), "BLACKLIST")
 			return None
 
-		dup_job = filters.find_any_duplicate(job_preview, self.candidate_profile, self.database)
+		dup_job = filters.find_any_duplicate(job_preview, ongoing_batch, self.candidate_profile, self.database)
 
 		if dup_job:
-			self.database.record_job(job_preview, self.website, curr_date_time(), "DUPLICATE", f"Duplicate of {dup_job.job_id} on {self.website}")
+			self.database.record_job(job_preview, self.website, curr_date_time(), "DUPLICATE", f"{self.website}:{dup_job.job_id}")
 			return None
 
 		return job_preview
