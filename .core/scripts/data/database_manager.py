@@ -2,8 +2,6 @@ import sqlite3
 
 from tabulate import tabulate
 
-from misc.timemaster import past_date_time, curr_date_time
-
 
 class DatabaseManager:
 	def __init__(self, candidate_name):
@@ -55,26 +53,10 @@ class DatabaseManager:
 		self.candConn.commit()
 
 
-	# The master method for perfoming custom select by other methods
-	def __select_where_master(self, initial_where, initial_args, *select_columns: str, **column_values_pairs: list[str]):
-		print(f"Performing SQL select, target columns: {', '.join(select_columns)}")
+	def run_select(self, select_query, params):
+		print(f"Running the select query...")
 
-		where_clauses = initial_where
-		subst_args = initial_args
-
-		for column, values in column_values_pairs.items():
-			args_placeholder = ",".join("?" * len(values))
-			where_clauses.append(f"{column} IN ({args_placeholder})")
-			subst_args.extend(values)
-
-		sql_query = f"SELECT {','.join(select_columns)} FROM jobs"
-
-		if where_clauses:
-			full_where_clause = " AND ".join(where_clauses)
-			print(f"Conditions schema: {full_where_clause.replace(',', '')}")
-			sql_query += " WHERE " + full_where_clause
-
-		cursor = self.candConn.execute(sql_query, subst_args)
+		cursor = self.candConn.execute(select_query, params)
 		selected_rows = cursor.fetchall()
 
 		if selected_rows:
@@ -84,27 +66,6 @@ class DatabaseManager:
 			print(f"No rows selected")
 
 		return selected_rows
-
-
-	def select_rows_where(self, *select_columns: str, **column_values_pairs: list[str]):
-		return self.__select_where_master(
-			[],
-			[],
-			*select_columns,
-			**column_values_pairs
-		)
-
-
-	def select_recent_rows_where(self, days_period: int, *select_columns: str, **column_values_pairs: list[str]):
-		past_date = past_date_time(days_period)
-		print(f"Limiting selection to the last {days_period} days (since {past_date})")
-
-		return self.__select_where_master(
-			["discovered_at >= ?"],
-			[past_date],
-			*select_columns,
-			**column_values_pairs
-		)
 
 
 	def terminate(self):

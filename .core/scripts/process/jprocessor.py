@@ -80,14 +80,14 @@ class JobSearchWorkflow:
 			print_failure("Not a single job passed basic filters")
 			return
 
-		"""# Applying en masse AI filter I DON'T KNOW HOW TO DO IT CUZ IT CLASHES WITH DUP DETECTION ASSUMING EVERY SEEN JOB IS IMMEDIATELY RECORDED
 		job_previews, filtered_out_dict = filters.en_masse_screening(job_previews, self.candidate_profile)
 
 		for job, reason in filtered_out_dict:
 			self.database.record_job(job, self.website, curr_date_time(), "REJECT", reason)
 
 		for job in job_previews:
-			self.database.record_job(job, self.website, curr_date_time(), "SUCCESS", "This is temporary")"""
+			self.database.record_job(job, self.website, curr_date_time(), "SUCCESS", "This is temporary")
+			time.sleep(1)
 
 		time.sleep(3)
 
@@ -101,7 +101,7 @@ class JobSearchWorkflow:
 			self.database.record_job(job_preview, self.website, curr_date_time(), "BLACKLIST")
 			return None
 
-		dup_job = filters.find_any_duplicate(job_preview, ongoing_batch, self.candidate_profile, self.database)
+		dup_job = filters.find_any_duplicate(job_preview, ongoing_batch, self.website, self.candidate_profile, self.database)
 
 		if dup_job:
 			self.database.record_job(job_preview, self.website, curr_date_time(), "DUPLICATE", f"{self.website}:{dup_job.job_id}")

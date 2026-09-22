@@ -2,15 +2,18 @@ from rapidfuzz import fuzz
 
 import ai.clankerlib as clankerlib
 from containers.scraped_job import ScrapedJob
+from data.sql_select import SqlSelect
 from misc.colorcoder import print_interruption, print_success, print_failure
 
 
 def remove_seen_ids(job_ids, website, database):
-	selected_rows = database.select_rows_where(
-		"job_id",
-		website=[website],
-		job_id=job_ids
-		)
+	selected_rows = database.run_select(
+		SqlSelect.from_table("jobs")
+		.fields("job_id")
+		.where_field_is("website", website)
+		.where_field_one_of("job_id", job_ids)
+		.get()
+	)
 
 	seen_ids = [row[0] for row in selected_rows]
 	remaining = [j for j in job_ids if j not in seen_ids]
@@ -36,14 +39,19 @@ def is_blacklisted(scraped_job, candidate_profile):
 	return is_bl
 
 
-def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
+def find_any_duplicate(job, ongoing_batch, website, candidate_profile, database):
 	print(f"Looking for possible duplicates of {job.title} by {job.publisher}")
 
+	dup_period = candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS")
+
 	# Selecting same company roles
-	same_company_rows = database.select_recent_rows_where(
-		candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS"),
-		"job_id", "title", "publisher", "normalized_title",
-		normalized_publisher=[job.normalized_publisher()]
+	same_company_rows = database.run_select(
+		SqlSelect.from_table("jobs")
+		.fields("job_id", "title", "publisher", "normalized_title")
+		.where_field_is("normalized_publisher", job.normalized_publisher())
+		.from_last_n_days("discovered_at", dup_period)
+		.prohibit_combination(verdict="DUPLICATE", verdict_data=f"{website}:{job.job_id}")
+		.get()
 	)
 
 	# Adding prefiltered jobs from the ongoing batch
@@ -58,10 +66,13 @@ def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
 		return title_dup
 
 	# Selecting global roles with same name
-	same_title_rows = database.select_recent_rows_where(
-		candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS"),
-		"job_id", "title", "publisher", "normalized_publisher",
-		normalized_title=[job.normalized_title()]
+	same_title_rows = database.run_select(
+		SqlSelect.from_table("jobs")
+		.fields("job_id", "title", "publisher", "normalized_publisher")
+		.where_field_is("normalized_title", job.normalized_title())
+		.from_last_n_days("discovered_at", dup_period)
+		.prohibit_combination(verdict="DUPLICATE", verdict_data=f"{website}:{job.job_id}")
+		.get()
 	)
 
 	# Adding prefiltered jobs from the ongoing batch
