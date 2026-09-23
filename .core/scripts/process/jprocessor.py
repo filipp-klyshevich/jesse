@@ -63,49 +63,58 @@ class JobSearchWorkflow:
 		if not job_ids:
 			return
 	
-		# Initial filtering
-		accepted_previews = []
-
-		for job_id in job_ids:
-			job_preview = self.apply_pre_filter(job_id, accepted_previews)
-
-			if job_preview:
-				accepted_previews.append(job_preview)
-
-			if not self.still_running():
-				return
-
-		if not accepted_previews:
-			print_failure("Not a single job passed basic filters")
+		# Preview scraping and initial filtering
+		job_previews = self.get_pre_filtered_previews(job_ids)
+		
+		if not job_previews:
 			return
 
 		# En masse AI screening
-		job_previews, filtered_out_dict = filters.en_masse_screening(accepted_previews, self.candidate_profile)
+		job_previews, filtered_out_dict = filters.en_masse_ai_screening(job_previews, self.candidate_profile)
 
 		for job, reason in filtered_out_dict.items():
 			self.database.record_job(job, curr_date_time(), "REJECT", reason)
 
 		# Individual job processing
-		for job in job_previews:
-			self.database.record_job(job, curr_date_time(), "SUCCESS", "This is temporary")
-			time.sleep(1)
+		for job_preview in job_previews:
+			self.fully_process_job(job_preview)
 
+			if not self.still_running():
+				return
+			
+		print("Current page is finished")
 		time.sleep(3)
 
 
-	def apply_pre_filter(self, job_id, ongoing_batch):
-		print(f"Pre-filtering for id {job_id}")
+	def get_pre_filtered_previews(self, job_ids):
+		accepted_previews = []
 
-		job_preview = self.scraper.scrape_preview_for(job_id)
+		for job_id in job_ids:
+			print(f"Pre-filtering for id {job_id}")
 
-		if filters.is_blacklisted(job_preview, self.candidate_profile):
-			self.database.record_job(job_preview, curr_date_time(), "BLACKLIST")
-			return None
+			job_preview = self.scraper.scrape_preview_for(job_id)
 
-		dup_job = filters.find_any_duplicate(job_preview, ongoing_batch, self.candidate_profile, self.database)
+			if filters.is_blacklisted(job_preview, self.candidate_profile):
+				self.database.record_job(job_preview, curr_date_time(), "BLACKLIST")
+				continue
 
-		if dup_job:
-			self.database.record_job(job_preview, curr_date_time(), "DUPLICATE", f"{dup_job.website}:{dup_job.job_id}")
-			return None
+			dup_job = filters.find_any_duplicate(job_preview, accepted_previews, self.candidate_profile, self.database)
 
-		return job_preview
+			if dup_job:
+				self.database.record_job(job_preview, curr_date_time(), "DUPLICATE", f"{dup_job.website}:{dup_job.job_id}")
+				continue
+
+			if not self.still_running():
+				return
+
+		if accepted_previews:
+			print_success(f"{len(accepted_previews)} jobs passed initial filtering")
+		else
+			print_failure("Not a single job passed initial filtering")
+		return
+
+
+	def fully_process_job(self, job_preview):
+		# TEMPORARY SUCCESS
+		self.database.record_job(job_preview, curr_date_time(), "SUCCESS")
+		time.sleep(1)

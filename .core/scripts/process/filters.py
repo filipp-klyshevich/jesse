@@ -135,8 +135,8 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 	return None
 
 
-def en_masse_screening(job_previews, candidate_profile):
-	print(f"Now screening {len(job_previews)} job titles")
+def en_masse_ai_screening(job_previews, candidate_profile):
+	print(f"Now AI-screening {len(job_previews)} job titles")
 	ai_response_list = clankerlib.en_masse_screening(job_previews, candidate_profile)
 
 	remaining = []
@@ -149,7 +149,7 @@ def en_masse_screening(job_previews, candidate_profile):
 		)
 
 		if not original_job:
-			print_interruption(f"Job with title {entry['TITLE']} ({entry['ID']}) from AI screening results couldn't be matched")
+			print_interruption(f"Job with title {entry['TITLE']} ({entry['ID']}) from screening results couldn't be matched")
 			continue
 
 		if entry["RESULT"] == "OK":
