@@ -40,14 +40,14 @@ class DatabaseManager:
 		print("Table setup complete")
 
 
-	def record_job(self, job, website, timestamp, verdict, verdict_data=None):
+	def record_job(self, job, timestamp, verdict, verdict_data=None):
 		print(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
 
 		self.candConn.execute("""
 			INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, discovered_at, verdict, verdict_data)
 			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			""",
-			(job.job_id, website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.desc, timestamp, verdict, verdict_data)
+			(job.job_id, job.website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.desc, timestamp, verdict, verdict_data)
 		)
 
 		self.candConn.commit()

@@ -2,13 +2,16 @@ from dataclasses import dataclass
 import re
 import unicodedata
 
+
 @dataclass
 class ScrapedJob:
 	job_id: str
+	website: str
 	title: str
 	publisher: str
 	url: str
 	desc: str | None = None
+
 
 	def normalized_title(self):
 		return self.__normalize(self.title)

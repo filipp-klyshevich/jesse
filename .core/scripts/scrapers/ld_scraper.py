@@ -93,7 +93,7 @@ class LinkedInScraper:
 
         print(f"Scraped preview for {title} by {publisher}")
 
-        return ScrapedJob(job_id, title, publisher, url)
+        return ScrapedJob(job_id, self.get_website_name(), title, publisher, url)
 
 
     def scrape_details_for(self, job_preview):
@@ -109,7 +109,7 @@ class LinkedInScraper:
 
         print(f"Scraped details for {title} by {publisher}")
 
-        return ScrapedJob(job_preview.job_id, title, publisher, job_preview.url, desc)
+        return ScrapedJob(job_preview.job_id, self.get_website_name(), title, publisher, job_preview.url, desc)
 
 
     def try_next_page(self):

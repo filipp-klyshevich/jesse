@@ -13,8 +13,6 @@ class JobSearchWorkflow:
 		self.database = database
 		self.stop_event = stop_event
 
-		self.website = self.scraper.get_website_name()
-
 
 	def still_running(self):
 		return not self.stop_event.is_set()
@@ -58,35 +56,38 @@ class JobSearchWorkflow:
 	def process_curr_page(self):
 		print_major("Processing new page")
 
-		# Scraping new IDs
+		# Scraping unseen IDs
 		job_ids = self.scraper.scrape_job_ids()
-		job_ids, filtered_out = filters.remove_seen_ids(job_ids, self.website, self.database)
+		job_ids, filtered_out = filters.remove_seen_ids(job_ids, self.scraper.get_website_name(), self.database)
 
 		if not job_ids:
 			return
 	
-		job_previews = []
+		# Initial filtering
+		accepted_previews = []
 
 		for job_id in job_ids:
-			job_preview = self.apply_pre_filter(job_id, job_previews)
+			job_preview = self.apply_pre_filter(job_id, accepted_previews)
 
 			if job_preview:
-				job_previews.append(job_preview)
+				accepted_previews.append(job_preview)
 
 			if not self.still_running():
 				return
 
-		if not job_previews:
+		if not accepted_previews:
 			print_failure("Not a single job passed basic filters")
 			return
 
-		job_previews, filtered_out_dict = filters.en_masse_screening(job_previews, self.candidate_profile)
+		# En masse AI screening
+		job_previews, filtered_out_dict = filters.en_masse_screening(accepted_previews, self.candidate_profile)
 
-		for job, reason in filtered_out_dict:
-			self.database.record_job(job, self.website, curr_date_time(), "REJECT", reason)
+		for job, reason in filtered_out_dict.items():
+			self.database.record_job(job, curr_date_time(), "REJECT", reason)
 
+		# Individual job processing
 		for job in job_previews:
-			self.database.record_job(job, self.website, curr_date_time(), "SUCCESS", "This is temporary")
+			self.database.record_job(job, curr_date_time(), "SUCCESS", "This is temporary")
 			time.sleep(1)
 
 		time.sleep(3)
@@ -98,13 +99,13 @@ class JobSearchWorkflow:
 		job_preview = self.scraper.scrape_preview_for(job_id)
 
 		if filters.is_blacklisted(job_preview, self.candidate_profile):
-			self.database.record_job(job_preview, self.website, curr_date_time(), "BLACKLIST")
+			self.database.record_job(job_preview, curr_date_time(), "BLACKLIST")
 			return None
 
-		dup_job = filters.find_any_duplicate(job_preview, ongoing_batch, self.website, self.candidate_profile, self.database)
+		dup_job = filters.find_any_duplicate(job_preview, ongoing_batch, self.candidate_profile, self.database)
 
 		if dup_job:
-			self.database.record_job(job_preview, self.website, curr_date_time(), "DUPLICATE", f"{self.website}:{dup_job.job_id}")
+			self.database.record_job(job_preview, curr_date_time(), "DUPLICATE", f"{dup_job.website}:{dup_job.job_id}")
 			return None
 
 		return job_preview
