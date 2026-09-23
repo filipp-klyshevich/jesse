@@ -8,7 +8,7 @@ from misc.colorcoder import print_interruption, print_success, print_failure
 
 def remove_seen_ids(job_ids, website, database):
 	selected_rows = database.run_select(
-		SqlSelect.from_table("jobs")
+		*SqlSelect.from_table("jobs")
 		.fields("job_id")
 		.where_field_is("website", website)
 		.where_field_one_of("job_id", job_ids)
@@ -32,9 +32,9 @@ def is_blacklisted(scraped_job, candidate_profile):
 	is_bl = scraped_job.publisher in blacklisted or scraped_job.normalized_publisher() in blacklisted
 
 	if is_bl:
-		print_failure(f"Publisher {job_preview.publisher} is blacklisted")
+		print_failure(f"Publisher {scraped_job.publisher} is blacklisted")
 	else:
-		print_success(f"Published is not blacklisted")
+		print_success(f"Publisher is not blacklisted")
 
 	return is_bl
 
@@ -46,7 +46,7 @@ def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
 
 	# Selecting same company roles
 	same_company_rows = database.run_select(
-		SqlSelect.from_table("jobs")
+		*SqlSelect.from_table("jobs")
 		.fields("job_id", "website", "title", "publisher", "normalized_title")
 		.where_field_is("normalized_publisher", job.normalized_publisher())
 		.from_last_n_days("discovered_at", dup_period)
@@ -54,11 +54,15 @@ def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
 		.get()
 	)
 
-	# Adding prefiltered jobs from the ongoing batch
-	same_company_rows.extend(
+	# Adding completed jobs from the current batch
+	same_company_rows_batch = [
 		(*bjob.pack_tuple(4), bjob.normalized_title()) for bjob in ongoing_batch
 		if bjob.normalized_publisher() == job.normalized_publisher()
-	)
+	]
+
+	if same_company_rows_batch:
+		print(f"Inserting {len(same_company_rows_batch)} extra rows from the current batch")
+		same_company_rows.extend(same_company_rows_batch)
 
 	title_dup = __find_dupes_by_field(same_company_rows, job.title, job.normalized_title(), 2, job.publisher, False)
 
@@ -67,7 +71,7 @@ def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
 
 	# Selecting global roles with same name
 	same_title_rows = database.run_select(
-		SqlSelect.from_table("jobs")
+		*SqlSelect.from_table("jobs")
 		.fields("job_id", "website", "title", "publisher", "normalized_publisher")
 		.where_field_is("normalized_title", job.normalized_title())
 		.from_last_n_days("discovered_at", dup_period)
@@ -75,21 +79,26 @@ def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
 		.get()
 	)
 
-	# Adding prefiltered jobs from the ongoing batch
-	same_title_rows.extend(
+	# Adding completed jobs from the current batch
+	same_title_rows_batch = [
 		(*bjob.pack_tuple(4), bjob.normalized_publisher()) for bjob in ongoing_batch
 		if bjob.normalized_title() == job.normalized_title()
-	)
+	]
+
+	if same_title_rows_batch:
+		print(f"Inserting {len(same_title_rows_batch)} extra rows from the current batch")
+		same_title_rows.extend(same_title_rows_batch)
 
 	return __find_dupes_by_field(same_title_rows, job.publisher, job.normalized_publisher(), 3, job.title, True)
 
 
 def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_field, dup_owner, of_publisher):
-	conn = "titled" if of_publisher else "from"
+	conn1 = "titled" if of_publisher else "from"
+	conn2 = "from" if of_publisher else "titled"
 
 	# Preliminary check
 	if not selected_rows:
-		print_success(f"Duplicate filter passed: this is the first role {conn} {dup_owner}")
+		print_success(f"Duplicate filter passed: this is the first role {conn1} {dup_owner}")
 		return None
 
 	# Collapse identical rows, assuming #3 is the normalized target field
@@ -100,7 +109,7 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 	exact_dup = next((row for row in selected_rows if row[4] == target_str_normal), None)
 
 	if exact_dup:
-		print_failure(f"Duplicate filter failed with an exact match {conn} {dup_owner}")
+		print_failure(f"Duplicate filter failed with an exact match {conn2} {exact_dup[target_field]}")
 		return ScrapedJob(*exact_dup[:4], "")
 	
 	# Fuzzy string comp
@@ -114,7 +123,7 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 			sim_rows.append((row, score))
 
 	if not sim_rows:
-		print_success(f"Duplicate filter passed: no roles {conn} {dup_owner} score sim higher than {sim_threshold}")
+		print_success(f"Duplicate filter passed: no roles {conn1} {dup_owner} score sim higher than {sim_threshold}")
 		return None
 	
 	print(f"Found some potential dupes:")
@@ -136,7 +145,6 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 
 
 def en_masse_ai_screening(job_previews, candidate_profile):
-	print(f"Now AI-screening {len(job_previews)} job titles")
 	ai_response_list = clankerlib.en_masse_screening(job_previews, candidate_profile)
 
 	remaining = []
@@ -155,7 +163,7 @@ def en_masse_ai_screening(job_previews, candidate_profile):
 		if entry["RESULT"] == "OK":
 			remaining.append(original_job)
 		else:
-			filtered_out[original_job] = entry["RESULT"]
+			filtered_out_dict[original_job] = entry["RESULT"]
 
 	remaining.extend(
 		missing for missing in job_previews

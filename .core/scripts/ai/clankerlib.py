@@ -73,7 +73,7 @@ def broaden_query(old_query, candidate_profile):
 
 
 def en_masse_screening(job_previews, candidate_profile):
-	print_ai(f"Screening {job_previews} job titles en masse...")
+	print_ai(f"Screening {len(job_previews)} job titles en masse...")
 
 	system_prompt = (
 		Prompts.new()

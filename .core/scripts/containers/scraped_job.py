@@ -3,7 +3,7 @@ import re
 import unicodedata
 
 
-@dataclass
+@dataclass(frozen=True)
 class ScrapedJob:
 	job_id: str
 	website: str

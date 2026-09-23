@@ -70,6 +70,7 @@ class JobSearchWorkflow:
 			return
 
 		# En masse AI screening
+		print_major("Performing AI screening")
 		job_previews, filtered_out_dict = filters.en_masse_ai_screening(job_previews, self.candidate_profile)
 
 		for job, reason in filtered_out_dict.items():
@@ -90,7 +91,7 @@ class JobSearchWorkflow:
 		accepted_previews = []
 
 		for job_id in job_ids:
-			print(f"Pre-filtering for id {job_id}")
+			print_major(f"Pre-filtering for id {job_id}")
 
 			job_preview = self.scraper.scrape_preview_for(job_id)
 
@@ -104,14 +105,12 @@ class JobSearchWorkflow:
 				self.database.record_job(job_preview, curr_date_time(), "DUPLICATE", f"{dup_job.website}:{dup_job.job_id}")
 				continue
 
+			accepted_previews.append(job_preview)
+
 			if not self.still_running():
 				return
 
-		if accepted_previews:
-			print_success(f"{len(accepted_previews)} jobs passed initial filtering")
-		else
-			print_failure("Not a single job passed initial filtering")
-		return
+		return accepted_previews
 
 
 	def fully_process_job(self, job_preview):
