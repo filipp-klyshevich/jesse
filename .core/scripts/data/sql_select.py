@@ -22,7 +22,7 @@ class SqlSelect:
             print_interruption("Target fields defined more than once, overriding the old ones")
 
         print(f"Target fields: {', '.join(field_names)}")
-        self.field_names = field_names
+        self.field_names = list(field_names)
 
         return self
 

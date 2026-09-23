@@ -76,7 +76,7 @@ def find_any_duplicate(job, ongoing_batch, website, candidate_profile, database)
 	)
 
 	# Adding prefiltered jobs from the ongoing batch
-	same_company_rows.extend(
+	same_title_rows.extend(
 		(bjob.job_id, bjob.title, bjob.publisher, bjob.normalized_publisher()) for bjob in ongoing_batch
 		if bjob.normalized_title() == job.normalized_title()
 	)
