@@ -10,7 +10,7 @@ class SqlSelect:
 
         instance = SqlSelect()
         instance.table_name = table_name
-        instance.fields = []
+        instance.field_names = []
         instance.where_clauses = []
         instance.params = []
 
@@ -18,11 +18,11 @@ class SqlSelect:
 
 
     def fields(self, *field_names):
-        if self.fields:
+        if self.field_names:
             print_interruption("Target fields defined more than once, overriding the old ones")
 
         print(f"Target fields: {', '.join(field_names)}")
-        self.fields = field_names
+        self.field_names = field_names
 
         return self
 
@@ -30,14 +30,14 @@ class SqlSelect:
     def where_field_is(self, field_name, value):
         print(f"Field {field_name} must be equal to {value}")
 
-        self.where_clauses.append(f"{field_name} IN (?)")
-        self.params.extend(value)
+        self.where_clauses.append(f"{field_name} = ?")
+        self.params.append(value)
 
         return self
 
 
     def where_field_one_of(self, field_name, possible_values):
-        print(f"Field {field_name} must be equal to one of: {', '.join(possible_values)}")
+        print(f"Field {field_name} must be equal to one of: {', '.join(map(str, possible_values))}")
 
         params_placeholder = ",".join("?" * len(possible_values))
         self.where_clauses.append(f"{field_name} IN ({params_placeholder})")
@@ -57,12 +57,12 @@ class SqlSelect:
 
 
     def prohibit_combination(self, **combinations):
-        print(f"Fields {', '.join(combinations.keys())} must not be simultaneously equal to {', '.join(combinations.values())}")
+        print(f"Fields {', '.join(combinations.keys())} must not be simultaneously equal to {', '.join(map(str, combinations.values()))}")
 
         internal_clauses = []
 
-        for field, value in combinations:
-            internal_clauses.append(f"{field} IN (?)")
+        for field, value in combinations.items():
+            internal_clauses.append(f"{field} = ?")
             self.params.append(value)
 
         full_int_clause = " AND ".join(internal_clauses)
@@ -72,11 +72,11 @@ class SqlSelect:
 
 
     def get(self):
-        if not self.fields:
+        if not self.field_names:
             print_interruption("Target fields not defined, setting them to *")
-            self.fields = ["*"]
+            self.field_names = ["*"]
 
-        sql_query = f"SELECT {','.join(self.fields)} FROM {self.table_name}"
+        sql_query = f"SELECT {','.join(self.field_names)} FROM {self.table_name}"
         full_params = None
 
         if self.where_clauses:
