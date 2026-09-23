@@ -28,3 +28,8 @@ class ScrapedJob:
 		text = re.sub(r"\s+", "", text)
 
 		return text
+
+
+	def pack_tuple(self, first_n_fields=6):
+		data = (self.job_id, self.website, self.title, self.publisher, self.url, self.desc)
+		return data[:first_n_fields]

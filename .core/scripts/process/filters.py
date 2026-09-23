@@ -39,7 +39,7 @@ def is_blacklisted(scraped_job, candidate_profile):
 	return is_bl
 
 
-def find_any_duplicate(job, ongoing_batch, website, candidate_profile, database):
+def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
 	print(f"Looking for possible duplicates of {job.title} by {job.publisher}")
 
 	dup_period = candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS")
@@ -47,20 +47,20 @@ def find_any_duplicate(job, ongoing_batch, website, candidate_profile, database)
 	# Selecting same company roles
 	same_company_rows = database.run_select(
 		SqlSelect.from_table("jobs")
-		.fields("job_id", "title", "publisher", "normalized_title")
+		.fields("job_id", "website", "title", "publisher", "normalized_title")
 		.where_field_is("normalized_publisher", job.normalized_publisher())
 		.from_last_n_days("discovered_at", dup_period)
-		.prohibit_combination(verdict="DUPLICATE", verdict_data=f"{website}:{job.job_id}")
+		.prohibit_combination(verdict="DUPLICATE", verdict_data=f"{job.website}:{job.job_id}")
 		.get()
 	)
 
 	# Adding prefiltered jobs from the ongoing batch
 	same_company_rows.extend(
-		(bjob.job_id, bjob.title, bjob.publisher, bjob.normalized_title()) for bjob in ongoing_batch
+		(*bjob.pack_tuple(4), bjob.normalized_title()) for bjob in ongoing_batch
 		if bjob.normalized_publisher() == job.normalized_publisher()
 	)
 
-	title_dup = __find_dupes_by_field(same_company_rows, job.title, job.normalized_title(), 1, job.publisher, False)
+	title_dup = __find_dupes_by_field(same_company_rows, job.title, job.normalized_title(), 2, job.publisher, False)
 
 	if title_dup:
 		return title_dup
@@ -68,20 +68,20 @@ def find_any_duplicate(job, ongoing_batch, website, candidate_profile, database)
 	# Selecting global roles with same name
 	same_title_rows = database.run_select(
 		SqlSelect.from_table("jobs")
-		.fields("job_id", "title", "publisher", "normalized_publisher")
+		.fields("job_id", "website", "title", "publisher", "normalized_publisher")
 		.where_field_is("normalized_title", job.normalized_title())
 		.from_last_n_days("discovered_at", dup_period)
-		.prohibit_combination(verdict="DUPLICATE", verdict_data=f"{website}:{job.job_id}")
+		.prohibit_combination(verdict="DUPLICATE", verdict_data=f"{job.website}:{job.job_id}")
 		.get()
 	)
 
 	# Adding prefiltered jobs from the ongoing batch
 	same_title_rows.extend(
-		(bjob.job_id, bjob.title, bjob.publisher, bjob.normalized_publisher()) for bjob in ongoing_batch
+		(*bjob.pack_tuple(4), bjob.normalized_publisher()) for bjob in ongoing_batch
 		if bjob.normalized_title() == job.normalized_title()
 	)
 
-	return __find_dupes_by_field(same_title_rows, job.publisher, job.normalized_publisher(), 2, job.title, True)
+	return __find_dupes_by_field(same_title_rows, job.publisher, job.normalized_publisher(), 3, job.title, True)
 
 
 def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_field, dup_owner, of_publisher):
@@ -93,15 +93,15 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 		return None
 
 	# Collapse identical rows, assuming #3 is the normalized target field
-	selected_rows_uq = list({row[3]: row for row in selected_rows}.values())
+	selected_rows_uq = list({row[4]: row for row in selected_rows}.values())
 	print(f"Collapsed {len(selected_rows) - len(selected_rows_uq)} internal duplicates")
 
 	# Exact duplicate check
-	exact_dup = next((row for row in selected_rows if row[3] == target_str_normal), None)
+	exact_dup = next((row for row in selected_rows if row[4] == target_str_normal), None)
 
 	if exact_dup:
 		print_failure(f"Duplicate filter failed with an exact match {conn} {dup_owner}")
-		return ScrapedJob(*exact_dup[:3], "")
+		return ScrapedJob(*exact_dup[:4], "")
 	
 	# Fuzzy string comp
 	ratio_func = fuzz.WRatio if of_publisher else fuzz.token_set_ratio
@@ -127,7 +127,7 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 
 	if ai_dupe:
 		print_failure(f"Duplicate filter failed, AI found a match: {ai_response}")
-		return ScrapedJob(*ai_dupe[:3], "")
+		return ScrapedJob(*ai_dupe[:4], "")
 	else:
 		print(f"AI found no duplicates")
 
@@ -149,7 +149,7 @@ def en_masse_ai_screening(job_previews, candidate_profile):
 		)
 
 		if not original_job:
-			print_interruption(f"Job with title {entry['TITLE']} ({entry['ID']}) from screening results couldn't be matched")
+			print_interruption(f"Job titled {entry['TITLE']} ({entry['ID']}) from screening results couldn't be matched")
 			continue
 
 		if entry["RESULT"] == "OK":
