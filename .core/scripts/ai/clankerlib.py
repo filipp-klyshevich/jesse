@@ -22,10 +22,14 @@ def identify_dupes(new_string, existing_strings, of_publisher):
 		.build()
 	)
 
-	ai_response = gemini.request(prompt)
-	print_ai(f"AI responded with {ai_response}")
+	ai_response = gemini.request(prompt, 5)
 
-	return ai_response
+	if ai_response:
+		print_ai(f"AI responded with {ai_response}")
+		return ai_response
+	else:
+		print_ai(f"AI failed to complete request, returning OK")
+		return "OK"
 
 
 def en_masse_screening(job_previews, candidate_profile):
@@ -67,11 +71,14 @@ def optimize_desc(job_desc):
 	)
 
 	ai_response = gemini.request(prompt)
-	optimization = 1 - len(ai_response) / len(job_desc)
 
-	print_ai(f"AI optimized desc by {optimization:.1%}")
-
-	return ai_response
+	if ai_response:
+		optimization = 1 - len(ai_response) / len(job_desc)
+		print_ai(f"AI optimized desc by {optimization:.1%}")
+		return ai_response
+	else:
+		print_ai(f"AI failed to complete request, cancelling optimization")
+		return job_desc
 
 
 def identify_language(job_desc):
@@ -119,11 +126,11 @@ def evaluate_offer(scraped_job, candidate_profile):
 	json_dict = json_repair.loads(ai_response)
 
 	if json_dict["RESULT"] == "OK":
-		print_ai(f"AI responded with {json_dict['RESULT']}, and a list of entries: {', '.join(json_dict["ENTRIES"])}")
-	else
+		print_ai(f"AI responded with {json_dict['RESULT']}, and a list of entries: {', '.join(json_dict['ENTRIES'])}")
+	else:
 		print_ai(f"AI responded with: {json_dict['RESULT']}")
 
-	return ai_response
+	return json_dict
 
 
 def broaden_query(old_query, candidate_profile):
