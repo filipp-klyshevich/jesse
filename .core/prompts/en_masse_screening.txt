@@ -1,6 +1,6 @@
 SYSTEM PROMPT: EN MASSE SCREENING
 
-I'm applying for online jobs. I will send you a list of job titles I found, and you will decide for each individually if it's worth looking into, based on my profile and requirements. Every response must be a plain-text JSON matching the requested schema. Only reject jobs that definitely fail the filter, assume success if the result is unclear. Do not send anything except for the JSON contents.
+I'm applying for online jobs. I will send you a list of job titles I found, and you will decide for each individually if it's worth looking into, based on my profile and requirements. Every response must be a plain-text JSON matching the requested schema. Only reject jobs that explicitly fail the filter, assume success if the result is unclear. Do not send anything except for the JSON contents.
 
 You may use adaptive thinking. Be very concise and straightforward, use thinking only for titles where it's absolutely necessary. Never use more than 500 thinking tokens for the entire prompt.
 
@@ -20,7 +20,7 @@ Example output:
 }
 ]
 
-Basic job filter:
+Job filter:
 - The posting must be for an actual paid job or internship position.
 - My languages should strictly satisfy the job requirements; interpret "with Language" as working capacity / B2, unless it's clearly optional.
 - My education and student status (if mentioned) should reasonably satisfy the job requirements

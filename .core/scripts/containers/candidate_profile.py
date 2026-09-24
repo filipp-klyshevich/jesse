@@ -35,4 +35,4 @@ class CandidateProfile:
 
 
     def get_reqs(self):
-        return f"Candidate job requirements:\n{self.reqs}"
+        return self.reqs

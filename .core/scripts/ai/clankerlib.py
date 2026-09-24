@@ -96,14 +96,44 @@ def identify_language(job_desc):
 	return ai_response
 
 
+def evaluate_offer(scraped_job, candidate_profile):
+	print_ai("Final evaluation of the job...")
+
+	system_prompt = (
+		Prompts.new()
+		.add_file_prompt("evaluate_offer")
+		.add_literal(candidate_profile.get_reqs())
+		.add_literal(candidate_profile.get_experience())
+		.add_literal(f"Below is the job description:")
+		.build()
+	)
+
+	prompt = (
+		Prompts.new()
+		.add_literal(f"Title: {scraped_job.title}")
+		.add_literal(scraped_job.desc)
+		.build()
+	)
+
+	ai_response = claude.request_sonnet(prompt, system_prompt, 500, should_think=True)
+	json_dict = json_repair.loads(ai_response)
+
+	if json_dict["RESULT"] == "OK":
+		print_ai(f"AI responded with {json_dict['RESULT']}, and a list of entries: {', '.join(json_dict["ENTRIES"])}")
+	else
+		print_ai(f"AI responded with: {json_dict['RESULT']}")
+
+	return ai_response
+
+
 def broaden_query(old_query, candidate_profile):
 	print_ai("Broadening search query...")
 
 	system_prompt = (
 		Prompts.new()
 		.add_file_prompt("broaden_search_query")
-		.add_literal(candidate_profile.get_experience())
 		.add_literal(candidate_profile.get_reqs())
+		.add_literal(candidate_profile.get_experience())
 		.add_literal(f"Here's the current search query, broaden it:")
 		.build()
 	)
