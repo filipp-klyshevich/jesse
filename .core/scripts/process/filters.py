@@ -180,3 +180,15 @@ def en_masse_ai_screening(job_previews, candidate_profile):
 		print_success(f"Filtered out {len(filtered_out_dict)} jobs with AI screening, {len(remaining)} remaining")
 
 	return remaining, filtered_out_dict
+
+
+def is_valid_lang(scraped_job):
+	lang_code = clankerlib.identify_language(scraped_job.desc)
+	is_en = lang_code.upper() in {"EN", "ENG", "ENGLISH"}: # failsafe
+
+	if is_en:
+		print_failure(f"Job description is not in English")
+	else:
+		print_success(f"Job description is in English")
+
+	return is_en, lang_code

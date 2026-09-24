@@ -9,7 +9,6 @@ from ai.prompts import Prompts
 from misc.colorcoder import print_ai, print_interruption
 
 
-
 def identify_dupes(new_string, existing_strings, of_publisher):
 	print_ai(f"Identifying dupes of {new_string}...")
 
@@ -25,49 +24,6 @@ def identify_dupes(new_string, existing_strings, of_publisher):
 
 	ai_response = gemini.request(prompt)
 	print_ai(f"AI responded with {ai_response}")
-
-	return ai_response
-
-
-def optimize_desc(job_desc):
-	print_ai("Optimizing job description...")
-
-	prompt = (
-		Prompts.new()
-		.add_file_prompt("optimize_job_desc")
-		.add_literal("Below is the job description:")
-		.add_literal(job_desc)
-		.build()
-	)
-
-	ai_response = gemini.request(prompt)
-	optimization = 1 - len(ai_response) / len(job_desc)
-
-	print_ai(f"AI optimized desc by {optimization:.1%}")
-
-	return ai_response
-
-
-def broaden_query(old_query, candidate_profile):
-	print_ai("Broadening search query...")
-
-	system_prompt = (
-		Prompts.new()
-		.add_file_prompt("broaden_search_query")
-		.add_literal(candidate_profile.get_experience())
-		.add_literal(candidate_profile.get_reqs())
-		.add_literal(f"Here's the current search query, broaden it:")
-		.build()
-	)
-
-	prompt = (
-		Prompts.new()
-		.add_literal(old_query)
-		.build()
-	)
-
-	ai_response = claude.request_sonnet(prompt, system_prompt, 700, should_think=True)
-	print_ai(f"AI generated a new query: {ai_response}")
 
 	return ai_response
 
@@ -97,6 +53,74 @@ def en_masse_screening(job_previews, candidate_profile):
 	print_ai(ai_response) # DEBUG
 
 	return json_list
+
+
+def optimize_desc(job_desc):
+	print_ai("Optimizing job description...")
+
+	prompt = (
+		Prompts.new()
+		.add_file_prompt("optimize_job_desc")
+		.add_literal("Below is the job description:")
+		.add_literal(job_desc)
+		.build()
+	)
+
+	ai_response = gemini.request(prompt)
+	optimization = 1 - len(ai_response) / len(job_desc)
+
+	print_ai(f"AI optimized desc by {optimization:.1%}")
+
+	return ai_response
+
+
+def identify_language(job_desc):
+	print_ai("Identifying job description language...")
+
+	system_prompt = (
+		Prompts.new()
+		.add_file_prompt("identify_language")
+		.add_literal("Below is the job description:")
+		.build()
+	)
+
+	prompt = (
+		Prompts.new()
+		.add_literal(job_desc)
+		.build()
+	)
+
+	ai_response = claude.request_haiku(prompt, system_prompt, 10)
+	print_ai(f"AI identified the language to be {ai_response}")
+
+	return ai_response
+
+
+def broaden_query(old_query, candidate_profile):
+	print_ai("Broadening search query...")
+
+	system_prompt = (
+		Prompts.new()
+		.add_file_prompt("broaden_search_query")
+		.add_literal(candidate_profile.get_experience())
+		.add_literal(candidate_profile.get_reqs())
+		.add_literal(f"Here's the current search query, broaden it:")
+		.build()
+	)
+
+	prompt = (
+		Prompts.new()
+		.add_literal(old_query)
+		.build()
+	)
+
+	ai_response = claude.request_sonnet(prompt, system_prompt, 700, should_think=True)
+	print_ai(f"AI generated a new query: {ai_response}")
+
+	return ai_response
+
+
+
 
 
 """

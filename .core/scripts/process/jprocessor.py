@@ -1,6 +1,7 @@
 import time
 
 import ai.clankerlib as clankerlib
+from containers.scraped_job import ScrapedJob
 from misc.colorcoder import print_major, print_success, print_failure
 from misc.timemaster import curr_date_time
 import process.filters as filters
@@ -84,7 +85,6 @@ class JobSearchWorkflow:
 				return
 			
 		print("Current page is finished")
-		time.sleep(3)
 
 
 	def get_pre_filtered_previews(self, job_ids):
@@ -114,6 +114,21 @@ class JobSearchWorkflow:
 
 
 	def fully_process_job(self, job_preview):
+		job_details_unopt = self.scraper.scrape_details_for(job_preview)
+
+		# Optimizing desc to cut costs
+		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc)
+		job_details = ScrapedJob(*job_details_unopt.pack_tuple(5), optimized_desc)
+
+		# Language filter
+		result, lang_code = filters.is_valid_lang(job_details)
+
+		if not result:
+			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", lang_code)
+			return
+
+		# final filter
+
 		# TEMPORARY SUCCESS
 		self.database.record_job(job_preview, curr_date_time(), "SUCCESS")
 		time.sleep(1)

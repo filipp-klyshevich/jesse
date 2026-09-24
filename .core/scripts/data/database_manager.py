@@ -29,7 +29,7 @@ class DatabaseManager:
 				desc TEXT,
 				
 				discovered_at TEXT NOT NULL,
-				verdict TEXT NOT NULL CHECK (verdict IN ("SUCCESS", "REJECT", "DUPLICATE", "BLACKLIST")),
+				verdict TEXT NOT NULL CHECK (verdict IN ("SUCCESS", "REJECT", "INVALID_LANG", "DUPLICATE", "BLACKLIST")),
 				verdict_data TEXT,
 
 				PRIMARY KEY (job_id, website)
