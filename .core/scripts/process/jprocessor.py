@@ -5,6 +5,7 @@ from containers.scraped_job import ScrapedJob
 from misc.colorcoder import print_major
 from misc.timemaster import curr_date_time
 import process.filters as filters
+import process.pdfmaster as pdfmaster
 
 
 class JobSearchWorkflow:
@@ -135,6 +136,10 @@ class JobSearchWorkflow:
 		if not result:
 			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)
 			return
+
+		# Calculate amount of bullets
+		dynamic_entries = [entry for entry in entries if not entry.startswith("SCHOOL")]
+		max_dbullets_entry, total_dbullets = pdfmaster.bullets_per_dynamic_entry(entries, dynamic_entries)
 
 		# TEMPORARY SUCCESS
 		self.database.record_job(job_preview, curr_date_time(), "SUCCESS")
