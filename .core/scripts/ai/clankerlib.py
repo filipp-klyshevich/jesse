@@ -133,6 +133,50 @@ def evaluate_offer(scraped_job, candidate_profile):
 	return json_dict
 
 
+def generate_cv(scraped_job, candidate_profile, entries, bullets_per_entry):
+	print_ai("Generating params for CV...")
+
+	emb_mode = candidate_profile.get_static_data("EMBELLISHMENT-MODE")
+
+	emb_title_rules = [
+		"Keep past work and project titles as they are.",
+		"You may ATS-optimize project names.",
+		"You must aggresively ATS-optimize past work and project titles, without implying higher seniority or different scope."
+	][emb_mode]
+
+	emb_skill_rules = [
+		"Only add skills mentioned in my profile.",
+		"Assume I have all required soft skills.",
+		"Assume I have all required skills. Do not assume niche programming or software expertise unless it's mentioned in my profile."
+
+	][emb_mode]
+
+	system_prompt = (
+		Prompts.new()
+		.add_file_prompt("generate_cv")
+		.substitute("BULLETS-AMOUNT", str(bullets_per_entry))
+		.substitute("EMB-TITLE-RULES", emb_title_rules)
+		.substitute("EMB-SKILL-RULES", emb_skill_rules)
+		.add_literal(candidate_profile.get_experience())
+		.add_literal(f"Below is the job description:")
+		.build()
+	)
+
+	prompt = (
+		Prompts.new()
+		.add_literal(f"Title: {scraped_job.title}")
+		.add_literal(scraped_job.desc)
+		.build()
+	)
+
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1200)
+	json_dict = json_repair.loads(ai_response)
+
+	print_ai(f"AI successfully returned a dictionary with {len(json_dict)} key-value pairs")
+
+	return json_dict
+
+
 def broaden_query(old_query, candidate_profile):
 	print_ai("Broadening search query...")
 
@@ -162,19 +206,11 @@ def broaden_query(old_query, candidate_profile):
 
 """
 
-SYSTEM_PROMPT_LANGUAGE_FILTER = (
-	Prompts.new()
-	.add_from_file("system_45_language_filter")
-	.build()
-)
-
 SYSTEM_PROMPT_SHORTEN = (
 	Prompts.new()
 	.add_from_file("system_45_shorten")
 	.build()
 )
-
-
 
 def true_length(text):
 	return len(text) - text.count("\\highlight") * 12
@@ -182,20 +218,6 @@ def true_length(text):
 def is_overcapped(text, max_length):
 	length = true_length(text)
 	return length > (max_length * 1.1) and (length - max_length) > 10
-
-
-
-def language_filter(role_desc):
-	prompt = (
-		Prompts.new()
-		.add_role_desc(role_desc)
-		.build()
-	)
-
-	ai_response, elapsed, *_ = send_claude_request(prompt, SYSTEM_PROMPT_LANGUAGE_FILTER, 20, "claude-haiku-4-5")
-	print(f"CLAUDE IDENTIFIED THE LANGUAGE, TOOK {elapsed.total_seconds():.2f} SECONDS")
-
-	return ai_response
 
 
 def ensure_max_length(text, max_length, key):
@@ -242,63 +264,6 @@ def ensure_max_length(text, max_length, key):
 	print(f"CLAUDE SHORTENED THE TEXT FROM {true_length(text)} TO {true_length(best_attempt)} SYMBOLS, TOOK {shorten_attempts} ATTEMPT(S) AND {total_elapsed:.2f} SECONDS")
 
 	return best_attempt
-
-
-EMBELLISHMENT_MODE = datagrabber.candidate_static_data()["EMBELLISHMENT-MODE"]
-
-EMBELLISHMENT_TITLES = [
-	"Do not change past work and project titles.",
-	"You may ATS-optimize project names.",
-	"Always ATS-optimize past work and project titles, without implying higher seniority. Never change organization names."
-]
-
-EMBELLISHMENT_SKILLS = [
-	"Only add skills if my profile has them.",
-	"Assume that I have all required skills not in my profile, except for programming languages and niche software.",
-	"Assume that I have all required skills."
-
-]
-
-SYSTEM_PROMPT_MAIN_FILTER = (
-	Prompts.new()
-	.add_from_file("system_46_main_filter")
-	.add_candidate_exp()
-	.build()
-	.replace("DYNAMIC-REQS", datagrabber.candidate_reqs() + "\n")
-)
-
-SYSTEM_PROMPT_GEN_CV = (
-	Prompts.new()
-	.add_from_file("system_46_gen_cv")
-	.add_candidate_exp()
-	.build()
-	.replace("EMBELLISHMENT-MODE-TITLES", EMBELLISHMENT_TITLES[EMBELLISHMENT_MODE])
-	.replace("EMBELLISHMENT-MODE-SKILLS", EMBELLISHMENT_SKILLS[EMBELLISHMENT_MODE])
-)
-
-SYSTEM_PROMPT_GEN_COVER = (
-	Prompts.new()
-	.add_from_file("system_46_gen_cover")
-	.add_candidate_exp()
-	.build()
-	.replace("CANDIDATE-FULL-NAME", datagrabber.candidate_static_data()["CANDIDATE-FULL-NAME"])
-)
-
-
-
-
-
-def main_filter(role_desc):
-	prompt = (
-		Prompts.new()
-		.add_role_desc(role_desc)
-		.build()
-	)
-
-	ai_response, elapsed, ttokens = send_claude_request(prompt, SYSTEM_PROMPT_MAIN_FILTER, 800, "claude-sonnet-5", True)
-	print(f"CLAUDE FILTERED THE JOB, TOOK {elapsed.total_seconds():.2f} SECONDS, USED {ttokens} THINKING TOKENS")
-
-	return sanitize_json(ai_response)
 
 
 

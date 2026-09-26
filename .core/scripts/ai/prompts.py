@@ -19,5 +19,9 @@ class Prompts:
         self.prompt_parts.append(prompt_text)
         return self
 
+    def substitute(self, code, param):
+        self.prompt_parts = [part.replace(code, param) for part in self.prompt_parts]
+        return self
+
     def build(self):
         return "\n".join(self.prompt_parts)
