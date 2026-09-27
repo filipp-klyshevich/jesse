@@ -157,8 +157,8 @@ class JobSearchWorkflow:
 			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)  # recording unopt. desc is intentional
 			return
 
-		print_major(f"Preparing to generate PDF")
 
+		print_major(f"Preparing to generate PDF")
 
 		# Segregating entries, generating CV args
 		dynamic_entries = [entry for entry in entries if not entry.startswith("SCHOOL")]
@@ -179,3 +179,6 @@ class JobSearchWorkflow:
 		for i in range(0, 5):
 			cv_args[f"HARD-SKILL-L24-{i+1}"] = cv_args["HARD-SKILLS-L24"][i]
 			cv_args[f"SOFT-SKILL-L24-{i+1}"] = cv_args["SOFT-SKILLS-L24"][i]
+
+
+		# Compiling PDFs
