@@ -8,6 +8,7 @@ import process.filters as filters
 import process.pdfmaster as pdfmaster
 
 
+
 class JobSearchWorkflow:
 	def __init__(self, scraper, candidate_profile, database, stop_event):
 		self.scraper = scraper
@@ -16,8 +17,10 @@ class JobSearchWorkflow:
 		self.stop_event = stop_event
 
 
+
 	def still_running(self):
 		return not self.stop_event.is_set()
+
 
 
 	def run(self):
@@ -33,6 +36,7 @@ class JobSearchWorkflow:
 				curr_query = clankerlib.broaden_query(curr_query, self.candidate_profile)
 
 		print("Current workflow has ended")
+
 
 
 	def process_jobs_for_query(self, boolean_search):
@@ -55,6 +59,7 @@ class JobSearchWorkflow:
 		print("Processing for current query is over")
 
 
+
 	def process_curr_page(self):
 		print_major("Processing new page")
 
@@ -64,12 +69,14 @@ class JobSearchWorkflow:
 
 		if not job_ids:
 			return
+
 	
 		# Preview scraping and initial filtering
 		job_previews = self.get_pre_filtered_previews(job_ids)
 		
 		if not job_previews:
 			return
+
 
 		# En masse AI screening
 		print_major("Performing AI screening")
@@ -78,14 +85,17 @@ class JobSearchWorkflow:
 		for job, reason in filtered_out_dict.items():
 			self.database.record_job(job, curr_date_time(), "REJECT", reason)
 
+
 		# Individual job processing
 		for job_preview in job_previews:
 			self.fully_process_job(job_preview)
 
 			if not self.still_running():
 				return
+
 			
 		print("Current page is finished")
+
 
 
 	def get_pre_filtered_previews(self, job_ids):
@@ -96,16 +106,22 @@ class JobSearchWorkflow:
 
 			job_preview = self.scraper.scrape_preview_for(job_id)
 
+
+			# Blacklist filter
 			if filters.is_blacklisted(job_preview, self.candidate_profile):
 				self.database.record_job(job_preview, curr_date_time(), "BLACKLIST")
 				continue
 
+
+			# Duplicate filter
 			dup_job = filters.find_any_duplicate(job_preview, accepted_previews, self.candidate_profile, self.database)
 
 			if dup_job:
 				self.database.record_job(job_preview, curr_date_time(), "DUPLICATE", f"{dup_job.website}:{dup_job.job_id}")
 				continue
 
+
+			# All passed
 			accepted_previews.append(job_preview)
 
 			if not self.still_running():
@@ -114,47 +130,50 @@ class JobSearchWorkflow:
 		return accepted_previews
 
 
+
 	def fully_process_job(self, job_preview):
 		print_major(f"Evaluating job {job_preview.title}")
 
 		job_details_unopt = self.scraper.scrape_details_for(job_preview)
 
+
 		# Optimizing desc to cut costs
 		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc)
-		job_details = ScrapedJob(*job_details_unopt.pack_tuple(5), optimized_desc) # recording unopt. desc is intentional
+		job_details = ScrapedJob(*job_details_unopt.pack_tuple(5), optimized_desc)
+
 
 		# Language filter
 		result, lang_code = filters.is_valid_lang(job_details)
 
 		if not result:
-			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", lang_code)
+			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", lang_code)  # recording unopt. desc is intentional
 			return
+
 
 		# Final evaluation
 		result, reason, entries = filters.evaluate_offer(job_details, self.candidate_profile)
 
 		if not result:
-			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)
+			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)  # recording unopt. desc is intentional
 			return
 
+
+		# Segregating entries, generating CV args
 		dynamic_entries = [entry for entry in entries if not entry.startswith("SCHOOL")]
 		max_dbullets_entry, total_dbullets = pdfmaster.bullets_per_dynamic_entry(entries, dynamic_entries)
 
 		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_dbullets_entry)
 
-		# Shortening args that are too long
-		pattern = re.compile(r'L(\d+)$')
 
-		for key, value in cv_args.items():
-			match = pattern.search(key)
+		# Adding static data, polishing args
+		cv_args.update(self.candidate_profile.get_full_static_data())
+		cv_args = pdfmaster.assert_args_length(cv_args)
+		cv_args = pdfmaster.sanitize_args(cv_args)
 
-			if not match:
-				continue
-
-			max_length = int(match.group(1))
 		
-			if isinstance(value, list):
-				cv_args[key] = [clankerlib.shorten_text(value, max_length) if pdfmaster.true_length(value) > max_length else value for item in value]
-			else:
-				if pdfmaster.true_length(value) > max_length:
-					cv_args[key] = clankerlib.shorten_text(value, max_length)
+		# Adding some remaining args
+		cv_args["CANDIDATE-NAME-FONT-SIZE"] = min(30, 45 - len(cv_args["CANDIDATE-FULL-NAME"]))
+
+		for i in range(0, 5):
+			cv_args[f"HARD-SKILL-L24-{i+1}"] = cv_args["HARD-SKILLS-L24"][i]
+			cv_args[f"SOFT-SKILL-L24-{i+1}"] = cv_args["SOFT-SKILLS-L24"][i]

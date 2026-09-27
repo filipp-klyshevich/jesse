@@ -28,6 +28,10 @@ class CandidateProfile:
 
     def get_static_data(self, key):
         return self.static_data.get(key)
+
+
+    def get_full_static_data(self):
+        return self.static_data
     
 
     def get_experience(self):
