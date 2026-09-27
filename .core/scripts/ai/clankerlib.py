@@ -7,6 +7,7 @@ import ai.claude_client as claude
 import ai.gemini_client as gemini
 from ai.prompts import Prompts
 from misc.colorcoder import print_ai, print_interruption
+from process.pdfmaster import pdfmaster
 
 
 def identify_dupes(new_string, existing_strings, of_publisher):
@@ -133,7 +134,7 @@ def evaluate_offer(scraped_job, candidate_profile):
 	return json_dict
 
 
-def generate_cv(scraped_job, candidate_profile, entries, bullets_per_entry):
+def generate_cv_args(scraped_job, candidate_profile, entries, bullets_per_entry):
 	print_ai("Generating params for CV...")
 
 	emb_mode = candidate_profile.get_static_data("EMBELLISHMENT-MODE")
@@ -177,6 +178,49 @@ def generate_cv(scraped_job, candidate_profile, entries, bullets_per_entry):
 	return json_dict
 
 
+def assert_text_length(text, max_length):
+	if not isinstance(text, str) or not pdfmaster.is_overcapped(text, max_length):
+		return text
+
+	print_ai(f"Shortening text size from {pdfmaster.true_length(text)} to {max_length}")
+
+	system_prompt = (
+		Prompts.new()
+		.add_file_prompt("shorten_text")
+		.build()
+	)
+
+	results_list = [text]
+	shorten_attempts = 0
+
+	# Make requests 3 times or until it succeeds
+	while shorten_attempts < 3:
+
+		# Gradually increasing aggressiveness
+		target_length = int(max_length * (1 - 0.05 * shorten_attempts))
+
+		prompt = (
+			Prompts.new()
+			.add_literal(f"Shorten this text from {true_length(text)} to below {target_length} symbols:")
+			.add_literal(text)
+			.build()
+		)
+
+		ai_response = claude.request_haiku(prompt, SYSTEM_PROMPT_SHORTEN, target_length // 3)
+		results_list.append(ai_response)
+		shorten_attempts += 1
+
+		if not is_overcapped(shortened_text, max_length):
+			break # indicates success
+	
+
+	best_attempt = min(results_list, key=len)
+
+	print_ai(f"AI shortened the text from {true_length(text)} to {true_length(best_attempt)} symbols, took {shorten_attempts} attempt(s)")
+
+	return best_attempt
+
+
 def broaden_query(old_query, candidate_profile):
 	print_ai("Broadening search query...")
 
@@ -203,67 +247,16 @@ def broaden_query(old_query, candidate_profile):
 
 
 
-
 """
 
-SYSTEM_PROMPT_SHORTEN = (
-	Prompts.new()
-	.add_from_file("system_45_shorten")
-	.build()
-)
 
 def true_length(text):
 	return len(text) - text.count("\\highlight") * 12
 
-def is_overcapped(text, max_length):
-	length = true_length(text)
-	return length > (max_length * 1.1) and (length - max_length) > 10
 
 
-def ensure_max_length(text, max_length, key):
-	# Just in case
-	if not isinstance(text, str):
-		return text
-
-	# Do nothing if overcap is less than 10% or 10 symbols
-	if not is_overcapped(text, max_length):
-		return text
 
 
-	results_list = [text]
-	total_elapsed = 0
-	shorten_attempts = 0
-
-	# Try to shorten text, repeat 3 times or until it succeeds
-	while shorten_attempts < 3:
-
-		# Gradually increasing aggressiveness
-		target_length = int(max_length * (1 - 0.05 * shorten_attempts))
-
-		# Builidng the prompt
-		shorten_prompt = (
-			Prompts.new()
-			.add_literal(f"Shorten this text from {true_length(text)} to below {target_length} symbols:")
-			.add_literal(text)
-			.build()
-		)
-
-		shortened_text, elapsed, *_ = send_claude_request(shorten_prompt, SYSTEM_PROMPT_SHORTEN, target_length // 3, "claude-haiku-4-5")
-
-		# Recording attempt
-		results_list.append(shortened_text)
-		total_elapsed += elapsed.total_seconds()
-		shorten_attempts += 1
-
-		if not is_overcapped(shortened_text, max_length):
-			break # indicates success
-	
-
-	best_attempt = min(results_list, key=len)
-
-	print(f"CLAUDE SHORTENED THE TEXT FROM {true_length(text)} TO {true_length(best_attempt)} SYMBOLS, TOOK {shorten_attempts} ATTEMPT(S) AND {total_elapsed:.2f} SECONDS")
-
-	return best_attempt
 
 
 

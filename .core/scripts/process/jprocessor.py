@@ -137,10 +137,24 @@ class JobSearchWorkflow:
 			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)
 			return
 
-		# Calculate amount of bullets
 		dynamic_entries = [entry for entry in entries if not entry.startswith("SCHOOL")]
 		max_dbullets_entry, total_dbullets = pdfmaster.bullets_per_dynamic_entry(entries, dynamic_entries)
 
-		# TEMPORARY SUCCESS
-		self.database.record_job(job_preview, curr_date_time(), "SUCCESS")
-		time.sleep(1)
+		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_dbullets_entry)
+
+		# Shortening args that are too long
+		pattern = re.compile(r'L(\d+)$')
+
+		for key, value in cv_args.items():
+			match = pattern.search(key)
+
+			if not match:
+				continue
+
+			max_length = int(match.group(1))
+		
+			if isinstance(value, list):
+				cv_args[key] = [clankerlib.shorten_text(value, max_length) if pdfmaster.true_length(value) > max_length else value for item in value]
+			else:
+				if pdfmaster.true_length(value) > max_length:
+					cv_args[key] = clankerlib.shorten_text(value, max_length)
