@@ -157,6 +157,8 @@ class JobSearchWorkflow:
 			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)  # recording unopt. desc is intentional
 			return
 
+		print_major(f"Preparing to generate PDF")
+
 
 		# Segregating entries, generating CV args
 		dynamic_entries = [entry for entry in entries if not entry.startswith("SCHOOL")]

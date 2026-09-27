@@ -155,16 +155,15 @@ def generate_cv_args(scraped_job, candidate_profile, entries, bullets_per_entry)
 	system_prompt = (
 		Prompts.new()
 		.add_file_prompt("generate_cv")
-		.substitute("BULLETS-AMOUNT", str(bullets_per_entry))
 		.substitute("EMB-TITLE-RULES", emb_title_rules)
 		.substitute("EMB-SKILL-RULES", emb_skill_rules)
 		.add_literal(candidate_profile.get_experience())
-		.add_literal(f"Below is the job description:")
 		.build()
 	)
 
 	prompt = (
 		Prompts.new()
+		.add_literal(f"Only use profile entries {str(entries)}; when generating bullets, do exactly {bullets_per_entry} per entry. Job description:")
 		.add_literal(f"Title: {scraped_job.title}")
 		.add_literal(scraped_job.desc)
 		.build()
@@ -173,7 +172,7 @@ def generate_cv_args(scraped_job, candidate_profile, entries, bullets_per_entry)
 	ai_response = claude.request_sonnet(prompt, system_prompt, 1200)
 	json_dict = json_repair.loads(ai_response)
 
-	print_ai(f"AI successfully returned a dictionary with {len(json_dict)} key-value pairs")
+	print_ai(f"AI successfully generated a CV dictionary with {len(json_dict)} entries")
 
 	return json_dict
 
@@ -182,7 +181,7 @@ def assert_text_length(text, max_length):
 	if not isinstance(text, str) or not pdfmaster.is_overcapped(text, max_length):
 		return text
 
-	print_ai(f"Shortening text size from {pdfmaster.true_length(text)} to {max_length}")
+	print_ai(f"Shortening text from {pdfmaster.true_length(text)} to under {max_length} symbols")
 
 	system_prompt = (
 		Prompts.new()
@@ -213,7 +212,6 @@ def assert_text_length(text, max_length):
 		if not is_overcapped(shortened_text, max_length):
 			break # indicates success
 	
-
 	best_attempt = min(results_list, key=len)
 
 	print_ai(f"AI shortened the text from {true_length(text)} to {true_length(best_attempt)} symbols, took {shorten_attempts} attempt(s)")
@@ -248,33 +246,6 @@ def broaden_query(old_query, candidate_profile):
 
 
 """
-
-
-def true_length(text):
-	return len(text) - text.count("\\highlight") * 12
-
-
-
-
-
-
-
-
-def create_cv_contents(role_desc, entries, bullets_per_entry):
-	prompt = (
-		Prompts.new()
-		.add_literal(f"Generate cv contents for the role below. Only use entries {str(entries)}; when generating bullets, do exactly {str(bullets_per_entry)}. Role description:")
-		.add_role_desc(role_desc)
-		.build()
-	)
-
-	ai_response, elapsed, *_ = send_claude_request(prompt, SYSTEM_PROMPT_GEN_CV, 2000, "claude-sonnet-5")
-	print(f"CLAUDE GENERATED CV CONTENTS, TOOK {elapsed.total_seconds():.2f} SECONDS")
-
-	return sanitize_json(ai_response)
-
-
-
 def create_cover_contents(role_desc, company_name, entries):
 	prompt = (
 		Prompts.new()
