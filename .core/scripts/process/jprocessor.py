@@ -181,9 +181,20 @@ class JobSearchWorkflow:
 			cv_args[f"SOFT-SKILL-L24-{i+1}"] = cv_args["SOFT-SKILLS-L24"][i]
 
 
+		# Preparing folder names
+		role_folder_name = f"{job_details.safe_publisher()} - {job_details.safe_title()}"
+
+		user_folder = candidate_profile.get_user_folder()
+		role_folder = user_folder / "output" / role_folder_name
+		aux_folder = user_folder / "latex_aux"
+
+
 		# Compiling PDFs
-		company_folder_path = "."
-		pdfmaster.compile_cv(cv_args, company_folder_path)
+		pdfmaster.compile_cv(cv_args, entries, total_dbullets, role_folder, aux_folder)
+
+
+		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS")  # recording unopt. desc is intentional
+		print(f"Processing for role {job_details.title} is finished")
 
 
 

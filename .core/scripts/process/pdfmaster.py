@@ -136,22 +136,23 @@ def build_languages(cv_args):
 
 
 def compile_cv(cv_args, entries, total_dbullets, company_folder, aux_folder):
+	print("Pre-generating sections for CV tex")
+
 	# Pre-generating some sections
 	generated_sections = build_sections(cv_args, entries, total_dbullets)
 	languages_section = build_languages(cv_args)
 
+	print("Building CV tex template")
 
 	# Loading and building the tex template
 	plain_template = CV_TEMPLATE.read_text(encoding="utf-8")
 	plain_template = plain_template.replace("GENERATED-SECTIONS", generated_sections)
 	plain_template = plain_template.replace("GENERATED-LANGUAGES", languages_section)
 
-
 	# Subbing the rest of the args
 	for key, value in cv_args.items():
 		if not isinstance(value, list):
 			plain_template = plain_template.replace(key, str(value))
-
 
 	cand_name = cv_args['CANDIDATE-FULL-NAME']
 	compile_pdf(f"{cand_name} CV", company_folder, aux_folder, plain_template)
@@ -173,6 +174,8 @@ def compile_cv(cv_args, entries, total_dbullets, company_folder, aux_folder):
 
 
 def compile_pdf(file_name, target_folder, aux_folder, plain_tex):
+	print(f"Setting up folders for {file_name}")
+
 	# Ensuring needed paths exist
 	target_folder.mkdir(exist_ok=True)
 	aux_folder.mkdir(exist_ok=True)
