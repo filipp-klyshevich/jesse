@@ -182,3 +182,5 @@ class JobSearchWorkflow:
 
 
 		# Compiling PDFs
+		company_folder_path = "."
+		pdfmaster.compile_cv(cv_args, company_folder_path)
