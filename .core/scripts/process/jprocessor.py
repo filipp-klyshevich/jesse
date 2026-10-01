@@ -167,10 +167,10 @@ class JobSearchWorkflow:
 		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_dbullets_entry)
 
 
-		# Adding static data, polishing args
+		# Adding static data, normalizing and polishing args
 		cv_args.update(self.candidate_profile.get_full_static_data())
-		cv_args = pdfmaster.assert_args_length(cv_args)
-		cv_args = pdfmaster.sanitize_args(cv_args)
+		cv_args = self.assert_args_length(cv_args)
+		cv_args = self.sanitize_args(cv_args)
 
 		
 		# Adding some remaining args
@@ -184,3 +184,38 @@ class JobSearchWorkflow:
 		# Compiling PDFs
 		company_folder_path = "."
 		pdfmaster.compile_cv(cv_args, company_folder_path)
+
+
+
+def assert_args_length(self, cv_args):
+	print("Asserting argument lengths")
+
+	pattern = re.compile(r'L(\d+)$')
+
+	for key, value in cv_args.items():
+		match = pattern.search(key)
+
+		if not match:
+			continue
+
+		max_length = int(match.group(1))
+		
+		if isinstance(value, list):
+			cv_args[key] = [clankerlib.assert_text_length(value, max_length) for item in value]
+		else:
+			cv_args[key] = clankerlib.assert_text_length(value, max_length)
+
+	return cv_args
+
+
+
+def sanitize_args(self, cv_args):
+	print("Sanitizing arguments for Latex")
+
+	for key, value in cv_args.items():
+		if isinstance(value, list):
+			cv_args[key] = [pdfmaster.sanitize_latex_text(item) for item in value]
+		else:
+			cv_args[key] = pdfmaster.sanitize_latex_text(value)
+
+	return cv_args

@@ -134,7 +134,7 @@ def evaluate_offer(scraped_job, candidate_profile):
 	return json_dict
 
 
-def generate_cv_args(scraped_job, candidate_profile, entries, bullets_per_entry):
+def generate_cv_args(scraped_job, candidate_profile, entries, max_dbullets_entry):
 	print_ai("Generating params for CV...")
 
 	emb_mode = candidate_profile.get_static_data("EMBELLISHMENT-MODE")
@@ -163,7 +163,7 @@ def generate_cv_args(scraped_job, candidate_profile, entries, bullets_per_entry)
 
 	prompt = (
 		Prompts.new()
-		.add_literal(f"Only use profile entries {str(entries)}; when generating bullets, do exactly {bullets_per_entry} per entry. Job description:")
+		.add_literal(f"Only use profile entries {str(entries)}; when generating bullets, do exactly {max_dbullets_entry + 1} per entry. Job description:")
 		.add_literal(f"Title: {scraped_job.title}")
 		.add_literal(scraped_job.desc)
 		.build()
