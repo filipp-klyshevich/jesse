@@ -39,9 +39,9 @@ class ScrapedJob:
 
 
 	def __sanitize_folder_name(self, text):
-	text = "".join(c for c in text if c not in r'\/:*?%"<>|').strip() # remove prohibited symbols
-	text = re.sub(r'\s+', ' ', text) # normalize whitespaces
-	return text
+		text = "".join(c for c in text if c not in r'\/:*?%"<>|').strip() # remove prohibited symbols
+		text = re.sub(r'\s+', ' ', text) # normalize whitespaces
+		return text
 
 
 	def pack_tuple(self, first_n_fields=6):

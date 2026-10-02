@@ -1,4 +1,5 @@
 import time
+import re
 
 import ai.clankerlib as clankerlib
 from containers.scraped_job import ScrapedJob
@@ -184,7 +185,7 @@ class JobSearchWorkflow:
 		# Preparing folder names
 		role_folder_name = f"{job_details.safe_publisher()} - {job_details.safe_title()}"
 
-		user_folder = candidate_profile.get_user_folder()
+		user_folder = self.candidate_profile.get_user_folder()
 		role_folder = user_folder / "output" / role_folder_name
 		aux_folder = user_folder / "latex_aux"
 
@@ -198,35 +199,35 @@ class JobSearchWorkflow:
 
 
 
-def assert_args_length(self, cv_args):
-	print("Asserting argument lengths")
+	def assert_args_length(self, cv_args):
+		print("Asserting argument lengths")
 
-	pattern = re.compile(r'L(\d+)$')
+		pattern = re.compile(r'L(\d+)$')
 
-	for key, value in cv_args.items():
-		match = pattern.search(key)
+		for key, value in cv_args.items():
+			match = pattern.search(key)
 
-		if not match:
-			continue
+			if not match:
+				continue
 
-		max_length = int(match.group(1))
+			max_length = int(match.group(1))
 		
-		if isinstance(value, list):
-			cv_args[key] = [clankerlib.assert_text_length(value, max_length) for item in value]
-		else:
-			cv_args[key] = clankerlib.assert_text_length(value, max_length)
+			if isinstance(value, list):
+				cv_args[key] = [clankerlib.assert_text_length(value, max_length) for item in value]
+			else:
+				cv_args[key] = clankerlib.assert_text_length(value, max_length)
 
-	return cv_args
+		return cv_args
 
 
 
-def sanitize_args(self, cv_args):
-	print("Sanitizing arguments for Latex")
+	def sanitize_args(self, cv_args):
+		print("Sanitizing arguments for Latex")
 
-	for key, value in cv_args.items():
-		if isinstance(value, list):
-			cv_args[key] = [pdfmaster.sanitize_latex_text(item) for item in value]
-		else:
-			cv_args[key] = pdfmaster.sanitize_latex_text(value)
+		for key, value in cv_args.items():
+			if isinstance(value, list):
+				cv_args[key] = [pdfmaster.sanitize_latex_text(item) for item in value]
+			else:
+				cv_args[key] = pdfmaster.sanitize_latex_text(value)
 
-	return cv_args
+		return cv_args

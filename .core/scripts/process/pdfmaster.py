@@ -1,4 +1,9 @@
 import math
+from pathlib import Path
+import re
+import shutil
+import subprocess
+from textwrap import dedent
 
 from misc.colorcoder import print_success, print_interruption
 
@@ -61,14 +66,14 @@ def build_sections(cv_args, entries, total_dbullets):
 
 
 	# Add extra bullets if summary happens to be short
-	summary_length = true_length(args_dictionary["PROFESSIONAL-SUMMARY-L400"])
+	summary_length = true_length(cv_args["PROFESSIONAL-SUMMARY-L400"])
 	total_dbullets += (summary_length < 440) + (summary_length < 320)
 
 
 	# Calculating number of bullets for each entry
 	entries_count = len(entries)
 	bullets_count_list = [1] * entries_count
-	remaining_dbullets = total_bullets
+	remaining_dbullets = total_dbullets
 
 	while remaining_dbullets > 0:
 		for i in range(min(entries_count, remaining_dbullets)):

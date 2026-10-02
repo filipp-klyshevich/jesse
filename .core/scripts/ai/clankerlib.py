@@ -7,7 +7,7 @@ import ai.claude_client as claude
 import ai.gemini_client as gemini
 from ai.prompts import Prompts
 from misc.colorcoder import print_ai, print_interruption
-from process.pdfmaster import pdfmaster
+import process.pdfmaster as pdfmaster
 
 
 def identify_dupes(new_string, existing_strings, of_publisher):
@@ -169,7 +169,7 @@ def generate_cv_args(scraped_job, candidate_profile, entries, max_dbullets_entry
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1200)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1500)
 	json_dict = json_repair.loads(ai_response)
 
 	print_ai(f"AI successfully generated a CV dictionary with {len(json_dict)} entries")
