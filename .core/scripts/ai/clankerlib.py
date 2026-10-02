@@ -123,7 +123,7 @@ def evaluate_offer(scraped_job, candidate_profile):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 500, should_think=True)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 600, should_think=True)
 	json_dict = json_repair.loads(ai_response)
 
 	if json_dict["RESULT"] == "OK":

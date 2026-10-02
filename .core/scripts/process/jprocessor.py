@@ -174,7 +174,7 @@ class JobSearchWorkflow:
 		cv_args = self.sanitize_args(cv_args)
 
 		
-		# Adding some remaining args
+		# Adding some technical args
 		cv_args["CANDIDATE-NAME-FONT-SIZE"] = min(30, 45 - len(cv_args["CANDIDATE-FULL-NAME"]))
 
 		for i in range(0, 5):
@@ -213,7 +213,7 @@ class JobSearchWorkflow:
 			max_length = int(match.group(1))
 		
 			if isinstance(value, list):
-				cv_args[key] = [clankerlib.assert_text_length(value, max_length) for item in value]
+				cv_args[key] = [clankerlib.assert_text_length(item, max_length) for item in value]
 			else:
 				cv_args[key] = clankerlib.assert_text_length(value, max_length)
 
