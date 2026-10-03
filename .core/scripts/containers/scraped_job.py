@@ -30,20 +30,6 @@ class ScrapedJob:
 		return text
 
 
-	def safe_title(self):
-		return self.__sanitize_folder_name(self.title)
-
-
-	def safe_publisher(self):
-		return self.__sanitize_folder_name(self.publisher)
-
-
-	def __sanitize_folder_name(self, text):
-		text = "".join(c for c in text if c not in r'\/:*?%"<>|').strip() # remove prohibited symbols
-		text = re.sub(r'\s+', ' ', text) # normalize whitespaces
-		return text
-
-
 	def pack_tuple(self, first_n_fields=6):
 		data = (self.job_id, self.website, self.title, self.publisher, self.url, self.desc)
 		return data[:first_n_fields]
