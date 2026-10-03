@@ -67,7 +67,7 @@ def build_sections(cv_args, entries, total_dbullets):
 
 	# Add extra bullets if summary happens to be short
 	summary_length = true_length(cv_args["PROFESSIONAL-SUMMARY-L400"])
-	total_dbullets += (summary_length < 440) + (summary_length < 320)
+	total_dbullets += (summary_length < 320)
 
 
 	# Calculating number of bullets for each entry
