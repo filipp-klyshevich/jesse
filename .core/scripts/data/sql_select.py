@@ -1,5 +1,4 @@
 from misc.timemaster import past_date_time
-
 from misc.colorcoder import print_interruption
 
 

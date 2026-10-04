@@ -2,7 +2,7 @@ from pathlib import Path
 import shutil
 
 
-class JobRecord:
+class JobFileRecord:
 	def __init__(self, job_details, candidate_profile):
 		self.candidate_profile = candidate_profiles
 

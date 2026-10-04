@@ -4,8 +4,8 @@ from seleniumbase import SB
 from seleniumbase.common.exceptions import NoSuchElementException
 
 import ai.clankerlib as clankerlib
-from containers.scraped_job import ScrapedJob
 from misc.colorcoder import print_interruption, print_success, print_failure
+from misc.scraped_job import ScrapedJob
 
 
 class LinkedInScraper:

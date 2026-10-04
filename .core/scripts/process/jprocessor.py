@@ -2,8 +2,8 @@ import time
 import re
 
 import ai.clankerlib as clankerlib
-from containers.scraped_job import ScrapedJob
 from misc.colorcoder import print_major
+from misc.scraped_job import ScrapedJob
 from misc.timemaster import curr_date_time
 import process.filters as filters
 import process.pdfmaster as pdfmaster

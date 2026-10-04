@@ -1,9 +1,9 @@
 from rapidfuzz import fuzz
 
 import ai.clankerlib as clankerlib
-from containers.scraped_job import ScrapedJob
 from data.sql_select import SqlSelect
 from misc.colorcoder import print_interruption, print_success, print_failure
+from misc.scraped_job import ScrapedJob
 
 
 def remove_seen_ids(job_ids, website, database):
