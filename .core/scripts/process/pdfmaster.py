@@ -189,7 +189,7 @@ def compile_pdf(file_name, plain_tex, aux_folder, recorder):
 			"-xelatex",
 			"-interaction=nonstopmode",
 			"--aux-directory=" + str(aux_folder),
-			"-output-directory=" + str(target_folder),
+			"-output-directory=" + str(recorder.get_record_path()),
 			str(output_tex_file)
 		],
 		stdout=subprocess.PIPE,

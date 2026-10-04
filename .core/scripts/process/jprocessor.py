@@ -136,10 +136,8 @@ class JobSearchWorkflow:
 	def fully_process_job(self, job_preview):
 		print_major(f"Evaluating job {job_preview.title}")
 
-		job_details_unopt = self.scraper.scrape_details_for(job_preview)
-
-
 		# Optimizing desc to cut costs
+		job_details_unopt = self.scraper.scrape_details_for(job_preview)
 		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc)
 		job_details = ScrapedJob(*job_details_unopt.pack_tuple(5), optimized_desc)
 
@@ -161,14 +159,14 @@ class JobSearchWorkflow:
 
 
 		print_major(f"Preparing to generate PDF")
-
-		# For recording files and debugging
-		recorder = JobFileRecord(job_details, candidate_profile)
-
-		# Segregating entries, generating CV args
+		
+		# Segregating entries into non-edu
 		dynamic_entries = [entry for entry in entries if not entry.startswith("SCHOOL")]
 		max_dbullets_entry, total_dbullets = pdfmaster.bullets_per_dynamic_entry(entries, dynamic_entries)
 
+
+		# Generating CV args
+		recorder = JobFileRecord(job_details, candidate_profile)
 		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_dbullets_entry, recorder)
 
 
@@ -184,14 +182,6 @@ class JobSearchWorkflow:
 		for i in range(0, 5):
 			cv_args[f"HARD-SKILL-L24-{i+1}"] = cv_args["HARD-SKILLS-L24"][i]
 			cv_args[f"SOFT-SKILL-L24-{i+1}"] = cv_args["SOFT-SKILLS-L24"][i]
-
-
-		# Preparing folder names
-		role_folder_name = f"{job_details.safe_publisher()} - {job_details.safe_title()}"
-
-		user_folder = self.candidate_profile.get_user_folder()
-		role_folder = user_folder / "output" / role_folder_name
-		aux_folder = user_folder / "latex_aux"
 
 
 		# Compiling PDFs
