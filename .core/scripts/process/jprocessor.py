@@ -166,7 +166,7 @@ class JobSearchWorkflow:
 
 
 		# Generating CV args
-		recorder = JobFileRecord(job_details, candidate_profile)
+		recorder = JobFileRecord(job_details, self.candidate_profile)
 		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_dbullets_entry, recorder)
 
 
@@ -185,7 +185,7 @@ class JobSearchWorkflow:
 
 
 		# Compiling PDFs
-		pdfmaster.compile_cv(cv_args, entries, total_dbullets, candidate_profile.get_aux_folder(), recorder)
+		pdfmaster.compile_cv(cv_args, entries, total_dbullets, self.candidate_profile.get_aux_folder(), recorder)
 
 
 		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS")  # recording unopt. desc is intentional

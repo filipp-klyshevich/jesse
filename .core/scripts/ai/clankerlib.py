@@ -182,7 +182,9 @@ def assert_text_length(text, max_length):
 	if not isinstance(text, str) or not pdfmaster.is_overcapped(text, max_length):
 		return text
 
-	print_ai(f"Shortening text from {pdfmaster.true_length(text)} to under {max_length} symbols")
+	text_tlength = pdfmaster.true_length(text)
+
+	print_ai(f"Shortening text from {text_tlength} to under {max_length} symbols")
 
 	system_prompt = (
 		Prompts.new()
@@ -201,12 +203,12 @@ def assert_text_length(text, max_length):
 
 		prompt = (
 			Prompts.new()
-			.add_literal(f"Shorten this text from {true_length(text)} to below {target_length} symbols:")
+			.add_literal(f"Shorten this text from {text_tlength} to below {target_length} symbols:")
 			.add_literal(text)
 			.build()
 		)
 
-		ai_response = claude.request_haiku(prompt, SYSTEM_PROMPT_SHORTEN, target_length // 3)
+		ai_response = claude.request_haiku(prompt, system_prompt, target_length // 3)
 		results_list.append(ai_response)
 		shorten_attempts += 1
 
@@ -215,7 +217,7 @@ def assert_text_length(text, max_length):
 	
 	best_attempt = min(results_list, key=len)
 
-	print_ai(f"AI shortened the text from {true_length(text)} to {true_length(best_attempt)} symbols, took {shorten_attempts} attempt(s)")
+	print_ai(f"AI shortened the text from {text_tlength} to {pdfmaster.true_length(best_attempt)} symbols, took {shorten_attempts} attempt(s)")
 
 	return best_attempt
 

@@ -7,7 +7,7 @@ from misc.colorcoder import print_interruption
 
 class CandidateProfile:
     def __init__(self, candidate_name):
-        self.user_path = Path("users") / candidate_name
+        self.user_path = (Path("users") / candidate_name).resolve()
 
         if not self.user_path.is_dir():
             print_interruption(f"User {candidate_name} not found")
@@ -24,7 +24,7 @@ class CandidateProfile:
             sys.exit()
 
         self.aux_path = self.user_path / "latex_aux"
-        self.aux_path.mkdir(parents=True, exist_ok=False)
+        self.aux_path.mkdir(parents=True, exist_ok=True)
 
         Path("users/prev_user").write_text(candidate_name, encoding="utf-8")
 

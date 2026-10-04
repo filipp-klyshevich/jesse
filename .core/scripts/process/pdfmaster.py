@@ -182,6 +182,8 @@ def compile_pdf(file_name, plain_tex, aux_folder, recorder):
 	print(f"Now compiling {file_name}...")
 
 	output_tex_file = recorder.write(file_name, plain_tex, "tex")
+	comp_dir = output_tex_file.parent.resolve()
+
 	comp_result = subprocess.run(
 		args=[
 			"latexmk",
@@ -191,6 +193,7 @@ def compile_pdf(file_name, plain_tex, aux_folder, recorder):
 			"-output-directory=" + str(output_tex_file.parent),
 			str(output_tex_file)
 		],
+		cwd=comp_dir,
 		stdout=subprocess.PIPE,
 		stderr=subprocess.PIPE
 	)
