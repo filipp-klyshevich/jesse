@@ -23,11 +23,18 @@ class CandidateProfile:
             print_interruption(f"User {candidate_name} is missing some of their config files")
             sys.exit()
 
+        self.aux_path = self.user_path / "latex_aux"
+        self.aux_path.mkdir(parents=True, exist_ok=False)
+
         Path("users/prev_user").write_text(candidate_name, encoding="utf-8")
 
 
     def get_user_folder(self):
         return self.user_path
+
+
+    def get_aux_folder(self):
+        return self.aux_path
 
 
     def get_static_data(self, key):

@@ -3,6 +3,7 @@ import re
 
 import ai.clankerlib as clankerlib
 from misc.colorcoder import print_major
+from misc.job_file_record import JobFileRecord
 from misc.scraped_job import ScrapedJob
 from misc.timemaster import curr_date_time
 import process.filters as filters
@@ -161,11 +162,14 @@ class JobSearchWorkflow:
 
 		print_major(f"Preparing to generate PDF")
 
+		# For recording files and debugging
+		recorder = JobFileRecord(job_details, candidate_profile)
+
 		# Segregating entries, generating CV args
 		dynamic_entries = [entry for entry in entries if not entry.startswith("SCHOOL")]
 		max_dbullets_entry, total_dbullets = pdfmaster.bullets_per_dynamic_entry(entries, dynamic_entries)
 
-		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_dbullets_entry)
+		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_dbullets_entry, recorder)
 
 
 		# Adding static data, normalizing and polishing args
@@ -191,7 +195,7 @@ class JobSearchWorkflow:
 
 
 		# Compiling PDFs
-		pdfmaster.compile_cv(cv_args, entries, total_dbullets, role_folder, aux_folder)
+		pdfmaster.compile_cv(cv_args, entries, total_dbullets, candidate_profile.get_aux_folder(), recorder)
 
 
 		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS")  # recording unopt. desc is intentional

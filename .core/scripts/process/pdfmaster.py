@@ -140,27 +140,27 @@ def build_languages(cv_args):
 
 
 
-def compile_cv(cv_args, entries, total_dbullets, company_folder, aux_folder):
-	print("Pre-generating sections for CV tex")
+def compile_cv(cv_args, entries, total_dbullets, aux_folder, recorder):
+	print("Building CV tex template")
 
-	# Pre-generating some sections
+	# Pre-generating exp / lang sections
 	generated_sections = build_sections(cv_args, entries, total_dbullets)
 	languages_section = build_languages(cv_args)
 
-	print("Building CV tex template")
-
-	# Loading and building the tex template
+	# Subbing these sections
 	plain_template = CV_TEMPLATE.read_text(encoding="utf-8")
 	plain_template = plain_template.replace("GENERATED-SECTIONS", generated_sections)
 	plain_template = plain_template.replace("GENERATED-LANGUAGES", languages_section)
+
 
 	# Subbing the rest of the args
 	for key, value in cv_args.items():
 		if not isinstance(value, list):
 			plain_template = plain_template.replace(key, str(value))
 
+
 	cand_name = cv_args['CANDIDATE-FULL-NAME']
-	compile_pdf(f"{cand_name} CV", company_folder, aux_folder, plain_template)
+	compile_pdf(f"{cand_name} CV", plain_template, aux_folder, recorder)
 
 
 
@@ -178,21 +178,11 @@ def compile_cv(cv_args, entries, total_dbullets, company_folder, aux_folder):
 
 
 
-def compile_pdf(file_name, target_folder, aux_folder, plain_tex):
-	print(f"Setting up folders for {file_name}")
-
-	# Ensuring needed paths exist
-	target_folder.mkdir(exist_ok=True)
-	aux_folder.mkdir(exist_ok=True)
-	debug_folder = target_folder / "debug"
-	debug_folder.mkdir(exist_ok=True)
-
-	# Generating the tex files
-	output_tex_file = target_folder / (file_name + ".tex")
-	output_tex_file.write_text(plain_tex, encoding="utf-8")
-
+def compile_pdf(file_name, plain_tex, aux_folder, recorder):
 	print(f"Now compiling {file_name}...")
 
+
+	output_tex_file = recorder.write(file_name, plain_tex, "tex")
 	comp_result = subprocess.run(
 		args=[
 			"latexmk",
@@ -206,15 +196,15 @@ def compile_pdf(file_name, target_folder, aux_folder, plain_tex):
 		stderr=subprocess.PIPE
 	)
 
-	if (target_folder / (file_name + ".pdf")).exists():
+
+	if recorder.exists_record(file_name, "pdf"):
 		print_success(f"File {file_name} compliled successfully")
 	else:
 		print_interruption(f"File {file_name} compilation failed")
+		recorder.write_debug(f"{file_name} comp error", f"STDOUT:\n{comp_result.stdout}\n\nSTDERR:\n{comp_result.stderr}")
 
-		comp_error_file = debug_folder / f"{file_name} comp error.log"
-		comp_error_file.write_text(f"STDOUT:\n{comp_result.stdout}\n\nSTDERR:\n{comp_result.stderr}", encoding="utf-8")
 
 	# Hiding unneeded files to debug
-	shutil.move(output_tex_file, debug_folder)
+	recorder.move_to_debug(output_tex_file)
 
 	print(f"Compilation process finished")

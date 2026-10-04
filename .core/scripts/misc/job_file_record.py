@@ -20,13 +20,33 @@ class JobFileRecord:
 		self.debug_folder.mkdir(parents=True, exist_ok=False)
 
 
+	def write(self, file_name, text, ext="txt"):
+		record_file = self.record_folder / f"{file_name}.{ext}"
+		record_file.write_text(text, encoding="utf-8")
+
+		return record_file
+
+
+	def write_debug(self, file_name, text, ext="txt"):
+		debug_file = self.debug_folder / f"{file_name}.{ext}"
+		debug_file.write_text(text, encoding="utf-8")
+
+		return debug_file
+
+
+	def move_to_debug(self, file_path)
+		shutil.move(file_path, self.debug_folder)
+
+
+	def exists_record(self, file_name, ext="pdf"):
+		return (self.record_folder / f"{file_name}.{ext}").exists()
+
 
 	def sanitize_folder_name(self, text):
 		text = "".join(c for c in text if c not in r'\/:*?%"<>|').strip() # remove prohibited symbols
 		text = re.sub(r'\s+', ' ', text) # normalize whitespaces
 		return text
 	
-
 
 	def record_already_exists(self, record_folder):
 		if not record_folder.exists():

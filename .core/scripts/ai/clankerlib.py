@@ -134,7 +134,7 @@ def evaluate_offer(scraped_job, candidate_profile):
 	return json_dict
 
 
-def generate_cv_args(scraped_job, candidate_profile, entries, max_dbullets_entry):
+def generate_cv_args(scraped_job, candidate_profile, entries, max_dbullets_entry, recorder):
 	print_ai("Generating params for CV...")
 
 	emb_mode = candidate_profile.get_static_data("EMBELLISHMENT-MODE")
@@ -170,6 +170,7 @@ def generate_cv_args(scraped_job, candidate_profile, entries, max_dbullets_entry
 	)
 
 	ai_response = claude.request_sonnet(prompt, system_prompt, 1500)
+	recorder.write_debug("cv_gen", ai_response)
 	json_dict = json_repair.loads(ai_response)
 
 	print_ai(f"AI successfully generated a CV dictionary with {len(json_dict)} entries")
