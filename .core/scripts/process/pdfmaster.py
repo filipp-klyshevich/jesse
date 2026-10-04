@@ -181,7 +181,6 @@ def compile_cv(cv_args, entries, total_dbullets, aux_folder, recorder):
 def compile_pdf(file_name, plain_tex, aux_folder, recorder):
 	print(f"Now compiling {file_name}...")
 
-
 	output_tex_file = recorder.write(file_name, plain_tex, "tex")
 	comp_result = subprocess.run(
 		args=[
@@ -197,7 +196,7 @@ def compile_pdf(file_name, plain_tex, aux_folder, recorder):
 	)
 
 
-	if recorder.exists_record(file_name, "pdf"):
+	if recorder.exists_file(file_name, "pdf"):
 		print_success(f"File {file_name} compliled successfully")
 	else:
 		print_interruption(f"File {file_name} compilation failed")

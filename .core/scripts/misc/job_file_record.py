@@ -38,7 +38,7 @@ class JobFileRecord:
 		shutil.move(file_path, self.debug_folder)
 		
 
-	def exists_record(self, file_name, ext="pdf"):
+	def exists_file(self, file_name, ext="pdf"):
 		return (self.record_folder / f"{file_name}.{ext}").exists()
 
 
