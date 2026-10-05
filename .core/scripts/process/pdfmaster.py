@@ -164,17 +164,20 @@ def compile_cv(cv_args, entries, total_extra_bullets, aux_folder, recorder):
 
 
 
-'''def compile_cover(pdf_args, company_folder_path):
+def compile_cover(cover_args, aux_folder, recorder):
+	print("Building cover tex template")
+
 	# Loading cover template
 	plain_template = COVER_TEMPLATE.read_text(encoding="utf-8")
 
-	# Subbing keys
-	for key, value in args_dictionary.items():
+	# Subbing args
+	for key, value in cover_args.items():
 		if not isinstance(value, list):
 			plain_template = plain_template.replace(key, str(value))
 
 
-	compile_pdf(f"{datagrabber.candidate_static_data()['CANDIDATE-FULL-NAME']} cover", company_folder_path, plain_template)'''
+	cand_name = cover_args['CANDIDATE-FULL-NAME']
+	compile_pdf(f"{cand_name} cover", plain_template, aux_folder, recorder)
 
 
 
