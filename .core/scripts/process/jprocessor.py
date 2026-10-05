@@ -167,6 +167,7 @@ class JobSearchWorkflow:
 
 		# Generating CV args
 		recorder = JobFileRecord(job_details, self.candidate_profile)
+		recorder.write_debug("opt_desc", job_details.desc)
 		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_bullets_entry, recorder)
 
 
