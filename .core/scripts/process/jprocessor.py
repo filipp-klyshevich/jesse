@@ -5,7 +5,7 @@ import ai.clankerlib as clankerlib
 from misc.colorcoder import print_major
 from misc.job_file_record import JobFileRecord
 from misc.scraped_job import ScrapedJob
-from misc.timemaster import curr_date_time
+from misc.timemaster import curr_date_time, get_formatted_curr_date
 import process.filters as filters
 import process.pdfmaster as pdfmaster
 
@@ -172,7 +172,7 @@ class JobSearchWorkflow:
 
 		# Generating PDF args
 		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_bullets_entry, recorder)
-		if candidate_profile.should_generate_cover():
+		if self.candidate_profile.should_generate_cover():
 			cv_args["COVER-LETTER-BODY-L1600"] = clankerlib.generate_cover_body(job_details, self.candidate_profile, entries, recorder)
 
 
@@ -189,14 +189,14 @@ class JobSearchWorkflow:
 			cv_args[f"HARD-SKILL-L24-{i+1}"] = cv_args["HARD-SKILLS-L24"][i]
 			cv_args[f"SOFT-SKILL-L24-{i+1}"] = cv_args["SOFT-SKILLS-L24"][i]
 
-		if candidate_profile.should_generate_cover():
+		if self.candidate_profile.should_generate_cover():
 			cv_args["COVER-LETTER-FONT-SIZE"] = pdfmaster.cover_font_size(cv_args["COVER-LETTER-BODY-L1600"])
-			cv_args["CURR-DATE"] = timemaster.get_formatted_curr_date()
+			cv_args["CURR-DATE"] = get_formatted_curr_date()
 			
 
 		# Compiling PDFs
 		pdfmaster.compile_cv(cv_args, entries, total_extra_bullets, self.candidate_profile.get_aux_folder(), recorder)
-		if candidate_profile.should_generate_cover():
+		if self.candidate_profile.should_generate_cover():
 			pdfmaster.compile_cover(cv_args, self.candidate_profile.get_aux_folder(), recorder)
 
 

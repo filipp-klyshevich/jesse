@@ -200,14 +200,14 @@ def generate_cover_body(scraped_job, candidate_profile, entries, recorder):
 		Prompts.new()
 		.add_literal(f"Only use info from entries {str(entries)} in my profile. Role description:")
 		.add_literal(f"{scraped_job.title} published by {scraped_job.publisher}")
-		.add_role_desc(scraped_job.desc)
+		.add_literal(scraped_job.desc)
 		.build()
 	)
 
 	ai_response = claude.request_sonnet(prompt, system_prompt, 1000)
 	recorder.write_debug("cover_gen", ai_response)
 
-	print_ai(f"AI successfully generated a cover body with {ai_response.count("\\par") + 1} paragraphs")
+	print_ai(f"AI successfully generated a cover body")
 
 	return ai_response
 
@@ -247,7 +247,7 @@ def assert_text_length(text, max_length):
 		results_list.append(ai_response)
 		shorten_attempts += 1
 
-		if not pdfmaster.is_overcapped(shortened_text, max_length):
+		if not pdfmaster.is_overcapped(ai_response, max_length):
 			break # indicates success
 	
 	best_attempt = min(results_list, key=len)
