@@ -134,7 +134,7 @@ def evaluate_offer(scraped_job, candidate_profile):
 	return json_dict
 
 
-def generate_cv_args(scraped_job, candidate_profile, entries, max_dbullets_entry, recorder):
+def generate_cv_args(scraped_job, candidate_profile, entries, max_bullets_entry, recorder):
 	print_ai("Generating params for CV...")
 
 	emb_mode = candidate_profile.get_static_data("EMBELLISHMENT-MODE")
@@ -163,7 +163,7 @@ def generate_cv_args(scraped_job, candidate_profile, entries, max_dbullets_entry
 
 	prompt = (
 		Prompts.new()
-		.add_literal(f"Only use profile entries {str(entries)}; when generating bullets, do exactly {max_dbullets_entry + 1} per entry. Job description:")
+		.add_literal(f"Only use profile entries {str(entries)}; when generating bullets, do exactly {max_bullets_entry} per entry. Job description:")
 		.add_literal(f"Title: {scraped_job.title}")
 		.add_literal(scraped_job.desc)
 		.build()
@@ -212,7 +212,7 @@ def assert_text_length(text, max_length):
 		results_list.append(ai_response)
 		shorten_attempts += 1
 
-		if not is_overcapped(shortened_text, max_length):
+		if not pdfmaster.is_overcapped(shortened_text, max_length):
 			break # indicates success
 	
 	best_attempt = min(results_list, key=len)

@@ -22,13 +22,13 @@ COVER_TEMPLATE = ASSETS_DIR / "cover_template.tex"
 
 
 
-def bullets_per_dynamic_entry(all_entries, dynamic_entries):
+def extra_bullets_per_entry(all_entries, dynamic_entries):
 	sections_amount = len({''.join(c for c in entry if not c.isdigit()) for entry in all_entries})
 	extra_space = 420 - 38 * sections_amount - 40 * len(all_entries)
-	total_dbullets = math.floor(extra_space / 15.5) + len(dynamic_entries)
-	max_dbullets_entry = math.ceil(total_dbullets / len(dynamic_entries))
+	total_extra_bullets = math.floor(extra_space / 15.5)
+	max_bullets_entry = math.ceil(total_extra_bullets / len(dynamic_entries)) + 1
 
-	return max_dbullets_entry, total_dbullets
+	return max_bullets_entry, total_extra_bullets
 
 
 
@@ -57,7 +57,7 @@ def sanitize_latex_text(text):
 
 
 
-def build_sections(cv_args, entries, total_dbullets):
+def build_sections(cv_args, entries, total_extra_bullets):
 	# Sort the entries in this order: JOB, PROJECT, SCHOOL, VOLUNTEER
 	entries.sort(key=lambda x: (
 		re.match(r'[A-Z]+', x).group(),
@@ -67,21 +67,21 @@ def build_sections(cv_args, entries, total_dbullets):
 
 	# Add extra bullets if summary happens to be short
 	summary_length = true_length(cv_args["PROFESSIONAL-SUMMARY-L400"])
-	total_dbullets += (summary_length < 320)
+	total_extra_bullets += (summary_length < 320)
 
 
 	# Calculating number of bullets for each entry
 	entries_count = len(entries)
 	bullets_count_list = [1] * entries_count
-	remaining_dbullets = total_dbullets
+	remaining_extra_bullets = total_extra_bullets
 
-	while remaining_dbullets > 0:
-		for i in range(min(entries_count, remaining_dbullets)):
+	while remaining_extra_bullets > 0:
+		for i in range(min(entries_count, remaining_extra_bullets)):
 			if "SCHOOL" in entries[i]:
 				continue
 
 			bullets_count_list[i] += 1
-			remaining_dbullets -= 1
+			remaining_extra_bullets -= 1
 
 
 	# Start building sections
@@ -140,11 +140,11 @@ def build_languages(cv_args):
 
 
 
-def compile_cv(cv_args, entries, total_dbullets, aux_folder, recorder):
+def compile_cv(cv_args, entries, total_extra_bullets, aux_folder, recorder):
 	print("Building CV tex template")
 
 	# Pre-generating exp / lang sections
-	generated_sections = build_sections(cv_args, entries, total_dbullets)
+	generated_sections = build_sections(cv_args, entries, total_extra_bullets)
 	languages_section = build_languages(cv_args)
 
 	# Subbing these sections

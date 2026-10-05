@@ -162,12 +162,12 @@ class JobSearchWorkflow:
 		
 		# Segregating entries into non-edu
 		dynamic_entries = [entry for entry in entries if not entry.startswith("SCHOOL")]
-		max_dbullets_entry, total_dbullets = pdfmaster.bullets_per_dynamic_entry(entries, dynamic_entries)
+		max_bullets_entry, total_extra_bullets = pdfmaster.extra_bullets_per_entry(entries, dynamic_entries)
 
 
 		# Generating CV args
 		recorder = JobFileRecord(job_details, self.candidate_profile)
-		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_dbullets_entry, recorder)
+		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_bullets_entry, recorder)
 
 
 		# Adding static data, normalizing and polishing args
@@ -185,7 +185,7 @@ class JobSearchWorkflow:
 
 
 		# Compiling PDFs
-		pdfmaster.compile_cv(cv_args, entries, total_dbullets, self.candidate_profile.get_aux_folder(), recorder)
+		pdfmaster.compile_cv(cv_args, entries, total_extra_bullets, self.candidate_profile.get_aux_folder(), recorder)
 
 
 		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS")  # recording unopt. desc is intentional
