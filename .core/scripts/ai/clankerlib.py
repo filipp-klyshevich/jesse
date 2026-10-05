@@ -10,6 +10,7 @@ from misc.colorcoder import print_ai, print_interruption
 import process.pdfmaster as pdfmaster
 
 
+
 def identify_dupes(new_string, existing_strings, of_publisher):
 	print_ai(f"Identifying dupes of {new_string}...")
 
@@ -31,6 +32,7 @@ def identify_dupes(new_string, existing_strings, of_publisher):
 	else:
 		print_ai(f"AI failed to complete request, returning OK")
 		return "OK"
+
 
 
 def en_masse_screening(job_previews, candidate_profile):
@@ -60,6 +62,7 @@ def en_masse_screening(job_previews, candidate_profile):
 	return json_list
 
 
+
 def optimize_desc(job_desc):
 	print_ai("Optimizing job description...")
 
@@ -82,6 +85,7 @@ def optimize_desc(job_desc):
 		return job_desc
 
 
+
 def identify_language(job_desc):
 	print_ai("Identifying job description language...")
 
@@ -102,6 +106,7 @@ def identify_language(job_desc):
 	print_ai(f"AI identified the language to be {ai_response}")
 
 	return ai_response
+
 
 
 def evaluate_offer(scraped_job, candidate_profile):
@@ -132,6 +137,7 @@ def evaluate_offer(scraped_job, candidate_profile):
 		print_ai(f"AI responded with: {json_dict['RESULT']}")
 
 	return json_dict
+
 
 
 def generate_cv_args(scraped_job, candidate_profile, entries, max_bullets_entry, recorder):
@@ -178,6 +184,35 @@ def generate_cv_args(scraped_job, candidate_profile, entries, max_bullets_entry,
 	return json_dict
 
 
+
+def generate_cover_body(scraped_job, candidate_profile, entries):
+	print_ai("Generating body for cover...")
+
+	system_prompt = (
+		Prompts.new()
+		.add_file_prompt("generate_cover")
+		.substitute("CANDIDATE-FULL-NAME", candidate_profile.get_static_data("CANDIDATE-FULL-NAME"))
+		.add_literal(candidate_profile.get_experience())
+		.build()
+	)
+
+	prompt = (
+		Prompts.new()
+		.add_literal(f"Only use info from entries {str(entries)} in my profile. Role description:")
+		.add_literal(f"{scraped_job.title} published by {scraped_job.publisher}")
+		.add_role_desc(scraped_job.desc)
+		.build()
+	)
+
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1000)
+	recorder.write_debug("cover_gen", ai_response)
+
+	print_ai(f"AI successfully generated a cover body with {ai_response.count("\\par") + 1} paragraphs")
+
+	return ai_response
+
+
+
 def assert_text_length(text, max_length):
 	if not isinstance(text, str) or not pdfmaster.is_overcapped(text, max_length):
 		return text
@@ -222,6 +257,7 @@ def assert_text_length(text, max_length):
 	return best_attempt
 
 
+
 def broaden_query(old_query, candidate_profile):
 	print_ai("Broadening search query...")
 
@@ -244,21 +280,3 @@ def broaden_query(old_query, candidate_profile):
 	print_ai(f"AI generated a new query: {ai_response}")
 
 	return ai_response
-
-
-
-
-"""
-def create_cover_contents(role_desc, company_name, entries):
-	prompt = (
-		Prompts.new()
-		.add_literal(f"Generate cover letter body for the role below. Company name: {company_name}. Only use info from entries {str(entries)} in my profile. Role description:")
-		.add_role_desc(role_desc)
-		.build()
-	)
-
-	ai_response, elapsed, *_ = send_claude_request(prompt, SYSTEM_PROMPT_GEN_COVER, 1000, "claude-sonnet-5")
-	print(f"CLAUDE GENERATED COVER CONTENTS, TOOK {elapsed.total_seconds():.2f} SECONDS")
-
-	return ai_response
-"""
