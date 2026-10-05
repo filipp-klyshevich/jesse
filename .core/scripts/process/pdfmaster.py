@@ -43,6 +43,15 @@ def is_overcapped(text, max_length):
 
 
 
+def cover_font_size(covery_body):
+	n_para = covery_body.count("\\par")
+	font_size = (18 - 0.002112 * len(covery_body) - 0.76666 * n_para) / (1 - 0.04055 * n_para)
+	font_size = min(11, round(font_size, 1))
+
+	return font_size
+
+
+
 def sanitize_latex_text(text):
 	if not isinstance(text, str):
 		return text

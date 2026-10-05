@@ -165,10 +165,15 @@ class JobSearchWorkflow:
 		max_bullets_entry, total_extra_bullets = pdfmaster.extra_bullets_per_entry(entries, dynamic_entries)
 
 
-		# Generating CV args
+		# For debug and file recording
 		recorder = JobFileRecord(job_details, self.candidate_profile)
 		recorder.write_debug("opt_desc", job_details.desc)
+
+
+		# Generating PDF args
 		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_bullets_entry, recorder)
+		if candidate_profile.should_generate_cover():
+			cv_args["COVER-LETTER-BODY-L1600"] = clankerlib.generate_cover_body(job_details, self.candidate_profile, entries, recorder)
 
 
 		# Adding static data, normalizing and polishing args
@@ -184,9 +189,15 @@ class JobSearchWorkflow:
 			cv_args[f"HARD-SKILL-L24-{i+1}"] = cv_args["HARD-SKILLS-L24"][i]
 			cv_args[f"SOFT-SKILL-L24-{i+1}"] = cv_args["SOFT-SKILLS-L24"][i]
 
+		if candidate_profile.should_generate_cover():
+			cv_args["COVER-LETTER-FONT-SIZE"] = pdfmaster.cover_font_size(cv_args["COVER-LETTER-BODY-L1600"])
+			cv_args["CURR-DATE"] = timemaster.get_formatted_curr_date()
+			
 
 		# Compiling PDFs
 		pdfmaster.compile_cv(cv_args, entries, total_extra_bullets, self.candidate_profile.get_aux_folder(), recorder)
+		if candidate_profile.should_generate_cover():
+			pdfmaster.compile_cover(cv_args, self.candidate_profile.get_aux_folder(), recorder)
 
 
 		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS")  # recording unopt. desc is intentional

@@ -12,3 +12,10 @@ def curr_date_time():
 
 def past_date_time(days_ago):
 	return __format_date_time(datetime.now(timezone.utc) - timedelta(days=days_ago))
+
+
+def get_formatted_curr_date():
+	now = datetime.now()
+	day = now.day
+	suffix = "th" if 10 < day % 100 < 14 else {1: "st", 2: "nd", 3: "rd"}.get(day % 10, "th")
+	return f"{now:%B} {day}{suffix}, {now.year}"

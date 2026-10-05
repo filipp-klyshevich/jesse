@@ -185,7 +185,7 @@ def generate_cv_args(scraped_job, candidate_profile, entries, max_bullets_entry,
 
 
 
-def generate_cover_body(scraped_job, candidate_profile, entries):
+def generate_cover_body(scraped_job, candidate_profile, entries, recorder):
 	print_ai("Generating body for cover...")
 
 	system_prompt = (

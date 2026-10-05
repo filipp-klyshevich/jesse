@@ -43,6 +43,10 @@ class CandidateProfile:
 
     def get_full_static_data(self):
         return self.static_data
+
+
+    def should_generate_cover(self):
+        return self.get_static_data("SHOULD-GENERATE-COVER") == 1
     
 
     def get_experience(self):
