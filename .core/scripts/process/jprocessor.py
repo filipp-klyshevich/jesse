@@ -172,17 +172,15 @@ class JobSearchWorkflow:
 
 		# Generating PDF args
 		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_bullets_entry, recorder)
+		cv_args = self.assert_args_length(cv_args)
+
 		if self.candidate_profile.should_generate_cover():
 			cv_args["COVER-LETTER-BODY-L1600"] = clankerlib.generate_cover_body(job_details, self.candidate_profile, entries, recorder)
-
-
-		# Adding static data, normalizing and polishing args
-		cv_args.update(self.candidate_profile.get_full_static_data())
-		cv_args = self.assert_args_length(cv_args)
-		cv_args = self.sanitize_args(cv_args)
-
 		
-		# Adding some technical args
+
+		# Adding static data and technical args
+		cv_args.update(self.candidate_profile.get_full_static_data())
+
 		cv_args["CANDIDATE-NAME-FONT-SIZE"] = min(30, 45 - len(cv_args["CANDIDATE-FULL-NAME"]))
 
 		for i in range(0, 5):
@@ -192,6 +190,8 @@ class JobSearchWorkflow:
 		if self.candidate_profile.should_generate_cover():
 			cv_args["COVER-LETTER-FONT-SIZE"] = pdfmaster.cover_font_size(cv_args["COVER-LETTER-BODY-L1600"])
 			cv_args["CURR-DATE"] = get_formatted_curr_date()
+
+		cv_args = self.sanitize_args(cv_args)
 			
 
 		# Compiling PDFs
