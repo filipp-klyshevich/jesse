@@ -159,15 +159,17 @@ class JobSearchWorkflow:
 
 
 		print_major(f"Preparing to generate PDF")
+
+		# Setting up the folder
+		recorder = JobFileRecord(job_details, self.candidate_profile)
+		recorder.write_debug("opt_desc", job_details.desc)
+
+		recorder.write("job_posting", f"[InternetShortcut]\nURL={job_details.url}", "url")
+
 		
 		# Segregating entries into non-edu
 		dynamic_entries = [entry for entry in entries if not entry.startswith("SCHOOL")]
 		max_bullets_entry, total_extra_bullets = pdfmaster.extra_bullets_per_entry(entries, dynamic_entries)
-
-
-		# For debug and file recording
-		recorder = JobFileRecord(job_details, self.candidate_profile)
-		recorder.write_debug("opt_desc", job_details.desc)
 
 
 		# Generating PDF args
