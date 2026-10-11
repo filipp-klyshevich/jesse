@@ -145,7 +145,7 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 
 
 def en_masse_ai_screening(job_previews, candidate_profile):
-	if len(job_previews) <= 5:
+	if len(job_previews) <= 3:
 		print_failure(f"Too little jobs for an effective AI screening, skipping...")
 		return job_previews, {}
 
