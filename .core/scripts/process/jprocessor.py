@@ -66,7 +66,7 @@ class JobSearchWorkflow:
 		print_major("Applying new search query")
 		print(f"Current query: {boolean_search}")
 
-		self.patience = min(self.patience + 10, 20)
+		self.patience = min(self.patience + 5, 20)
 		print_eyesore(str(self.patience))
 
 		self.scraper.apply_new_query(self.candidate_profile, boolean_search, location_data)
