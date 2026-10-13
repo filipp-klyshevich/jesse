@@ -27,7 +27,23 @@ class JobSearchWorkflow:
 
 	def run(self):
 		print_major("Workflow initialized")
+
 		self.scraper.login()
+
+		locations = self.candidate_profile.get_static_data("FILTER-LOCATIONS")
+
+		for location_data in locations:
+			self.process_location(location_data)
+
+			if not self.still_running():
+				break
+
+		print("Current workflow has ended")
+
+
+
+	def process_location(self, location_data):
+		print_major(f"Processing location {location_data.get('GEO-ID')}")
 
 		curr_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
 
@@ -37,7 +53,7 @@ class JobSearchWorkflow:
 			if self.still_running():
 				curr_query = clankerlib.broaden_query(curr_query, self.candidate_profile)
 
-		print("Current workflow has ended")
+		print("Processing for this location is over")
 
 
 
