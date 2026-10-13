@@ -2,7 +2,7 @@ import time
 import re
 
 import ai.clankerlib as clankerlib
-from misc.colorcoder import print_major
+from misc.colorcoder import print_major, print_failure, print_eyesore
 from misc.job_file_record import JobFileRecord
 from misc.scraped_job import ScrapedJob
 from misc.timemaster import curr_date_time, get_formatted_curr_date
@@ -46,9 +46,14 @@ class JobSearchWorkflow:
 		print_major(f"Processing location {location_data.get('GEO-ID')}")
 
 		curr_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
+		self.patience = 20
+		print_eyesore(str(self.patience))
 
 		while self.still_running():
-			self.process_jobs_for_query(curr_query)
+			self.process_jobs_for_query(curr_query, location_data)
+
+			if self.patience <= 0:
+				break
 
 			if self.still_running():
 				curr_query = clankerlib.broaden_query(curr_query, self.candidate_profile)
@@ -57,16 +62,19 @@ class JobSearchWorkflow:
 
 
 
-	def process_jobs_for_query(self, boolean_search):
+	def process_jobs_for_query(self, boolean_search, location_data):
 		print_major("Applying new search query")
 		print(f"Current query: {boolean_search}")
 
-		self.scraper.apply_new_query(self.candidate_profile, boolean_search)
+		self.patience = min(self.patience + 10, 20)
+		print_eyesore(str(self.patience))
+
+		self.scraper.apply_new_query(self.candidate_profile, boolean_search, location_data)
 
 		while self.still_running():
 			self.process_curr_page()
 
-			if not self.still_running():
+			if not self.still_running() or self.patience <= 0:
 				break
 
 			next_page_exists = self.scraper.try_next_page()
@@ -107,6 +115,10 @@ class JobSearchWorkflow:
 		# Individual job processing
 		for job_preview in job_previews:
 			self.fully_process_job(job_preview)
+
+			if self.patience <= 0:
+				print_failure("Ran out of patience, time to switch locations")
+				return
 
 			if not self.still_running():
 				return
@@ -171,7 +183,12 @@ class JobSearchWorkflow:
 
 		if not result:
 			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)  # recording unopt. desc is intentional
+			self.patience -= 1
+			print_eyesore(str(self.patience))
 			return
+
+		self.patience = 20
+		print_eyesore(str(self.patience))
 
 
 		print_major(f"Preparing to generate PDF")
