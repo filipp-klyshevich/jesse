@@ -187,7 +187,7 @@ class JobSearchWorkflow:
 			print_eyesore(str(self.patience))
 			return
 
-		self.patience = 20
+		self.patience = min(self.patience + 5, 20)
 		print_eyesore(str(self.patience))
 
 
