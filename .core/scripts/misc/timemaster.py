@@ -6,12 +6,14 @@ def __format_date_time(dt):
 	return dt.isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
-def curr_date_time():
-	return __format_date_time(datetime.now(timezone.utc))
+def curr_date_time(formatted=True):
+	curr_dt = datetime.now(timezone.utc)
+	return __format_date_time(curr_dt) if formatted else curr_dt
 
 
-def past_date_time(days_ago):
-	return __format_date_time(datetime.now(timezone.utc) - timedelta(days=days_ago))
+def past_date_time(days_ago, formatted=True):
+	past_dt = datetime.now(timezone.utc) - timedelta(days=days_ago)
+	return __format_date_time(past_dt) if formatted else past_dt
 
 
 def get_formatted_curr_date():
