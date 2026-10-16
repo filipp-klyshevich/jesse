@@ -7,12 +7,16 @@ from dotenv import load_dotenv
 from data.database_manager import DatabaseManager
 from misc.candidate_profile import CandidateProfile
 from misc.colorcoder import print_major, print_interruption, ask_input
+from misc.timemaster import curr_date_time
 from process.jprocessor import JobSearchWorkflow
 from scrapers.ld_scraper import LinkedInScraper
 
 
 def main():
+	session_id = curr_date_time().strftime("%Y%m%d%H%M%S")
+
 	print_major("Program started - Jesse V4")
+	print(f"Session ID: {session_id}")
 
 	# Loading env variables
 	load_dotenv(".core/.env")
