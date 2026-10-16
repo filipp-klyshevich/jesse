@@ -149,7 +149,7 @@ def build_languages(cv_args):
 
 
 
-def compile_cv(cv_args, entries, total_extra_bullets, aux_folder, recorder):
+def compile_cv(cv_args, entries, total_extra_bullets, recorder, context):
 	print("Building CV tex template")
 
 	# Pre-generating exp / lang sections
@@ -169,11 +169,11 @@ def compile_cv(cv_args, entries, total_extra_bullets, aux_folder, recorder):
 
 
 	cand_name = cv_args['CANDIDATE-FULL-NAME']
-	compile_pdf(f"{cand_name} CV", plain_template, aux_folder, recorder)
+	compile_pdf(f"{cand_name} CV", plain_template, context.candidate_profile.get_aux_folder(), recorder)
 
 
 
-def compile_cover(cover_args, aux_folder, recorder):
+def compile_cover(cover_args, recorder, context):
 	print("Building cover tex template")
 
 	# Loading cover template
@@ -186,7 +186,7 @@ def compile_cover(cover_args, aux_folder, recorder):
 
 
 	cand_name = cover_args['CANDIDATE-FULL-NAME']
-	compile_pdf(f"{cand_name} cover", plain_template, aux_folder, recorder)
+	compile_pdf(f"{cand_name} cover", plain_template, context.candidate_profile.get_aux_folder(), recorder)
 
 
 

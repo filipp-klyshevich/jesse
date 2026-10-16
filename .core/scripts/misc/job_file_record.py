@@ -6,8 +6,8 @@ from misc.colorcoder import print_interruption
 
 
 class JobFileRecord:
-	def __init__(self, job_details, candidate_profile):
-		self.candidate_profile = candidate_profile
+	def __init__(self, job_details, context):
+		self.candidate_profile = context.candidate_profile
 
 		output_folder = self.candidate_profile.get_user_folder() / "output"
 		record_name = self.sanitize_folder_name(f"{job_details.publisher} - {job_details.title}")

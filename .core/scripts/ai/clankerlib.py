@@ -140,10 +140,10 @@ def evaluate_offer(scraped_job, candidate_profile):
 
 
 
-def generate_cv_args(scraped_job, candidate_profile, entries, max_bullets_entry, recorder):
+def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context):
 	print_ai("Generating params for CV...")
 
-	emb_mode = candidate_profile.get_static_data("EMBELLISHMENT-MODE")
+	emb_mode = context.candidate_profile.get_static_data("EMBELLISHMENT-MODE")
 
 	emb_title_rules = [
 		"Keep past work and project titles as they are.",
@@ -163,7 +163,7 @@ def generate_cv_args(scraped_job, candidate_profile, entries, max_bullets_entry,
 		.add_file_prompt("generate_cv")
 		.substitute("EMB-TITLE-RULES", emb_title_rules)
 		.substitute("EMB-SKILL-RULES", emb_skill_rules)
-		.add_literal(candidate_profile.get_experience())
+		.add_literal(context.candidate_profile.get_experience())
 		.build()
 	)
 
@@ -185,14 +185,14 @@ def generate_cv_args(scraped_job, candidate_profile, entries, max_bullets_entry,
 
 
 
-def generate_cover_body(scraped_job, candidate_profile, entries, recorder):
+def generate_cover_body(scraped_job, entries, recorder, context):
 	print_ai("Generating body for cover...")
 
 	system_prompt = (
 		Prompts.new()
 		.add_file_prompt("generate_cover")
-		.substitute("CANDIDATE-FULL-NAME", candidate_profile.get_static_data("CANDIDATE-FULL-NAME"))
-		.add_literal(candidate_profile.get_experience())
+		.substitute("CANDIDATE-FULL-NAME", context.candidate_profile.get_static_data("CANDIDATE-FULL-NAME"))
+		.add_literal(context.candidate_profile.get_experience())
 		.build()
 	)
 
@@ -258,14 +258,14 @@ def assert_text_length(text, max_length):
 
 
 
-def broaden_query(old_query, candidate_profile):
+def broaden_query(old_query, context):
 	print_ai("Broadening search query...")
 
 	system_prompt = (
 		Prompts.new()
 		.add_file_prompt("broaden_search_query")
-		.add_literal(candidate_profile.get_reqs())
-		.add_literal(candidate_profile.get_experience())
+		.add_literal(context.candidate_profile.get_reqs())
+		.add_literal(context.candidate_profile.get_experience())
 		.add_literal(f"Here's the current search query, broaden it:")
 		.build()
 	)

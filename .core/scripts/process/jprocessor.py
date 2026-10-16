@@ -56,7 +56,7 @@ class JobSearchWorkflow:
 				break
 
 			if self.still_running():
-				curr_query = clankerlib.broaden_query(curr_query, self.candidate_profile)
+				curr_query = clankerlib.broaden_query(curr_query, self)
 
 		print("Processing for this location is over")
 
@@ -69,7 +69,7 @@ class JobSearchWorkflow:
 		self.patience = min(self.patience + 5, 20)
 		print_eyesore(str(self.patience))
 
-		self.scraper.apply_new_query(self.candidate_profile, boolean_search, location_data)
+		self.scraper.apply_new_query(boolean_search, location_data, self)
 
 		while self.still_running():
 			self.process_curr_page()
@@ -91,7 +91,7 @@ class JobSearchWorkflow:
 
 		# Scraping unseen IDs
 		job_ids = self.scraper.scrape_job_ids()
-		job_ids, filtered_out = filters.remove_seen_ids(job_ids, self.scraper.get_website_name(), self.database)
+		job_ids, filtered_out = filters.remove_seen_ids(job_ids, self)
 
 		if not job_ids:
 			return
@@ -106,7 +106,7 @@ class JobSearchWorkflow:
 
 		# En masse AI screening
 		print_major("Performing AI screening")
-		job_previews, filtered_out_dict = filters.en_masse_ai_screening(job_previews, self.candidate_profile)
+		job_previews, filtered_out_dict = filters.en_masse_ai_screening(job_previews, self)
 
 		for job, reason in filtered_out_dict.items():
 			self.database.record_job(job, curr_date_time(), "REJECT", reason)
@@ -138,13 +138,13 @@ class JobSearchWorkflow:
 
 
 			# Blacklist filter
-			if filters.is_blacklisted(job_preview, self.candidate_profile):
+			if filters.is_blacklisted(job_preview, self):
 				self.database.record_job(job_preview, curr_date_time(), "BLACKLIST")
 				continue
 
 
 			# Duplicate filter
-			dup_job = filters.find_any_duplicate(job_preview, accepted_previews, self.candidate_profile, self.database)
+			dup_job = filters.find_any_duplicate(job_preview, accepted_previews, self)
 
 			if dup_job:
 				self.database.record_job(job_preview, curr_date_time(), "DUPLICATE", f"{dup_job.website}:{dup_job.job_id}")
@@ -179,7 +179,7 @@ class JobSearchWorkflow:
 
 
 		# Final evaluation
-		result, reason, entries = filters.evaluate_offer(job_details, self.candidate_profile)
+		result, reason, entries = filters.evaluate_offer(job_details, self)
 
 		if not result:
 			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)  # recording unopt. desc is intentional
@@ -194,7 +194,7 @@ class JobSearchWorkflow:
 		print_major(f"Preparing to generate PDF")
 
 		# Setting up the folder
-		recorder = JobFileRecord(job_details, self.candidate_profile)
+		recorder = JobFileRecord(job_details, self)
 		recorder.write_debug("opt_desc", job_details.desc)
 
 		recorder.write("job_posting", f"[InternetShortcut]\nURL={job_details.url}", "url")
@@ -206,11 +206,11 @@ class JobSearchWorkflow:
 
 
 		# Generating PDF args
-		cv_args = clankerlib.generate_cv_args(job_details, self.candidate_profile, entries, max_bullets_entry, recorder)
+		cv_args = clankerlib.generate_cv_args(job_details, entries, max_bullets_entry, recorder, self)
 		cv_args = self.assert_args_length(cv_args)
 
 		if self.candidate_profile.should_generate_cover():
-			cv_args["COVER-LETTER-BODY-L1600"] = clankerlib.generate_cover_body(job_details, self.candidate_profile, entries, recorder)
+			cv_args["COVER-LETTER-BODY-L1600"] = clankerlib.generate_cover_body(job_details, entries, recorder, self)
 		
 
 		# Adding static data and technical args
@@ -230,9 +230,9 @@ class JobSearchWorkflow:
 			
 
 		# Compiling PDFs
-		pdfmaster.compile_cv(cv_args, entries, total_extra_bullets, self.candidate_profile.get_aux_folder(), recorder)
+		pdfmaster.compile_cv(cv_args, entries, total_extra_bullets, recorder, self)
 		if self.candidate_profile.should_generate_cover():
-			pdfmaster.compile_cover(cv_args, self.candidate_profile.get_aux_folder(), recorder)
+			pdfmaster.compile_cover(cv_args, recorder, self)
 
 
 		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS")  # recording unopt. desc is intentional

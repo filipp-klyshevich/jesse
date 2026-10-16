@@ -6,11 +6,11 @@ from misc.colorcoder import print_interruption, print_success, print_failure
 from misc.scraped_job import ScrapedJob
 
 
-def remove_seen_ids(job_ids, website, database):
-	selected_rows = database.run_select(
+def remove_seen_ids(job_ids, context):
+	selected_rows = context.database.run_select(
 		*SqlSelect.from_table("jobs")
 		.fields("job_id")
-		.where_field_is("website", website)
+		.where_field_is("website", context.scraper.get_website_name())
 		.where_field_one_of("job_id", job_ids)
 		.get()
 	)
@@ -27,8 +27,9 @@ def remove_seen_ids(job_ids, website, database):
 	return remaining, filtered_out
 
 
-def is_blacklisted(scraped_job, candidate_profile):
-	blacklisted = candidate_profile.get_static_data("FILTER-BLACKLIST")
+
+def is_blacklisted(scraped_job, context):
+	blacklisted = context.candidate_profile.get_static_data("FILTER-BLACKLIST")
 	is_bl = scraped_job.publisher in blacklisted or scraped_job.normalized_publisher() in blacklisted
 
 	if is_bl:
@@ -39,13 +40,14 @@ def is_blacklisted(scraped_job, candidate_profile):
 	return is_bl
 
 
-def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
+
+def find_any_duplicate(job, ongoing_batch, context):
 	print(f"Looking for possible duplicates of {job.title} by {job.publisher}")
 
-	dup_period = candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS")
+	dup_period = context.candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS")
 
 	# Selecting same company roles
-	same_company_rows = database.run_select(
+	same_company_rows = context.database.run_select(
 		*SqlSelect.from_table("jobs")
 		.fields("job_id", "website", "title", "publisher", "normalized_title")
 		.where_field_is("normalized_publisher", job.normalized_publisher())
@@ -70,7 +72,7 @@ def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
 		return title_dup
 
 	# Selecting global roles with same name
-	same_title_rows = database.run_select(
+	same_title_rows = context.database.run_select(
 		*SqlSelect.from_table("jobs")
 		.fields("job_id", "website", "title", "publisher", "normalized_publisher")
 		.where_field_is("normalized_title", job.normalized_title())
@@ -90,6 +92,7 @@ def find_any_duplicate(job, ongoing_batch, candidate_profile, database):
 		same_title_rows.extend(same_title_rows_batch)
 
 	return __find_dupes_by_field(same_title_rows, job.publisher, job.normalized_publisher(), 3, job.title, True)
+
 
 
 def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_field, dup_owner, of_publisher):
@@ -144,12 +147,13 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 	return None
 
 
-def en_masse_ai_screening(job_previews, candidate_profile):
+
+def en_masse_ai_screening(job_previews, context):
 	if len(job_previews) <= 3:
 		print_failure(f"Too little jobs for an effective AI screening, skipping...")
 		return job_previews, {}
 
-	ai_response_list = clankerlib.en_masse_screening(job_previews, candidate_profile)
+	ai_response_list = clankerlib.en_masse_screening(job_previews, context.candidate_profile)
 
 	remaining = []
 	filtered_out_dict = {}
@@ -182,6 +186,7 @@ def en_masse_ai_screening(job_previews, candidate_profile):
 	return remaining, filtered_out_dict
 
 
+
 def is_valid_lang(scraped_job):
 	lang_code = clankerlib.identify_language(scraped_job.desc)
 	is_en = lang_code.upper() in {"EN", "ENG", "ENGLISH"} # failsafe
@@ -194,8 +199,9 @@ def is_valid_lang(scraped_job):
 	return is_en, lang_code
 
 
-def evaluate_offer(scraped_job, candidate_profile):
-	ai_response_dict = clankerlib.evaluate_offer(scraped_job, candidate_profile)
+
+def evaluate_offer(scraped_job, context):
+	ai_response_dict = clankerlib.evaluate_offer(scraped_job, context.candidate_profile)
 	is_accepted = ai_response_dict["RESULT"] == "OK"
 
 	if is_accepted:
