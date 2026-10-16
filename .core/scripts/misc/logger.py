@@ -12,27 +12,6 @@ BORDER MAGENTA + YELLOW - temp debug
 BLUE - user input request
 """
 
-def print_major(text):
-	print(f"\n{Fore.YELLOW}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
-
-def print_success(text):
-	print(f"{Fore.GREEN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
-
-def print_failure(text):
-	print(f"{Fore.RED}{Style.BRIGHT}{text}{Style.RESET_ALL}")
-
-def print_ai(text):
-	print(f"{Fore.CYAN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
-
-def print_interruption(text):
-	print(f"{Fore.WHITE}{Back.RED}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
-
-def print_eyesore(text):
-	print(f"{Fore.YELLOW}{Back.MAGENTA}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
-
-def ask_input(text):
-	return input(f"{Fore.BLUE}{Style.BRIGHT}{text}{Style.RESET_ALL}")
-
 
 class Logger:
 	def __init__(self, session_id):
@@ -43,3 +22,48 @@ class Logger:
 
 		self.log_file = logs_folder / f"log-{session_id}"
 		self.log_file.write_text(f"LOG {session_id}\n\n", encoding="utf-8")
+
+
+	def write_log(self, text):
+		self.log_file.write_text(f"{text}\n", encoding="utf-8")
+
+
+	def major(self, text):
+		print(f"\n{Fore.YELLOW}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
+		self.write_log(text)
+
+
+	def success(self, text):
+		print(f"{Fore.GREEN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+		self.write_log(text)
+
+
+	def failure(self, text):
+		print(f"{Fore.RED}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+		self.write_log(text)
+
+
+	def ai(self, text):
+		print(f"{Fore.CYAN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+		self.write_log(text)
+
+
+	def interruption(self, text):
+		print(f"{Fore.WHITE}{Back.RED}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
+		self.write_log(text)
+
+
+	def eyesore(self, text):
+		print(f"{Fore.YELLOW}{Back.MAGENTA}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
+		self.write_log(text)
+
+
+	def silent(self, text):
+		self.write_log(text)
+	
+
+	def user_input(self, text):
+		uinput = input(f"{Fore.BLUE}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+		self.write_log(text + uinput)
+
+		return uinput
