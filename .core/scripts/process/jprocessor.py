@@ -10,6 +10,8 @@ import process.filters as filters
 import process.pdfmaster as pdfmaster
 
 
+MAX_PATIENCE = 20
+
 
 class JobSearchWorkflow:
 	def __init__(self, scraper, candidate_profile, database, stop_event):
@@ -18,7 +20,7 @@ class JobSearchWorkflow:
 		self.database = database
 		self.stop_event = stop_event
 
-		self.patience = 20 # for consistency
+		self.patience = MAX_PATIENCE # for consistency
 
 
 
@@ -28,7 +30,7 @@ class JobSearchWorkflow:
 
 
 	def add_patience(self, amount):
-		self.patience = max(min(self.patience + amount, 20), 0)
+		self.patience = max(min(self.patience + amount, MAX_PATIENCE), 0)
 		print_eyesore(f"Patience: {self.patience}")
 
 
@@ -54,7 +56,7 @@ class JobSearchWorkflow:
 		print_major(f"Processing location {location_data.get('GEO-ID')}")
 
 		curr_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
-		self.add_patience(20)
+		self.add_patience(MAX_PATIENCE)
 
 		while self.still_running():
 			self.process_jobs_for_query(curr_query, location_data)
