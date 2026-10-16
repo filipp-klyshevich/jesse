@@ -18,10 +18,18 @@ class JobSearchWorkflow:
 		self.database = database
 		self.stop_event = stop_event
 
+		self.patience = 20 # for consistency
+
 
 
 	def still_running(self):
 		return not self.stop_event.is_set()
+
+
+
+	def add_patience(self, amount):
+		self.patience = max(min(self.patience + amount, 20), 0)
+		print_eyesore(f"Patience: {self.patience}")
 
 
 
@@ -46,8 +54,7 @@ class JobSearchWorkflow:
 		print_major(f"Processing location {location_data.get('GEO-ID')}")
 
 		curr_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
-		self.patience = 20
-		print_eyesore(str(self.patience))
+		self.add_patience(20)
 
 		while self.still_running():
 			self.process_jobs_for_query(curr_query, location_data)
@@ -66,8 +73,7 @@ class JobSearchWorkflow:
 		print_major("Applying new search query")
 		print(f"Current query: {boolean_search}")
 
-		self.patience = min(self.patience + 5, 20)
-		print_eyesore(str(self.patience))
+		self.add_patience(5)
 
 		self.scraper.apply_new_query(boolean_search, location_data, self)
 
@@ -183,12 +189,10 @@ class JobSearchWorkflow:
 
 		if not result:
 			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)  # recording unopt. desc is intentional
-			self.patience -= 1
-			print_eyesore(str(self.patience))
+			self.add_patience(-1)
 			return
 
-		self.patience = min(self.patience + 5, 20)
-		print_eyesore(str(self.patience))
+		self.add_patience(5)
 
 
 		print_major(f"Preparing to generate PDF")
