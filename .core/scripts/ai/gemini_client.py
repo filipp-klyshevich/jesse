@@ -6,8 +6,6 @@ import time
 from google import genai
 from google.genai.errors import ServerError
 
-from misc.colorcoder import print_ai, print_interruption
-
 
 INDEX_FILE = Path(".core/scripts/ai/gemini_index")
 GEMINI_KEYS_AMOUNT = 3
@@ -25,8 +23,8 @@ def get_rotating_api_key():
     return os.getenv(f"GEMINI_API_KEY_{curr_index}")
 
 
-def request(prompt, retries=3):
-	print_ai("Now requesting Gemini...")
+def request(prompt, logger, retries=3):
+	logger.ai("Now requesting Gemini...")
 
 	start_time = datetime.now()
 	retry_count = 0
@@ -46,15 +44,16 @@ def request(prompt, retries=3):
 			retry_count += 1
 
 			if retry_count <= retries:
-				print_interruption(f"Gemini request failed with {type(e).__name__}, retrying in 5 seconds...")
-				print(e)
+				logger.interruption(f"Gemini failed with {type(e).__name__}, retrying in 5 seconds...")
+				logger.write_log(e)
 			else:
-				print_interruption(f"Gemini couldn't complete request after {retries} retries")
+				logger.interruption(f"Gemini failed with {type(e).__name__} and couldn't complete request after {retries} retries")
+				logger.write_log(e)
 				return None
 
 			time.sleep(5)
 
 	elapsed = datetime.now() - start_time
-	print_ai(f"Gemini completed request in {elapsed.total_seconds():.2f} seconds")
+	logger.ai(f"Gemini completed request in {elapsed.total_seconds():.2f} seconds")
 
 	return ai_response.text

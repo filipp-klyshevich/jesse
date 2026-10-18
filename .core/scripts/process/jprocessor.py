@@ -175,12 +175,12 @@ class JobSearchWorkflow:
 
 		# Optimizing desc to cut costs
 		job_details_unopt = self.scraper.scrape_details_for(job_preview, self)
-		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc)
+		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc, context)
 		job_details = ScrapedJob(*job_details_unopt.pack_tuple(5), optimized_desc)
 
 
 		# Language filter
-		result, lang_code = filters.is_valid_lang(job_details)
+		result, lang_code = filters.is_valid_lang(job_details, self)
 
 		if not result:
 			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", lang_code)  # recording unopt. desc is intentional
@@ -261,9 +261,9 @@ class JobSearchWorkflow:
 			max_length = int(match.group(1))
 		
 			if isinstance(value, list):
-				cv_args[key] = [clankerlib.assert_text_length(item, max_length) for item in value]
+				cv_args[key] = [clankerlib.assert_text_length(item, max_length, self) for item in value]
 			else:
-				cv_args[key] = clankerlib.assert_text_length(value, max_length)
+				cv_args[key] = clankerlib.assert_text_length(value, max_length, self)
 
 		return cv_args
 

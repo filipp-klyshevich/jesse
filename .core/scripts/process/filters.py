@@ -66,7 +66,7 @@ def find_any_duplicate(job, ongoing_batch, context):
 		print(f"Inserting {len(same_company_rows_batch)} extra rows from the current batch")
 		same_company_rows.extend(same_company_rows_batch)
 
-	title_dup = __find_dupes_by_field(same_company_rows, job.title, job.normalized_title(), 2, job.publisher, False)
+	title_dup = __find_dupes_by_field(same_company_rows, job.title, job.normalized_title(), 2, job.publisher, False, context)
 
 	if title_dup:
 		return title_dup
@@ -91,11 +91,11 @@ def find_any_duplicate(job, ongoing_batch, context):
 		print(f"Inserting {len(same_title_rows_batch)} extra rows from the current batch")
 		same_title_rows.extend(same_title_rows_batch)
 
-	return __find_dupes_by_field(same_title_rows, job.publisher, job.normalized_publisher(), 3, job.title, True)
+	return __find_dupes_by_field(same_title_rows, job.publisher, job.normalized_publisher(), 3, job.title, True, context)
 
 
 
-def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_field, dup_owner, of_publisher):
+def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_field, dup_owner, of_publisher, context):
 	conn1 = "titled" if of_publisher else "from"
 	conn2 = "from" if of_publisher else "titled"
 
@@ -134,7 +134,7 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 		print(f"{target_str} --> {row[target_field]} = {score:.2f}")
 
 	# Finally, AI makes a decision
-	ai_response = clankerlib.identify_dupes(target_str, {row[target_field] for row, _ in sim_rows}, of_publisher)
+	ai_response = clankerlib.identify_dupes(target_str, {row[target_field] for row, _ in sim_rows}, of_publisher, context)
 	ai_dupe = next((row for row, _ in sim_rows if row[target_field] == ai_response), None)
 
 	if ai_dupe:
@@ -153,7 +153,7 @@ def en_masse_ai_screening(job_previews, context):
 		print_failure(f"Too little jobs for an effective AI screening, skipping...")
 		return job_previews, {}
 
-	ai_response_list = clankerlib.en_masse_screening(job_previews, context.candidate_profile)
+	ai_response_list = clankerlib.en_masse_screening(job_previews, context)
 
 	remaining = []
 	filtered_out_dict = {}
@@ -187,8 +187,8 @@ def en_masse_ai_screening(job_previews, context):
 
 
 
-def is_valid_lang(scraped_job):
-	lang_code = clankerlib.identify_language(scraped_job.desc)
+def is_valid_lang(scraped_job, context):
+	lang_code = clankerlib.identify_language(scraped_job.desc, context)
 	is_en = lang_code.upper() in {"EN", "ENG", "ENGLISH"} # failsafe
 
 	if is_en:
@@ -201,7 +201,7 @@ def is_valid_lang(scraped_job):
 
 
 def evaluate_offer(scraped_job, context):
-	ai_response_dict = clankerlib.evaluate_offer(scraped_job, context.candidate_profile)
+	ai_response_dict = clankerlib.evaluate_offer(scraped_job, context)
 	is_accepted = ai_response_dict["RESULT"] == "OK"
 
 	if is_accepted:

@@ -11,8 +11,8 @@ import process.pdfmaster as pdfmaster
 
 
 
-def identify_dupes(new_string, existing_strings, of_publisher):
-	print_ai(f"Identifying dupes of {new_string}...")
+def identify_dupes(new_string, existing_strings, of_publisher, context):
+	context.logger.ai(f"Identifying dupes of {new_string}...")
 
 	prompt = (
 		Prompts.new()
@@ -24,25 +24,25 @@ def identify_dupes(new_string, existing_strings, of_publisher):
 		.build()
 	)
 
-	ai_response = gemini.request(prompt, 5)
+	ai_response = gemini.request(prompt, context.logger, 5)
 
 	if ai_response:
-		print_ai(f"AI responded with {ai_response}")
+		context.logger.ai(f"AI responded with {ai_response}")
 		return ai_response
 	else:
-		print_ai(f"AI failed to complete request, returning OK")
+		context.logger.ai(f"AI didn't respond, returning OK")
 		return "OK"
 
 
 
-def en_masse_screening(job_previews, candidate_profile):
-	print_ai(f"Screening {len(job_previews)} job titles en masse...")
+def en_masse_screening(job_previews, context):
+	context.logger.ai(f"Screening {len(job_previews)} job titles en masse...")
 
 	system_prompt = (
 		Prompts.new()
 		.add_file_prompt("en_masse_screening")
-		.add_literal(candidate_profile.get_experience())
-		.add_literal(candidate_profile.get_reqs())
+		.add_literal(context.candidate_profile.get_experience())
+		.add_literal(context.candidate_profile.get_reqs())
 		.add_literal(f"Below is the list of job titles:")
 		.build()
 	)
@@ -53,18 +53,18 @@ def en_masse_screening(job_previews, candidate_profile):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, should_think=True)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, context.logger, should_think=True)
 	json_list = json_repair.loads(ai_response)
 
-	print_ai(f"AI returned a list of {len(json_list)} screened titles")
-	print_ai(ai_response) # DEBUG
+	context.logger.ai(f"AI returned a list of {len(json_list)} screened titles")
+	context.logger.write_log(ai_response)
 
 	return json_list
 
 
 
-def optimize_desc(job_desc):
-	print_ai("Optimizing job description...")
+def optimize_desc(job_desc, context):
+	context.logger.ai("Optimizing job description...")
 
 	prompt = (
 		Prompts.new()
@@ -74,20 +74,20 @@ def optimize_desc(job_desc):
 		.build()
 	)
 
-	ai_response = gemini.request(prompt)
+	ai_response = gemini.request(prompt, context.logger)
 
 	if ai_response:
 		optimization = 1 - len(ai_response) / len(job_desc)
-		print_ai(f"AI optimized desc by {optimization:.1%}")
+		context.logger.ai(f"AI optimized desc by {optimization:.1%}")
 		return ai_response
 	else:
-		print_ai(f"AI failed to complete request, cancelling optimization")
+		context.logger.ai(f"AI didn't respond, cancelling optimization")
 		return job_desc
 
 
 
-def identify_language(job_desc):
-	print_ai("Identifying job description language...")
+def identify_language(job_desc, context):
+	context.logger.ai("Identifying job description language...")
 
 	system_prompt = (
 		Prompts.new()
@@ -102,21 +102,21 @@ def identify_language(job_desc):
 		.build()
 	)
 
-	ai_response = claude.request_haiku(prompt, system_prompt, 10)
-	print_ai(f"AI identified the language to be {ai_response}")
+	ai_response = claude.request_haiku(prompt, system_prompt, 10, context.logger)
+	context.logger.ai(f"AI identified the language to be {ai_response}")
 
 	return ai_response
 
 
 
-def evaluate_offer(scraped_job, candidate_profile):
-	print_ai("Final evaluation of the job...")
+def evaluate_offer(scraped_job, context):
+	context.logger.ai("Final evaluation of the job...")
 
 	system_prompt = (
 		Prompts.new()
 		.add_file_prompt("evaluate_offer")
-		.add_literal(candidate_profile.get_reqs())
-		.add_literal(candidate_profile.get_experience())
+		.add_literal(context.candidate_profile.get_reqs())
+		.add_literal(context.candidate_profile.get_experience())
 		.add_literal(f"Below is the job description:")
 		.build()
 	)
@@ -128,20 +128,20 @@ def evaluate_offer(scraped_job, candidate_profile):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 600, should_think=True)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 600, context.logger, should_think=True)
 	json_dict = json_repair.loads(ai_response)
 
 	if json_dict["RESULT"] == "OK":
-		print_ai(f"AI responded with {json_dict['RESULT']}, and a list of entries: {', '.join(json_dict['ENTRIES'])}")
+		context.logger.ai(f"AI responded with {json_dict['RESULT']}, and a list of entries: {', '.join(json_dict['ENTRIES'])}")
 	else:
-		print_ai(f"AI responded with: {json_dict['RESULT']}")
+		context.logger.ai(f"AI responded with: {json_dict['RESULT']}")
 
 	return json_dict
 
 
 
 def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context):
-	print_ai("Generating params for CV...")
+	context.logger.ai("Generating params for CV...")
 
 	emb_mode = context.candidate_profile.get_static_data("EMBELLISHMENT-MODE")
 
@@ -175,18 +175,18 @@ def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context)
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1500)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, context.logger)
 	recorder.write_debug("cv_gen", ai_response)
 	json_dict = json_repair.loads(ai_response)
 
-	print_ai(f"AI successfully generated a CV dictionary with {len(json_dict)} entries")
+	context.logger.ai(f"AI successfully generated a CV dictionary with {len(json_dict)} entries")
 
 	return json_dict
 
 
 
 def generate_cover_body(scraped_job, entries, recorder, context):
-	print_ai("Generating body for cover...")
+	context.logger.ai("Generating body for cover...")
 
 	system_prompt = (
 		Prompts.new()
@@ -204,22 +204,22 @@ def generate_cover_body(scraped_job, entries, recorder, context):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1000)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1000, context.logger)
 	recorder.write_debug("cover_gen", ai_response)
 
-	print_ai(f"AI successfully generated a cover body")
+	context.logger.ai(f"AI successfully generated a cover body")
 
 	return ai_response
 
 
 
-def assert_text_length(text, max_length):
+def assert_text_length(text, max_length, context):
 	if not isinstance(text, str) or not pdfmaster.is_overcapped(text, max_length):
 		return text
 
 	text_tlength = pdfmaster.true_length(text)
 
-	print_ai(f"Shortening text from {text_tlength} to under {max_length} symbols")
+	context.logger.ai(f"Shortening text from {text_tlength} to under {max_length} symbols")
 
 	system_prompt = (
 		Prompts.new()
@@ -243,7 +243,7 @@ def assert_text_length(text, max_length):
 			.build()
 		)
 
-		ai_response = claude.request_haiku(prompt, system_prompt, target_length // 3)
+		ai_response = claude.request_haiku(prompt, system_prompt, target_length // 3, context.logger)
 		results_list.append(ai_response)
 		shorten_attempts += 1
 
@@ -252,14 +252,14 @@ def assert_text_length(text, max_length):
 	
 	best_attempt = min(results_list, key=len)
 
-	print_ai(f"AI shortened the text from {text_tlength} to {pdfmaster.true_length(best_attempt)} symbols, took {shorten_attempts} attempt(s)")
+	context.logger.ai(f"AI shortened the text from {text_tlength} to {pdfmaster.true_length(best_attempt)} symbols, took {shorten_attempts} attempt(s)")
 
 	return best_attempt
 
 
 
 def broaden_query(old_query, context):
-	print_ai("Broadening search query...")
+	context.logger.ai("Broadening search query...")
 
 	system_prompt = (
 		Prompts.new()
@@ -276,7 +276,7 @@ def broaden_query(old_query, context):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 700, should_think=True)
-	print_ai(f"AI generated a new query: {ai_response}")
+	ai_response = claude.request_sonnet(prompt, system_prompt, 700, context.logger, should_think=True)
+	context.logger.ai(f"AI generated a new query: {ai_response}")
 
 	return ai_response
