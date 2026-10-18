@@ -14,13 +14,14 @@ MAX_PATIENCE = 20
 
 
 class JobSearchWorkflow:
-	def __init__(self, scraper, candidate_profile, database, stop_event):
+	def __init__(self, scraper, candidate_profile, database, logger, stop_event):
 		self.scraper = scraper
 		self.candidate_profile = candidate_profile
 		self.database = database
+		self.logger = logger
 		self.stop_event = stop_event
 
-		self.patience = MAX_PATIENCE # for consistency
+		self.patience = MAX_PATIENCE
 
 
 
@@ -38,7 +39,7 @@ class JobSearchWorkflow:
 	def run(self):
 		print_major("Workflow initialized")
 
-		self.scraper.login()
+		self.scraper.login(self)
 
 		locations = self.candidate_profile.get_static_data("FILTER-LOCATIONS")
 
@@ -85,7 +86,7 @@ class JobSearchWorkflow:
 			if not self.still_running() or self.patience <= 0:
 				break
 
-			next_page_exists = self.scraper.try_next_page()
+			next_page_exists = self.scraper.try_next_page(self)
 
 			if not next_page_exists:
 				break
@@ -98,7 +99,7 @@ class JobSearchWorkflow:
 		print_major("Processing new page")
 
 		# Scraping unseen IDs
-		job_ids = self.scraper.scrape_job_ids()
+		job_ids = self.scraper.scrape_job_ids(self)
 		job_ids, filtered_out = filters.remove_seen_ids(job_ids, self)
 
 		if not job_ids:
@@ -142,7 +143,7 @@ class JobSearchWorkflow:
 		for job_id in job_ids:
 			print_major(f"Pre-filtering for id {job_id}")
 
-			job_preview = self.scraper.scrape_preview_for(job_id)
+			job_preview = self.scraper.scrape_preview_for(job_id, self)
 
 
 			# Blacklist filter
@@ -173,7 +174,7 @@ class JobSearchWorkflow:
 		print_major(f"Evaluating job {job_preview.title}")
 
 		# Optimizing desc to cut costs
-		job_details_unopt = self.scraper.scrape_details_for(job_preview)
+		job_details_unopt = self.scraper.scrape_details_for(job_preview, self)
 		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc)
 		job_details = ScrapedJob(*job_details_unopt.pack_tuple(5), optimized_desc)
 

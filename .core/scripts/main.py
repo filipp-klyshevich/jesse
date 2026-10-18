@@ -52,7 +52,7 @@ def main():
 	database = DatabaseManager(candidate_name)
 
 	with LinkedInScraper() as scraper:
-		workflow = JobSearchWorkflow(scraper, candidate_profile, database, stop_event)
+		workflow = JobSearchWorkflow(scraper, candidate_profile, database, logger, stop_event)
 		workflow.run()
 
 	database.terminate()

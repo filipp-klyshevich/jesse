@@ -4,7 +4,6 @@ from seleniumbase import SB
 from seleniumbase.common.exceptions import NoSuchElementException
 
 import ai.clankerlib as clankerlib
-from misc.colorcoder import print_interruption, print_success, print_failure
 from misc.scraped_job import ScrapedJob
 
 
@@ -26,8 +25,8 @@ class LinkedInScraper:
         return "linkedin"
 
 
-    def login(self):
-        print("Logging in to LinkedIn...")
+    def login(self, context):
+        context.logger.plain("Logging in to LinkedIn...")
 
         start_url = "www.linkedin.com/jobs/"
         self.sb.goto(start_url)
@@ -37,16 +36,16 @@ class LinkedInScraper:
         self.sb.type("#session_password", os.getenv("LD_PASSWORD") + "\n")
         self.sb.wait_for_ready_state_complete()
 
-        self.solve_if_captcha(start_url)
+        self.solve_if_captcha(start_url, context.logger)
 
-        print_success("Loging successful")
+        context.logger.success("Loging successful")
 
 
-    def solve_if_captcha(self, destination_url):
+    def solve_if_captcha(self, destination_url, logger):
         self.sb.sleep(1) # loading grace
 
         if destination_url not in self.sb.get_current_url():
-            print_interruption("CAPTCHA ENCOUNTERED, AWAITING MANUAL SOLVE")
+            logger.interruption("Captcha encountered, awaiting manual solve")
 
             for i in range(120): # waiting up to 120s
                 self.sb.sleep(1)
@@ -59,7 +58,7 @@ class LinkedInScraper:
 
 
     def apply_new_query(self, boolean_search, location_data, context):
-        print("Building and applying a new query")
+        context.logger.plain("Building and applying a new query")
 
         candidate_profile = context.candidate_profile
 
@@ -77,29 +76,29 @@ class LinkedInScraper:
         self.sb.wait_for_ready_state_complete()
 
 
-    def scrape_job_ids(self):
+    def scrape_job_ids(self, context):
         job_list_elements = self.sb.find_elements("#main div.scaffold-layout__list li.scaffold-layout__list-item")
         job_ids = list(map(lambda el : el.get_attribute("data-occludable-job-id"), job_list_elements))
 
-        print(f"Scraped {len(job_ids)} job ids")
+        context.logger.plain(f"Scraped {len(job_ids)} job ids")
 
         return job_ids
 
 
-    def scrape_preview_for(self, job_id):
+    def scrape_preview_for(self, job_id, context):
         self.sb.scroll_into_view(f"#main li[data-occludable-job-id='{job_id}']")
 
         title = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__title a strong")
         publisher = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__subtitle span")
         url = f"www.linkedin.com/jobs/view/{job_id}/"
 
-        print(f"Scraped preview for {title} by {publisher}")
+        context.logger.plain(f"Scraped preview for {title} by {publisher}")
 
         return ScrapedJob(job_id, self.get_website_name(), title, publisher, url)
 
 
-    def scrape_details_for(self, job_preview):
-        print(f"Scraping details...")
+    def scrape_details_for(self, job_preview, context):
+        context.logger.plain(f"Scraping details...")
         self.sb.scroll_into_view(f"#main li[data-occludable-job-id='{job_preview.job_id}']")
 
         self.sb.click(f"#main li[data-occludable-job-id='{job_preview.job_id}']")
@@ -109,19 +108,19 @@ class LinkedInScraper:
         publisher = self.sb.get_text("div.job-details-jobs-unified-top-card__company-name a")
         desc = self.sb.get_text("#job-details p")
 
-        print(f"Scraped details for {title} by {publisher}")
+        context.logger.plain(f"Scraped details for {title} by {publisher}")
 
         return ScrapedJob(job_preview.job_id, self.get_website_name(), title, publisher, job_preview.url, desc)
 
 
-    def try_next_page(self):
-        print(f"Going to the next page...")
+    def try_next_page(self, context):
+        context.logger.plain(f"Going to the next page...")
         self.sb.scroll_to_bottom()
 
         try:
             self.sb.click("#jobs-search-results-footer button.jobs-search-pagination__button--next", timeout=3)
         except NoSuchElementException:
-            print_failure("Next page is not found")
+            context.logger.failure("Next page is not found")
             return False
 
         self.sb.wait_for_ready_state_complete()
