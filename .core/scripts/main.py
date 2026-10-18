@@ -48,7 +48,7 @@ def main():
 	
 
 	# Loading components
-	candidate_profile = CandidateProfile(candidate_name)
+	candidate_profile = CandidateProfile(candidate_name, logger)
 	database = DatabaseManager(candidate_name)
 
 	with LinkedInScraper() as scraper:

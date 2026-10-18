@@ -2,15 +2,13 @@ import json
 from pathlib import Path
 import sys
 
-from misc.colorcoder import print_interruption
-
 
 class CandidateProfile:
-    def __init__(self, candidate_name):
+    def __init__(self, candidate_name, logger):
         self.user_path = (Path("users") / candidate_name).resolve()
 
         if not self.user_path.is_dir():
-            print_interruption(f"User {candidate_name} not found")
+            logger.interruption(f"User {candidate_name} not found")
             sys.exit()
 
         self.config_path = self.user_path / "config"
@@ -20,7 +18,7 @@ class CandidateProfile:
             self.experience = (self.config_path / "candidate_exp.txt").read_text(encoding="utf-8")
             self.reqs = (self.config_path / "candidate_reqs.txt").read_text(encoding="utf-8")
         except FileNotFoundError:
-            print_interruption(f"User {candidate_name} is missing some of their config files")
+            logger.interruption(f"User {candidate_name} is missing some of their config files")
             sys.exit()
 
         self.aux_path = self.user_path / "latex_aux"

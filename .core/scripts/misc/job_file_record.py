@@ -2,8 +2,6 @@ from pathlib import Path
 import re
 import shutil
 
-from misc.colorcoder import print_interruption
-
 
 class JobFileRecord:
 	def __init__(self, job_details, context):
@@ -13,7 +11,7 @@ class JobFileRecord:
 		record_name = self.sanitize_folder_name(f"{job_details.publisher} - {job_details.title}")
 
 		# Adding Rs at the end if this job is an accepted repost
-		while self.record_already_exists(output_folder / record_name):
+		while self.record_already_exists(output_folder / record_name, context):
 			record_name = record_name + (" " if not record_name.endswith((" ", "R")) else "") + "R"
 
 		self.record_folder = output_folder / record_name
@@ -51,12 +49,12 @@ class JobFileRecord:
 		return text
 	
 
-	def record_already_exists(self, record_folder):
+	def record_already_exists(self, record_folder, context):
 		if not record_folder.exists():
 			return False
 
 		if not any(record_folder.glob("*.pdf")):
-			print_interruption(f"Found and removed incomplete record {record_folder.name}")
+			context.logger.interruption(f"Found and removed incomplete record {record_folder.name}")
 			shutil.rmtree(record_folder)
 
 			return False
