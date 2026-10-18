@@ -12,7 +12,6 @@ BORDER MAGENTA + YELLOW - temp debug
 BLUE - user input request
 """
 
-
 class Logger:
 	def __init__(self, session_id):
 		self.session_id = session_id
@@ -21,48 +20,43 @@ class Logger:
 		logs_folder.mkdir(parents=True, exist_ok=False)
 
 		self.log_file = logs_folder / f"log-{session_id}"
-		self.log_file.write_text(f"LOG {session_id}\n\n", encoding="utf-8")
+		self.log_file.write_text(f"LOG {session_id}\n", encoding="utf-8")
 
 
 	def write_log(self, text):
-		self.log_file.write_text(f"{text}\n", encoding="utf-8")
+		self.log_file.write_text(f"\n{text}", encoding="utf-8")
+
+
+	def plain(self, text):
+		print(text)
+		self.write_log(text)
 
 
 	def major(self, text):
-		print(f"\n{Fore.YELLOW}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
-		self.write_log(text)
+		self.plain(f"\n{Fore.YELLOW}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
 
 
 	def success(self, text):
-		print(f"{Fore.GREEN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
-		self.write_log(text)
+		self.plain(f"{Fore.GREEN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
 
 
 	def failure(self, text):
-		print(f"{Fore.RED}{Style.BRIGHT}{text}{Style.RESET_ALL}")
-		self.write_log(text)
+		self.plain(f"{Fore.RED}{Style.BRIGHT}{text}{Style.RESET_ALL}")
 
 
 	def ai(self, text):
-		print(f"{Fore.CYAN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
-		self.write_log(text)
+		self.plain(f"{Fore.CYAN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
 
 
 	def interruption(self, text):
-		print(f"{Fore.WHITE}{Back.RED}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
-		self.write_log(text)
+		self.plain(f"{Fore.WHITE}{Back.RED}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
 
 
 	def eyesore(self, text):
-		print(f"{Fore.YELLOW}{Back.MAGENTA}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
-		self.write_log(text)
-
-
-	def silent(self, text):
-		self.write_log(text)
+		self.plain(f"{Fore.YELLOW}{Back.MAGENTA}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
 	
 
-	def user_input(self, text):
+	def ask_input(self, text):
 		uinput = input(f"{Fore.BLUE}{Style.BRIGHT}{text}{Style.RESET_ALL}")
 		self.write_log(text + uinput)
 

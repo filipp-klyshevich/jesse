@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 
 from data.database_manager import DatabaseManager
 from misc.candidate_profile import CandidateProfile
-from misc.colorcoder import print_major, print_interruption, ask_input
+from misc.logger import Logger
 from misc.timemaster import curr_date_time
 from process.jprocessor import JobSearchWorkflow
 from scrapers.ld_scraper import LinkedInScraper
@@ -14,9 +14,10 @@ from scrapers.ld_scraper import LinkedInScraper
 
 def main():
 	session_id = curr_date_time().strftime("%Y%m%d%H%M%S")
+	logger = Logger(session_id)
 
-	print_major("Program started - Jesse V4")
-	print(f"Session ID: {session_id}")
+	logger.major("Program started - Jesse V4")
+	logger.plain(f"Session ID: {session_id}")
 
 	# Loading env variables
 	load_dotenv(".core/.env")
@@ -26,7 +27,7 @@ def main():
 	stop_event = Event()
 
 	def request_shutdown(signum, frame):
-		print_interruption("Shutdown requested, initializing...")
+		logger.interruption("Shutdown requested, initializing...")
 		stop_event.set()
 
 	signal.signal(signal.SIGINT, request_shutdown)
@@ -38,12 +39,12 @@ def main():
 	candidate_name = prev_user_path.read_text(encoding="utf-8") if prev_user_path.is_file() else "?"
 
 	if candidate_name != "?":
-		print(f"Previous user: {candidate_name}, continue using their profile?")
-		if ask_input("Choose y/n: ").lower() not in "yes":
+		logger.plain(f"Previous user: {candidate_name}, continue using their profile?")
+		if logger.ask_input("Choose y/n: ").lower() not in "yes":
 			candidate_name = "?"
 	
 	while not Path(f"users/{candidate_name}").is_dir():
-		candidate_name = ask_input("Provide an existing candidate name: ").strip().lower().replace(" ", "_")
+		candidate_name = logger.ask_input("Provide an existing candidate name: ").strip().lower().replace(" ", "_")
 	
 
 	# Loading components
@@ -56,7 +57,7 @@ def main():
 
 	database.terminate()
 
-	print_major("Program execution finished successfully")
+	logger.major("Program execution finished successfully")
 
 
 if __name__ == "__main__":
