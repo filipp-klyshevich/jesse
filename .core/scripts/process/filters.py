@@ -8,7 +8,7 @@ from misc.scraped_job import ScrapedJob
 
 def remove_seen_ids(job_ids, context):
 	selected_rows = context.database.run_select(
-		*SqlSelect.from_table("jobs")
+		*SqlSelect.from_table("jobs", context.logger)
 		.fields("job_id")
 		.where_field_is("website", context.scraper.get_website_name())
 		.where_field_one_of("job_id", job_ids)
@@ -48,7 +48,7 @@ def find_any_duplicate(job, ongoing_batch, context):
 
 	# Selecting same company roles
 	same_company_rows = context.database.run_select(
-		*SqlSelect.from_table("jobs")
+		*SqlSelect.from_table("jobs", context.logger)
 		.fields("job_id", "website", "title", "publisher", "normalized_title")
 		.where_field_is("normalized_publisher", job.normalized_publisher())
 		.from_last_n_days("discovered_at", dup_period)
@@ -73,7 +73,7 @@ def find_any_duplicate(job, ongoing_batch, context):
 
 	# Selecting global roles with same name
 	same_title_rows = context.database.run_select(
-		*SqlSelect.from_table("jobs")
+		*SqlSelect.from_table("jobs", context.logger)
 		.fields("job_id", "website", "title", "publisher", "normalized_publisher")
 		.where_field_is("normalized_title", job.normalized_title())
 		.from_last_n_days("discovered_at", dup_period)
