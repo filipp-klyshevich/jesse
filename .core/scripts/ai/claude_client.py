@@ -9,7 +9,7 @@ import anthropic
 CRITICAL_TOKEN_LIMIT = 5000
 
 
-def request_haiku(prompt, system_prompt, expected_max_tokens, logger, retries=3):
+def request_haiku(prompt, system_prompt, expected_max_tokens, logger, retries=3, retry_timer=5):
 	logger.ai("Now requesting Claude Haiku...")
 
 	start_time = datetime.now()
@@ -46,14 +46,14 @@ def request_haiku(prompt, system_prompt, expected_max_tokens, logger, retries=3)
 			retry_count += 1
 
 			if retry_count <= retries:
-				logger.interruption(f"Claude failed with {type(e).__name__}, retrying in 10 seconds...")
+				logger.interruption(f"Claude failed with {type(e).__name__}, retrying in {retry_timer} seconds...")
 				logger.write_log(e)
 			else:
 				logger.interruption(f"Claude failed with {type(e).__name__} and couldn't complete the request after {retries} retries")
 				logger.write_log(e)
 				return None
 
-			time.sleep(10)
+			time.sleep(retry_timer)
 
 	elapsed = datetime.now() - start_time
 	full_response = "".join(block.text for block in ai_response.content if block.type == "text")
@@ -67,7 +67,7 @@ def request_haiku(prompt, system_prompt, expected_max_tokens, logger, retries=3)
 	return full_response
 
 
-def request_sonnet(prompt, system_prompt, expected_max_tokens, logger, should_think=False, effort="medium", retries=3):
+def request_sonnet(prompt, system_prompt, expected_max_tokens, logger, should_think=False, effort="medium", retries=3, retry_timer=5):
 	logger.ai("Now requesting Claude Sonnet...")
 
 	start_time = datetime.now()
@@ -110,14 +110,14 @@ def request_sonnet(prompt, system_prompt, expected_max_tokens, logger, should_th
 			retry_count += 1
 
 			if retry_count <= retries:
-				logger.interruption(f"Claude failed with {type(e).__name__}, retrying in 10 seconds...")
+				logger.interruption(f"Claude failed with {type(e).__name__}, retrying in {retry_timer} seconds...")
 				logger.write_log(e)
 			else:
 				logger.interruption(f"Claude failed with {type(e).__name__} and couldn't complete the request after {retries} retries")
 				logger.write_log(e)
 				return None
 
-			time.sleep(10)
+			time.sleep(retry_timer)
 
 	elapsed = datetime.now() - start_time
 	ttokens = ai_response.usage.output_tokens_details.thinking_tokens if should_think else 0

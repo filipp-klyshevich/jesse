@@ -23,7 +23,7 @@ def get_rotating_api_key():
     return os.getenv(f"GEMINI_API_KEY_{curr_index}")
 
 
-def request(prompt, logger, retries=3):
+def request(prompt, logger, retries=3, retry_timer=5):
 	logger.ai("Now requesting Gemini...")
 
 	start_time = datetime.now()
@@ -44,14 +44,14 @@ def request(prompt, logger, retries=3):
 			retry_count += 1
 
 			if retry_count <= retries:
-				logger.interruption(f"Gemini failed with {type(e).__name__}, retrying in 5 seconds...")
+				logger.interruption(f"Gemini failed with {type(e).__name__}, retrying in {retry_timer} seconds...")
 				logger.write_log(e)
 			else:
 				logger.interruption(f"Gemini failed with {type(e).__name__} and couldn't complete request after {retries} retries")
 				logger.write_log(e)
 				return None
 
-			time.sleep(5)
+			time.sleep(retry_timer)
 
 	elapsed = datetime.now() - start_time
 	logger.ai(f"Gemini completed request in {elapsed.total_seconds():.2f} seconds")
