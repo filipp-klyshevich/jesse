@@ -6,8 +6,7 @@ import json_repair
 import ai.claude_client as claude
 import ai.gemini_client as gemini
 from ai.prompts import Prompts
-from misc.colorcoder import print_ai, print_interruption
-import process.pdfmaster as pdfmaster
+from process.pdfmaster import is_overcapped, true_length
 
 
 
@@ -214,10 +213,10 @@ def generate_cover_body(scraped_job, entries, recorder, context):
 
 
 def assert_text_length(text, max_length, context):
-	if not isinstance(text, str) or not pdfmaster.is_overcapped(text, max_length):
+	if not isinstance(text, str) or not is_overcapped(text, max_length):
 		return text
 
-	text_tlength = pdfmaster.true_length(text)
+	text_tlength = true_length(text)
 
 	context.logger.ai(f"Shortening text from {text_tlength} to under {max_length} symbols")
 
@@ -247,12 +246,12 @@ def assert_text_length(text, max_length, context):
 		results_list.append(ai_response)
 		shorten_attempts += 1
 
-		if not pdfmaster.is_overcapped(ai_response, max_length):
+		if not is_overcapped(ai_response, max_length):
 			break # indicates success
 	
 	best_attempt = min(results_list, key=len)
 
-	context.logger.ai(f"AI shortened the text from {text_tlength} to {pdfmaster.true_length(best_attempt)} symbols, took {shorten_attempts} attempt(s)")
+	context.logger.ai(f"AI shortened the text from {text_tlength} to {true_length(best_attempt)} symbols, took {shorten_attempts} attempt(s)")
 
 	return best_attempt
 
