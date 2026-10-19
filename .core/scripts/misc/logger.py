@@ -20,7 +20,7 @@ class Logger:
 		logs_folder.mkdir(parents=True, exist_ok=True)
 
 		self.log_file = logs_folder / f"log-{session_id}.txt"
-		self.write_log(f"LOG {session_id}\n")
+		self.write_log(f"LOG {session_id}")
 
 
 	def write_log(self, text):
@@ -34,27 +34,33 @@ class Logger:
 
 
 	def major(self, text):
-		self.plain(f"{Fore.YELLOW}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}\n")
+		print(f"\n{Fore.YELLOW}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
+		self.write_log(f"\n{text.upper()}")
 
 
 	def success(self, text):
-		self.plain(f"{Fore.GREEN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+		print(f"{Fore.GREEN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+		self.write_log(text)
 
 
 	def failure(self, text):
-		self.plain(f"{Fore.RED}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+		print(f"{Fore.RED}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+		self.write_log(text)
 
 
 	def ai(self, text):
-		self.plain(f"{Fore.CYAN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+		print(f"{Fore.CYAN}{Style.BRIGHT}{text}{Style.RESET_ALL}")
+		self.write_log(text)
 
 
 	def interruption(self, text):
-		self.plain(f"{Fore.WHITE}{Back.RED}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
+		print(f"{Fore.WHITE}{Back.RED}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
+		self.write_log(text.upper())
 
 
 	def eyesore(self, text):
-		self.plain(f"{Fore.YELLOW}{Back.MAGENTA}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
+		print(f"{Fore.YELLOW}{Back.MAGENTA}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
+		self.write_log(text.upper())
 	
 
 	def ask_input(self, text):
