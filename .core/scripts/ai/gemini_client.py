@@ -49,11 +49,11 @@ def request(prompt, logger, retries=3, retry_timer=5):
 			else:
 				logger.interruption(f"Gemini failed with {type(e).__name__} and couldn't complete request after {retries} retries")
 				logger.write_log(e)
-				return None
+				return None, True
 
 			time.sleep(retry_timer)
 
 	elapsed = datetime.now() - start_time
 	logger.ai(f"Gemini completed request in {elapsed.total_seconds():.2f} seconds")
 
-	return ai_response.text
+	return ai_response.text, False

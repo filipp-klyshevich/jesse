@@ -10,6 +10,8 @@ from process.pdfmaster import is_overcapped, true_length
 
 
 
+# ===== Gemini ============================================================================
+
 def identify_dupes(new_string, existing_strings, of_publisher, context):
 	context.logger.ai(f"Identifying dupes of {new_string}...")
 
@@ -33,6 +35,36 @@ def identify_dupes(new_string, existing_strings, of_publisher, context):
 		return "OK"
 
 
+
+def optimize_desc(job_desc, context):
+	context.logger.ai("Optimizing job description...")
+
+	prompt = (
+		Prompts.new()
+		.add_file_prompt("optimize_job_desc")
+		.add_literal("Below is the job description:")
+		.add_literal(job_desc)
+		.build()
+	)
+
+	if not context.gemini_down:
+		ai_response, crit_fail = gemini.request(prompt, context.logger)
+	else:
+		ai_response, crit_fail = gemini.request(prompt, context.logger, retries=1, retry_timer=3)
+
+	context.gemini_down = crit_fail
+
+	if ai_response:
+		optimization = 1 - len(ai_response) / len(job_desc)
+		context.logger.ai(f"AI optimized desc by {optimization:.1%}")
+		return ai_response
+	else:
+		context.logger.ai(f"AI didn't respond, cancelling optimization")
+		return job_desc
+
+
+
+# ===== Claude ============================================================================
 
 def en_masse_screening(job_previews, context):
 	context.logger.ai(f"Screening {len(job_previews)} job titles en masse...")
@@ -59,29 +91,6 @@ def en_masse_screening(job_previews, context):
 	context.logger.write_log(ai_response)
 
 	return json_list
-
-
-
-def optimize_desc(job_desc, context):
-	context.logger.ai("Optimizing job description...")
-
-	prompt = (
-		Prompts.new()
-		.add_file_prompt("optimize_job_desc")
-		.add_literal("Below is the job description:")
-		.add_literal(job_desc)
-		.build()
-	)
-
-	ai_response = gemini.request(prompt, context.logger)
-
-	if ai_response:
-		optimization = 1 - len(ai_response) / len(job_desc)
-		context.logger.ai(f"AI optimized desc by {optimization:.1%}")
-		return ai_response
-	else:
-		context.logger.ai(f"AI didn't respond, cancelling optimization")
-		return job_desc
 
 
 

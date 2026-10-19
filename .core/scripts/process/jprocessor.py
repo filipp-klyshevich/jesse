@@ -21,6 +21,7 @@ class JobSearchWorkflow:
 		self.stop_event = stop_event
 
 		self.patience = MAX_PATIENCE
+		self.gemini_down = False
 
 
 
