@@ -2,7 +2,6 @@ import time
 import re
 
 import ai.clankerlib as clankerlib
-from misc.colorcoder import print_major, print_failure, print_eyesore
 from misc.job_file_record import JobFileRecord
 from misc.scraped_job import ScrapedJob
 from misc.timemaster import curr_date_time, get_formatted_curr_date
@@ -32,12 +31,12 @@ class JobSearchWorkflow:
 
 	def add_patience(self, amount):
 		self.patience = max(min(self.patience + amount, MAX_PATIENCE), 0)
-		print_eyesore(f"Patience: {self.patience}")
+		self.logger.eyesore(f"Patience: {self.patience}")
 
 
 
 	def run(self):
-		print_major("Workflow initialized")
+		self.logger.major("Workflow initialized")
 
 		self.scraper.login(self)
 
@@ -49,12 +48,12 @@ class JobSearchWorkflow:
 			if not self.still_running():
 				break
 
-		print("Current workflow has ended")
+		self.logger.plain("Current workflow has ended")
 
 
 
 	def process_location(self, location_data):
-		print_major(f"Processing location {location_data.get('GEO-ID')}")
+		self.logger.major(f"Processing location {location_data.get('GEO-ID')}")
 
 		curr_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
 		self.add_patience(MAX_PATIENCE)
@@ -68,13 +67,13 @@ class JobSearchWorkflow:
 			if self.still_running():
 				curr_query = clankerlib.broaden_query(curr_query, self)
 
-		print("Processing for this location is over")
+		self.logger.plain("Processing for this location is over")
 
 
 
 	def process_jobs_for_query(self, boolean_search, location_data):
-		print_major("Applying new search query")
-		print(f"Current query: {boolean_search}")
+		self.logger.major("Applying new search query")
+		self.logger.plain(f"Current query: {boolean_search}")
 
 		self.add_patience(5)
 
@@ -91,12 +90,12 @@ class JobSearchWorkflow:
 			if not next_page_exists:
 				break
 
-		print("Processing for current query is over")
+		self.logger.plain("Processing for current query is over")
 
 
 
 	def process_curr_page(self):
-		print_major("Processing new page")
+		self.logger.major("Processing new page")
 
 		# Scraping unseen IDs
 		job_ids = self.scraper.scrape_job_ids(self)
@@ -114,7 +113,7 @@ class JobSearchWorkflow:
 
 
 		# En masse AI screening
-		print_major("Performing AI screening")
+		self.logger.major("Performing AI screening")
 		job_previews, filtered_out_dict = filters.en_masse_ai_screening(job_previews, self)
 
 		for job, reason in filtered_out_dict.items():
@@ -126,14 +125,14 @@ class JobSearchWorkflow:
 			self.fully_process_job(job_preview)
 
 			if self.patience <= 0:
-				print_failure("Ran out of patience, time to switch locations")
+				self.logger.failure("Ran out of patience, time to switch locations")
 				return
 
 			if not self.still_running():
 				return
 
 			
-		print("Current page is finished")
+		self.logger.plain("Current page is finished")
 
 
 
@@ -141,7 +140,7 @@ class JobSearchWorkflow:
 		accepted_previews = []
 
 		for job_id in job_ids:
-			print_major(f"Pre-filtering for id {job_id}")
+			self.logger.major(f"Pre-filtering for id {job_id}")
 
 			job_preview = self.scraper.scrape_preview_for(job_id, self)
 
@@ -171,7 +170,7 @@ class JobSearchWorkflow:
 
 
 	def fully_process_job(self, job_preview):
-		print_major(f"Evaluating job {job_preview.title}")
+		self.logger.major(f"Evaluating job {job_preview.title}")
 
 		# Optimizing desc to cut costs
 		job_details_unopt = self.scraper.scrape_details_for(job_preview, self)
@@ -198,7 +197,7 @@ class JobSearchWorkflow:
 		self.add_patience(5)
 
 
-		print_major(f"Preparing to generate PDF")
+		self.logger.major(f"Preparing to generate PDF")
 
 		# Setting up the folder
 		recorder = JobFileRecord(job_details, self)
@@ -243,12 +242,12 @@ class JobSearchWorkflow:
 
 
 		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS")  # recording unopt. desc is intentional
-		print(f"Processing for role {job_details.title} is finished")
+		self.logger.plain(f"Processing for role {job_details.title} is finished")
 
 
 
 	def assert_args_length(self, cv_args):
-		print("Asserting argument lengths")
+		self.logger.plain("Asserting argument lengths")
 
 		pattern = re.compile(r'L(\d+)$')
 
@@ -270,7 +269,7 @@ class JobSearchWorkflow:
 
 
 	def sanitize_args(self, cv_args):
-		print("Sanitizing arguments for Latex")
+		self.logger.plain("Sanitizing arguments for Latex")
 
 		for key, value in cv_args.items():
 			if isinstance(value, list):
