@@ -174,7 +174,7 @@ class JobSearchWorkflow:
 
 		# Optimizing desc to cut costs
 		job_details_unopt = self.scraper.scrape_details_for(job_preview, self)
-		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc, context)
+		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc, self)
 		job_details = ScrapedJob(*job_details_unopt.pack_tuple(5), optimized_desc)
 
 

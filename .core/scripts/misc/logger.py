@@ -17,14 +17,15 @@ class Logger:
 		self.session_id = session_id
 
 		logs_folder = Path("logs")
-		logs_folder.mkdir(parents=True, exist_ok=False)
+		logs_folder.mkdir(parents=True, exist_ok=True)
 
-		self.log_file = logs_folder / f"log-{session_id}"
-		self.log_file.write_text(f"LOG {session_id}\n", encoding="utf-8")
+		self.log_file = logs_folder / f"log-{session_id}.txt"
+		self.write_log(f"LOG {session_id}\n")
 
 
 	def write_log(self, text):
-		self.log_file.write_text(f"\n{text}", encoding="utf-8")
+		with self.log_file.open("a", encoding="utf-8") as f:
+			f.write(f"{text}\n")
 
 
 	def plain(self, text):
@@ -33,7 +34,7 @@ class Logger:
 
 
 	def major(self, text):
-		self.plain(f"\n{Fore.YELLOW}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}")
+		self.plain(f"{Fore.YELLOW}{Style.BRIGHT}{text.upper()}{Style.RESET_ALL}\n")
 
 
 	def success(self, text):
