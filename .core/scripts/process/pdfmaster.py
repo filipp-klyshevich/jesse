@@ -5,8 +5,6 @@ import shutil
 import subprocess
 from textwrap import dedent
 
-from misc.colorcoder import print_success, print_interruption
-
 
 SECTION_TITLES = {
 	"JOB": "WORK HISTORY",
@@ -150,7 +148,7 @@ def build_languages(cv_args):
 
 
 def compile_cv(cv_args, entries, total_extra_bullets, recorder, context):
-	print("Building CV tex template")
+	context.logger.plain("Building CV tex template")
 
 	# Pre-generating exp / lang sections
 	generated_sections = build_sections(cv_args, entries, total_extra_bullets)
@@ -169,12 +167,12 @@ def compile_cv(cv_args, entries, total_extra_bullets, recorder, context):
 
 
 	cand_name = cv_args['CANDIDATE-FULL-NAME']
-	compile_pdf(f"{cand_name} CV", plain_template, context.candidate_profile.get_aux_folder(), recorder)
+	compile_pdf(f"{cand_name} CV", plain_template, recorder, context)
 
 
 
 def compile_cover(cover_args, recorder, context):
-	print("Building cover tex template")
+	context.logger.plain("Building cover tex template")
 
 	# Loading cover template
 	plain_template = COVER_TEMPLATE.read_text(encoding="utf-8")
@@ -186,15 +184,16 @@ def compile_cover(cover_args, recorder, context):
 
 
 	cand_name = cover_args['CANDIDATE-FULL-NAME']
-	compile_pdf(f"{cand_name} cover", plain_template, context.candidate_profile.get_aux_folder(), recorder)
+	compile_pdf(f"{cand_name} cover", plain_template, recorder, context)
 
 
 
-def compile_pdf(file_name, plain_tex, aux_folder, recorder):
-	print(f"Now compiling {file_name}...")
+def compile_pdf(file_name, plain_tex, recorder, context):
+	context.logger.plain(f"Now compiling {file_name}...")
 
 	output_tex_file = recorder.write(file_name, plain_tex, "tex")
 	comp_dir = output_tex_file.parent.resolve()
+	aux_folder = context.candidate_profile.get_aux_folder()
 
 	comp_result = subprocess.run(
 		args=[
@@ -212,13 +211,15 @@ def compile_pdf(file_name, plain_tex, aux_folder, recorder):
 
 
 	if recorder.exists_file(file_name, "pdf"):
-		print_success(f"File {file_name} compliled successfully")
+		context.logger.success(f"File {file_name} compliled successfully")
 	else:
-		print_interruption(f"File {file_name} compilation failed")
-		recorder.write_debug(f"{file_name} comp error", f"STDOUT:\n{comp_result.stdout}\n\nSTDERR:\n{comp_result.stderr}")
+		err_text = f"STDOUT:\n{comp_result.stdout}\n\nSTDERR:\n{comp_result.stderr}"
+		context.logger.interruption(f"File {file_name} compilation failed")
+		context.logger.write_log(err_text)
+		recorder.write_debug(f"{file_name} comp error", err_text)
 
 
 	# Hiding unneeded files to debug
 	recorder.move_to_debug(output_tex_file)
 
-	print(f"Compilation process finished")
+	context.logger.plain(f"Compilation process finished")
