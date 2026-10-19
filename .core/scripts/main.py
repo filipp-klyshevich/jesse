@@ -49,7 +49,7 @@ def main():
 
 	# Loading components
 	candidate_profile = CandidateProfile(candidate_name, logger)
-	database = DatabaseManager(candidate_name)
+	database = DatabaseManager(candidate_name, logger)
 
 	with LinkedInScraper() as scraper:
 		workflow = JobSearchWorkflow(scraper, candidate_profile, database, logger, stop_event)

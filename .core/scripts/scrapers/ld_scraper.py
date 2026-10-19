@@ -38,7 +38,7 @@ class LinkedInScraper:
 
         self.solve_if_captcha(start_url, context.logger)
 
-        context.logger.success("Loging successful")
+        context.logger.success("Login successful")
 
 
     def solve_if_captcha(self, destination_url, logger):

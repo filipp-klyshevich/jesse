@@ -4,11 +4,12 @@ from tabulate import tabulate
 
 
 class DatabaseManager:
-	def __init__(self, candidate_name):
+	def __init__(self, candidate_name, logger):
+		self.logger = logger
 		self.candidate_name = candidate_name
 		self.candConn = sqlite3.connect(f"users/{candidate_name}/recorded_jobs.db")
 
-		print(f"Database connection established for {candidate_name}")
+		self.logger.plain(f"Database connection established for {candidate_name}")
 
 		self.create_tables()
 
@@ -37,11 +38,11 @@ class DatabaseManager:
 		""")
 
 		self.candConn.commit()
-		print("Table setup complete")
+		self.logger.plain("Table setup complete")
 
 
 	def record_job(self, job, timestamp, verdict, verdict_data=None):
-		print(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
+		self.logger.plain(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
 
 		self.candConn.execute("""
 			INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, discovered_at, verdict, verdict_data)
@@ -54,20 +55,20 @@ class DatabaseManager:
 
 
 	def run_select(self, select_query, params):
-		print(f"Running the select query...")
+		self.logger.plain(f"Running the select query...")
 
 		cursor = self.candConn.execute(select_query, params)
 		selected_rows = cursor.fetchall()
 
 		if selected_rows:
-			print(f"Selected {len(selected_rows)} rows, preview:")
-			print(tabulate(selected_rows[:3], tablefmt="plain"))
+			self.logger.plain(f"Selected {len(selected_rows)} rows, preview:")
+			self.logger.plain(tabulate(selected_rows[:3], tablefmt="plain"))
 		else:
-			print(f"No rows selected")
+			self.logger.plain(f"No rows selected")
 
 		return selected_rows
 
 
 	def terminate(self):
-		print(f"Closing all databases...")
+		self.logger.plain(f"Closing all databases...")
 		self.candConn.close()
