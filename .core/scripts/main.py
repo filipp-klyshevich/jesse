@@ -13,7 +13,7 @@ from scrapers.ld_scraper import LinkedInScraper
 
 
 def main():
-	session_id = curr_date_time().strftime("%Y%m%d%H%M%S")
+	session_id = curr_date_time(False).strftime("%Y%m%d%H%M%S")
 	logger = Logger(session_id)
 
 	logger.major("Program started - Jesse V4")
