@@ -321,8 +321,10 @@ def assert_text_length(text, max_length, context):
 		)
 
 		ai_response = claude.request_haiku(prompt, system_prompt, target_length // 3, context.logger)
-		results_list.append(ai_response)
 		shorten_attempts += 1
+
+		if ai_response:
+			results_list.append(ai_response)
 
 		if not is_overcapped(ai_response, max_length):
 			break # indicates success
@@ -354,6 +356,12 @@ def broaden_query(old_query, context):
 	)
 
 	ai_response = claude.request_sonnet(prompt, system_prompt, 700, context.logger, should_think=True)
-	context.logger.ai(f"AI generated a new query: {ai_response}")
 
-	return ai_response
+	if ai_response:
+		context.logger.ai(f"AI generated a new query: {ai_response}")
+		return ai_response
+	else:
+		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
+		context.stop_event.set()
+
+		return None

@@ -68,6 +68,11 @@ class JobSearchWorkflow:
 			if self.still_running():
 				curr_query = clankerlib.broaden_query(curr_query, self)
 
+				if not curr_query:
+					self.logger.plain("Query broadening returned null, seems that something went wrong")
+					break
+
+
 		self.logger.plain("Processing for this location is over")
 
 
@@ -183,7 +188,7 @@ class JobSearchWorkflow:
 		result, lang_code = filters.is_valid_lang(job_details, self)
 
 		if not lang_code:
-			self.logger.plain("Language filter returned null lang, seems that something went wrong")
+			self.logger.plain("Language filter returned null code, seems that something went wrong")
 			return
 
 		if not result:
