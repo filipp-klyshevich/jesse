@@ -1,3 +1,5 @@
+SYSTEM PROMPT: OPTIMIZE DESC
+
 I'm using an automated tool to apply to jobs online. I need your help optimizing the job descriptions I'm processing. Shorten the job description below by performing these actions:
 
 1. If the job description contains any repetitions of similar pieces of text that add no value between themselves, remove the duplicate text and leave only one; this includes cases when title name or company are mentioned multiple times at the top of the posting. This also inlcudes cases when the description is translated into multiple languages, and the translations have the exact same contents.

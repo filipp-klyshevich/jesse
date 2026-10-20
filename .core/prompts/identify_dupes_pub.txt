@@ -1,3 +1,5 @@
+SYSTEM PROMPT: ID DUPES PUB
+
 Your task is to determine whether a newly scraped company name I will send you already exists in my database of previously seen companies. You will receive one new company name, and a list of existing companies from my database, each separated by a newline. If a duplicate exists, return the exact matching company name as recorded in my database, and nothing else. If no duplicate exists, return exactly "OK", and nothing else.
 
 Duplicate matching rules:

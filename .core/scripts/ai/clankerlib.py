@@ -25,14 +25,21 @@ def identify_dupes(new_string, existing_strings, of_publisher, context):
 		.build()
 	)
 
-	ai_response = gemini.request(prompt, context.logger, 5)
+
+	if not context.gemini_down:
+		ai_response, crit_fail = gemini.request(prompt, context.logger)
+	else:
+		ai_response, crit_fail = gemini.request(prompt, context.logger, retries=1, retry_timer=3)
+
+	context.gemini_down = crit_fail
+
 
 	if ai_response:
 		context.logger.ai(f"AI responded with {ai_response}")
 		return ai_response
 	else:
-		context.logger.ai(f"AI didn't respond, returning OK")
-		return "OK"
+		context.logger.ai(f"AI failed to respond, initiating fallback")
+		return identify_dupes_fallback(new_string. existing_strings, of_publisher, context)
 
 
 
@@ -47,12 +54,14 @@ def optimize_desc(job_desc, context):
 		.build()
 	)
 
+
 	if not context.gemini_down:
 		ai_response, crit_fail = gemini.request(prompt, context.logger)
 	else:
 		ai_response, crit_fail = gemini.request(prompt, context.logger, retries=1, retry_timer=3)
 
 	context.gemini_down = crit_fail
+
 
 	if ai_response:
 		optimization = 1 - len(ai_response) / len(job_desc)
@@ -65,6 +74,35 @@ def optimize_desc(job_desc, context):
 
 
 # ===== Claude ============================================================================
+
+def identify_dupes_fallback(new_string, existing_strings, of_publisher, context):
+	context.logger.ai(f"Fallback: identifying dupes of {new_string}...")
+
+	system_prompt = (
+		Prompts.new()
+		.add_file_prompt("identify_dupes_pub" if of_publisher else "identify_dupes")
+		.build()
+	)
+
+	prompt = (
+		Prompts.new()
+		.add_literal("The new name is:")
+		.add_literal(new_string)
+		.add_literal("Below is the list of existing names in my database:")
+		.add_literal("\n".join(existing_strings))
+		.build()
+	)
+
+	ai_response = claude.request_haiku(prompt, system_prompt, 30, context.logger)
+
+	if ai_response:
+		context.logger.ai(f"AI responded with {ai_response}")
+		return ai_response
+	else:
+		context.logger.ai(f"AI failed to respond, returning OK")
+		return "OK"
+
+
 
 def en_masse_screening(job_previews, context):
 	context.logger.ai(f"Screening {len(job_previews)} job titles en masse...")
