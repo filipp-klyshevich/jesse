@@ -38,8 +38,8 @@ def identify_dupes(new_string, existing_strings, of_publisher, context):
 		context.logger.ai(f"AI responded with {ai_response}")
 		return ai_response
 	else:
-		context.logger.ai(f"AI failed to respond, initiating fallback")
-		return identify_dupes_fallback(new_string. existing_strings, of_publisher, context)
+		context.logger.interruption(f"AI failed to respond, initiating fallback")
+		return identify_dupes_fallback(new_string, existing_strings, of_publisher, context)
 
 
 
@@ -68,7 +68,7 @@ def optimize_desc(job_desc, context):
 		context.logger.ai(f"AI optimized desc by {optimization:.1%}")
 		return ai_response
 	else:
-		context.logger.ai(f"AI didn't respond, cancelling optimization")
+		context.logger.interruption(f"AI failed to respond, skipping optimization")
 		return job_desc
 
 
@@ -99,7 +99,7 @@ def identify_dupes_fallback(new_string, existing_strings, of_publisher, context)
 		context.logger.ai(f"AI responded with {ai_response}")
 		return ai_response
 	else:
-		context.logger.ai(f"AI failed to respond, returning OK")
+		context.logger.interruption(f"AI failed to respond, defaulting to OK")
 		return "OK"
 
 
@@ -123,12 +123,19 @@ def en_masse_screening(job_previews, context):
 	)
 
 	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, context.logger, should_think=True)
-	json_list = json_repair.loads(ai_response)
 
-	context.logger.ai(f"AI returned a list of {len(json_list)} screened titles")
-	context.logger.write_log(ai_response)
+	if ai_response:
+		json_list = json_repair.loads(ai_response)
 
-	return json_list
+		context.logger.ai(f"AI returned a list of {len(json_list)} screened titles")
+		context.logger.write_log(ai_response)
+
+		return json_list
+	else:
+		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
+		context.stop_event.set()
+
+		return None
 
 
 

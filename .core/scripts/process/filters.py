@@ -154,6 +154,9 @@ def en_masse_ai_screening(job_previews, context):
 
 	ai_response_list = clankerlib.en_masse_screening(job_previews, context)
 
+	if not ai_response_list:
+		return [], {}
+
 	remaining = []
 	filtered_out_dict = {}
 
