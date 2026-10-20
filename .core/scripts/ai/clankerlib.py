@@ -156,9 +156,15 @@ def identify_language(job_desc, context):
 	)
 
 	ai_response = claude.request_haiku(prompt, system_prompt, 10, context.logger)
-	context.logger.ai(f"AI identified the language to be {ai_response}")
 
-	return ai_response
+	if ai_response:
+		context.logger.ai(f"AI identified the language to be {ai_response}")
+		return ai_response
+	else:
+		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
+		context.stop_event.set()
+
+		return None
 
 
 
@@ -182,14 +188,21 @@ def evaluate_offer(scraped_job, context):
 	)
 
 	ai_response = claude.request_sonnet(prompt, system_prompt, 600, context.logger, should_think=True)
-	json_dict = json_repair.loads(ai_response)
 
-	if json_dict["RESULT"] == "OK":
-		context.logger.ai(f"AI responded with {json_dict['RESULT']}, and a list of entries: {', '.join(json_dict['ENTRIES'])}")
+	if ai_response:
+		json_dict = json_repair.loads(ai_response)
+
+		if json_dict["RESULT"] == "OK":
+			context.logger.ai(f"AI responded with {json_dict['RESULT']}, and a list of entries: {', '.join(json_dict['ENTRIES'])}")
+		else:
+			context.logger.ai(f"AI responded with: {json_dict['RESULT']}")
+
+		return json_dict
 	else:
-		context.logger.ai(f"AI responded with: {json_dict['RESULT']}")
+		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
+		context.stop_event.set()
 
-	return json_dict
+		return None
 
 
 
@@ -230,11 +243,17 @@ def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context)
 
 	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, context.logger)
 	recorder.write_debug("cv_gen", ai_response)
-	json_dict = json_repair.loads(ai_response)
 
-	context.logger.ai(f"AI successfully generated a CV dictionary with {len(json_dict)} entries")
+	if ai_response:
+		json_dict = json_repair.loads(ai_response)
+		context.logger.ai(f"AI successfully generated a CV dictionary with {len(json_dict)} entries")
 
-	return json_dict
+		return json_dict
+	else:
+		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
+		context.stop_event.set()
+
+		return None
 
 
 
@@ -260,9 +279,14 @@ def generate_cover_body(scraped_job, entries, recorder, context):
 	ai_response = claude.request_sonnet(prompt, system_prompt, 1000, context.logger)
 	recorder.write_debug("cover_gen", ai_response)
 
-	context.logger.ai(f"AI successfully generated a cover body")
+	if ai_response:
+		context.logger.ai(f"AI successfully generated a cover body")
+		return ai_response
+	else:
+		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
+		context.stop_event.set()
 
-	return ai_response
+		return None
 
 
 

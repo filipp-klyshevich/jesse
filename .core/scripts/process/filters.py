@@ -191,6 +191,10 @@ def en_masse_ai_screening(job_previews, context):
 
 def is_valid_lang(scraped_job, context):
 	lang_code = clankerlib.identify_language(scraped_job.desc, context)
+
+	if not lang_code:
+		return None, None
+
 	is_en = lang_code.upper() in {"EN", "ENG", "ENGLISH"} # failsafe
 
 	if is_en:
@@ -204,6 +208,10 @@ def is_valid_lang(scraped_job, context):
 
 def evaluate_offer(scraped_job, context):
 	ai_response_dict = clankerlib.evaluate_offer(scraped_job, context)
+
+	if not ai_response_dict:
+		return None, None, None
+
 	is_accepted = ai_response_dict["RESULT"] == "OK"
 
 	if is_accepted:

@@ -182,6 +182,10 @@ class JobSearchWorkflow:
 		# Language filter
 		result, lang_code = filters.is_valid_lang(job_details, self)
 
+		if not lang_code:
+			self.logger.plain("Language filter returned null lang, seems that something went wrong")
+			return
+
 		if not result:
 			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", lang_code)  # recording unopt. desc is intentional
 			return
@@ -189,6 +193,10 @@ class JobSearchWorkflow:
 
 		# Final evaluation
 		result, reason, entries = filters.evaluate_offer(job_details, self)
+
+		if not reason and not entries:
+			self.logger.plain("Final evaluation returned all nulls, seems that something went wrong")
+			return
 
 		if not result:
 			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)  # recording unopt. desc is intentional
@@ -214,10 +222,19 @@ class JobSearchWorkflow:
 
 		# Generating PDF args
 		cv_args = clankerlib.generate_cv_args(job_details, entries, max_bullets_entry, recorder, self)
+
+		if not cv_args:
+			self.logger.plain("CV args gen returned null, seems that something went wrong")
+			return
+
 		cv_args = self.assert_args_length(cv_args)
 
 		if self.candidate_profile.should_generate_cover():
 			cv_args["COVER-LETTER-BODY-L1600"] = clankerlib.generate_cover_body(job_details, entries, recorder, self)
+
+			if not cv_args["COVER-LETTER-BODY-L1600"]:
+				self.logger.plain("Cover body gen returned null, seems that something went wrong")
+				return
 		
 
 		# Adding static data and technical args
