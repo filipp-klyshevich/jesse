@@ -133,6 +133,6 @@ def request_sonnet(prompt, system_prompt, expected_max_tokens, logger, should_th
 		logger.ai(f"Claude completed request in {elapsed.total_seconds():.2f} seconds")
 		
 	if ai_response.usage.output_tokens + ttokens > expected_max_tokens:
-		logger.ai(f"Warning: expected token limit was exceeded ({ai_response.usage.output_tokens + ttokens} > {expected_max_tokens})")
+		logger.interruption(f"Warning: expected token limit was exceeded ({ai_response.usage.output_tokens + ttokens} > {expected_max_tokens})")
 	
 	return full_response

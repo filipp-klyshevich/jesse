@@ -203,7 +203,7 @@ class JobSearchWorkflow:
 			self.add_patience(-1)
 			return
 
-		self.add_patience(5)
+		self.add_patience(3)
 
 
 		self.logger.major(f"Preparing to generate PDF")
