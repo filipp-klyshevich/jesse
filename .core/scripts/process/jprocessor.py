@@ -76,7 +76,7 @@ class JobSearchWorkflow:
 		self.logger.major("Applying new search query")
 		self.logger.plain(f"Current query: {boolean_search}")
 
-		self.add_patience(10)
+		self.add_patience(20)
 
 		self.scraper.apply_new_query(boolean_search, location_data, self)
 
