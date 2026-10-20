@@ -9,7 +9,7 @@ import process.filters as filters
 import process.pdfmaster as pdfmaster
 
 
-MAX_PATIENCE = 20
+MAX_PATIENCE = 60
 
 
 class JobSearchWorkflow:
@@ -76,7 +76,7 @@ class JobSearchWorkflow:
 		self.logger.major("Applying new search query")
 		self.logger.plain(f"Current query: {boolean_search}")
 
-		self.add_patience(5)
+		self.add_patience(10)
 
 		self.scraper.apply_new_query(boolean_search, location_data, self)
 
@@ -119,6 +119,8 @@ class JobSearchWorkflow:
 
 		for job, reason in filtered_out_dict.items():
 			self.database.record_job(job, curr_date_time(), "REJECT", reason)
+
+		self.add_patience(-1 * len(filtered_out_dict))
 
 
 		# Individual job processing
@@ -200,10 +202,10 @@ class JobSearchWorkflow:
 
 		if not result:
 			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)  # recording unopt. desc is intentional
-			self.add_patience(-1)
+			self.add_patience(-2)
 			return
 
-		self.add_patience(3)
+		self.add_patience(10)
 
 
 		self.logger.major(f"Preparing to generate PDF")
