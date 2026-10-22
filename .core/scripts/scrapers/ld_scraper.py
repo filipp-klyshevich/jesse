@@ -63,11 +63,16 @@ class LinkedInScraper:
         candidate_profile = context.candidate_profile
 
         # Building and opening a new search URL
-        target_url = "www.linkedin.com/jobs/search/?origin=CLASSIC_SEARCH_MODE_FROM_SEMANTIC"
-        target_url += "&geoId=" + location_data.get("GEO-ID")
-        target_url += "&f_WT=" + "%2C".join(location_data.get("WORK-MODES"))
-        target_url += "&f_E=" + "%2C".join(candidate_profile.get_static_data("FILTER-EXP-LEVELS"))
-        target_url += "&keywords=" + boolean_search
+        target_url = "www.linkedin.com/jobs/search/"
+        target_url += "?geoId=" + location_data.get("GEO-ID")
+        target_url += "&keywords=these%20categories%20and%20nothing%20else%3A%20" + boolean_search.replace('"', '')
+
+        exp_codes = ["276001", "277001", "278001", "272003", "279001"]
+        filter_levels = candidate_profile.get_static_data('FILTER-EXP-LEVELS')
+        target_url += "&f_SAL=f_SA_id_227001%3A" + "%2C".join([exp_codes[n - 1] for n in filter_levels])
+
+        if location_data.get("REMOTE"):
+            target_url += "%24f_SA_id_225001%3A272001"
 
         if candidate_profile.get_static_data('FILTER-DATE-RANGE') != "any":
             target_url += "&f_TPR=" + {"24h": "r86400", "week": "r604800", "month": "r2592000"}[candidate_profile.get_static_data('FILTER-DATE-RANGE')]
