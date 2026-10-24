@@ -1,4 +1,5 @@
 import os
+import re
 
 from seleniumbase import SB
 from seleniumbase.common.exceptions import NoSuchElementException
@@ -82,8 +83,8 @@ class LinkedInScraper:
 
 
     def scrape_job_ids(self, context):
-        job_list_elements = self.sb.find_elements("#main div.scaffold-layout__list li.scaffold-layout__list-item")
-        job_ids = list(map(lambda el : el.get_attribute("data-occludable-job-id"), job_list_elements))
+        job_list_elements = self.sb.find_elements("#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey^='job-card-component-ref']")
+        job_ids = [re.search(r"\d+$", el.get_attribute("componentkey")).group() for el in job_list_elements]
 
         context.logger.plain(f"Scraped {len(job_ids)} job ids")
 
@@ -91,9 +92,10 @@ class LinkedInScraper:
 
 
     def scrape_preview_for(self, job_id, context):
-        self.sb.scroll_into_view(f"#main li[data-occludable-job-id='{job_id}']")
+        job_el_selector = f"#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey='job-card-component-ref-{job_id}']"
+        self.sb.scroll_into_view(job_el_selector)
 
-        title = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__title a strong")
+        title = self.sb.get_text(job_el_selector + " ")
         publisher = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__subtitle span")
         url = f"www.linkedin.com/jobs/view/{job_id}/"
 
@@ -104,18 +106,19 @@ class LinkedInScraper:
 
     def scrape_details_for(self, job_preview, context):
         context.logger.plain(f"Scraping details...")
-        self.sb.scroll_into_view(f"#main li[data-occludable-job-id='{job_preview.job_id}']")
+        job_id = job_preview.job_id
 
-        self.sb.click(f"#main li[data-occludable-job-id='{job_preview.job_id}']")
+        self.sb.click(f"#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey='job-card-component-ref-{job_id}']")
         self.sb.wait_for_ready_state_complete()
 
-        title = self.sb.get_text("div.job-details-jobs-unified-top-card__job-title a")
-        publisher = self.sb.get_text("div.job-details-jobs-unified-top-card__company-name a")
-        desc = self.sb.get_text("#job-details p")
+        title = self.sb.get_text("div[data-sdui-screen*='SemanticJobDetails'] p a[href*='linkedin.com/jobs/view/']")
+        publisher = self.sb.get_text("div[data-sdui-screen*='SemanticJobDetails'] a[href*='linkedin.com/company/'] p a")
+        desc = self.sb.get_text(f"div[data-sdui-screen*='SemanticJobDetails'] #JobDetails_AboutTheJob_{job_id} span")
+        print(desc)
 
         context.logger.plain(f"Scraped details for {title} by {publisher}")
 
-        return ScrapedJob(job_preview.job_id, self.get_website_name(), title, publisher, job_preview.url, desc)
+        return ScrapedJob(job_id, self.get_website_name(), title, publisher, job_preview.url, desc)
 
 
     def try_next_page(self, context):
@@ -123,7 +126,7 @@ class LinkedInScraper:
         self.sb.scroll_to_bottom()
 
         try:
-            self.sb.click("#jobs-search-results-footer button.jobs-search-pagination__button--next", timeout=3)
+            self.sb.click("#workspace div[componentkey='SearchResultsMainContent'] button[data-testid=pagination-controls-next-button-visible]", timeout=3)
         except NoSuchElementException:
             context.logger.failure("Next page is not found")
             return False
