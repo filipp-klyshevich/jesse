@@ -95,11 +95,12 @@ class LinkedInScraper:
         job_el_selector = f"#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey='job-card-component-ref-{job_id}']"
         self.sb.scroll_into_view(job_el_selector)
 
-        title = self.sb.get_text(job_el_selector + " ")
-        publisher = self.sb.get_text(f"#main li[data-occludable-job-id='{job_id}'] div.artdeco-entity-lockup__subtitle span")
+        title = self.sb.get_text(job_el_selector + " figure + div > div > div > div > div:nth-child(1) > p > span[aria-hidden='true']").strip()
+        publisher = self.sb.get_text(job_el_selector + " figure + div > div > div > div > div:nth-child(2) > p")
         url = f"www.linkedin.com/jobs/view/{job_id}/"
 
         context.logger.plain(f"Scraped preview for {title} by {publisher}")
+        self.sb.sleep(100)
 
         return ScrapedJob(job_id, self.get_website_name(), title, publisher, url)
 
