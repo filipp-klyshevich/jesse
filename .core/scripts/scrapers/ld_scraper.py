@@ -83,7 +83,16 @@ class LinkedInScraper:
 
 
     def scrape_job_ids(self, context):
-        job_list_elements = self.sb.find_elements("#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey^='job-card-component-ref']")
+        job_el_selector = "#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey^='job-card-component-ref']"
+
+        try:
+            self.sb.wait_for_element(job_el_selector, timeout=20)
+        except NoSuchElementException:
+            context.logger.interruption("No list elements found, something is wrong; stopping the session...")
+            context.stop_event.set()
+            return []
+
+        job_list_elements = self.sb.find_elements(job_el_selector)
         job_ids = [re.search(r"\d+$", el.get_attribute("componentkey")).group() for el in job_list_elements]
 
         context.logger.plain(f"Scraped {len(job_ids)} job ids")
