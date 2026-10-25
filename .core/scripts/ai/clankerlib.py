@@ -132,7 +132,7 @@ def en_masse_screening(job_previews, context):
 
 		return json_list
 	else:
-		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
+		context.logger.interruption("AI failed to respond, investigation is required; stopping the session...")
 		context.stop_event.set()
 
 		return None
