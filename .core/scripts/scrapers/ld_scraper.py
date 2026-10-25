@@ -100,7 +100,6 @@ class LinkedInScraper:
         url = f"www.linkedin.com/jobs/view/{job_id}/"
 
         context.logger.plain(f"Scraped preview for {title} by {publisher}")
-        self.sb.sleep(100)
 
         return ScrapedJob(job_id, self.get_website_name(), title, publisher, url)
 
@@ -114,8 +113,17 @@ class LinkedInScraper:
 
         title = self.sb.get_text("div[data-sdui-screen*='SemanticJobDetails'] p a[href*='linkedin.com/jobs/view/']")
         publisher = self.sb.get_text("div[data-sdui-screen*='SemanticJobDetails'] a[href*='linkedin.com/company/'] p a")
-        desc = self.sb.get_text(f"div[data-sdui-screen*='SemanticJobDetails'] #JobDetails_AboutTheJob_{job_id} span")
-        print(desc)
+
+        desc_selector = f"div[data-sdui-screen*='SemanticJobDetails'] #JobDetails_AboutTheJob_{job_id} span"
+
+        # Clicking the "more" button to expand the desc
+        try:
+            self.sb.click(desc_selector + " button", timeout=3)
+            self.sb.wait_for_ready_state_complete()
+        except NoSuchElementException:
+            pass
+
+        desc = self.sb.get_text(desc_selector)
 
         context.logger.plain(f"Scraped details for {title} by {publisher}")
 
