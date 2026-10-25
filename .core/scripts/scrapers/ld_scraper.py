@@ -79,6 +79,7 @@ class LinkedInScraper:
             target_url += "&f_TPR=" + {"24h": "r86400", "week": "r604800", "month": "r2592000"}[candidate_profile.get_static_data('FILTER-DATE-RANGE')]
             
         self.sb.goto(target_url)
+        self.sb.sleep(2) # loading grace
         self.sb.wait_for_ready_state_complete()
 
 
