@@ -7,7 +7,7 @@ You may use adaptive thinking, but only for ambiguous cases where candidate is c
 Your json schema:
 
 RESULT: OK if job passes, or short 5-10 word reason why not if it fails.
-ENTRIES: An array of 3-4 entry codes for entries from my profile that demonstrate why I'm a perfect candidate; at least 1 should be a school entry, prioritizing uni degrees; if not enough entries, send less. Empty if job fails.
+ENTRIES: An array of 4 entry codes for entries from my profile that demonstrate why I'm a perfect candidate; at least 1 should be a school entry, prioritizing uni degrees; if not enough entries, send less. Empty if job fails.
 
 Job filter:
 - The posting must be for an actual paid job or internship position.

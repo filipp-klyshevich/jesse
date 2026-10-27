@@ -22,7 +22,7 @@ Below is the schema that you must use for json:
 "ADJUSTED-ROLE-L30": ATS-optimized role to put on top of CV. Imply expertise in a polite way. Don't be too specific.
 
 Retrieve entries from my profile corresponding to codes I sent. For each entry with <CODE>, create fields:
-"CODE-TITLE-L50": Work title or project name and at what organization it was; don't mention type of entry, it's redundant; EMB-TITLE-RULES
+"CODE-TITLE-L50": Title, organization and/or project name if applicable; don't mention type of entry, it's redundant; EMB-TITLE-RULES
 "CODE-DATES-L18": This entry's range of dates;
 "CODE-BULLETS-L110": Array of bullets describing this entry, 110 symbols max each, based on info about this entry in my profile. Rewrite the simplified source bullets into polished, ATS-optimized, professional sentences, using vocabulary and keywords from the job description. Use highlights for all bullets.
 
