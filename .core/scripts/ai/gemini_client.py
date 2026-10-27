@@ -31,7 +31,7 @@ def request(prompt, logger, retries=3, retry_timer=5):
 
 	while True:
 		try:
-			gemini_client = genai.Client(api_key=get_rotating_api_key())
+			gemini_client = genai.Client(api_key=get_rotating_api_key(), http_options={"timeout": 30_000})
 			gemini_chat = gemini_client.chats.create(
 				model="gemini-3.1-flash-lite"
 			)
