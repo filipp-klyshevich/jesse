@@ -2,7 +2,7 @@ import os
 import re
 
 from seleniumbase import SB
-from seleniumbase.common.exceptions import NoSuchElementException
+from seleniumbase.common.exceptions import NoSuchElementException, StaleElementException
 
 import ai.clankerlib as clankerlib
 from misc.scraped_job import ScrapedJob
@@ -93,8 +93,14 @@ class LinkedInScraper:
             context.stop_event.set()
             return []
 
-        job_list_elements = self.sb.find_elements(job_el_selector)
-        job_ids = [re.search(r"\d+$", el.get_attribute("componentkey")).group() for el in job_list_elements]
+        while True:
+            try:
+                job_list_elements = self.sb.find_elements(job_el_selector)
+                job_ids = [re.search(r"\d+$", el.get_attribute("componentkey")).group() for el in job_list_elements]
+                break # StaleElementException avoided
+            except StaleElementException:
+                context.logger.interruption(f"StaleElementException encountered")
+                pass
 
         context.logger.plain(f"Scraped {len(job_ids)} job ids")
 
