@@ -67,7 +67,7 @@ class LinkedInScraper:
         # Building and opening a new search URL
         target_url = "www.linkedin.com/jobs/search/"
         target_url += "?geoId=" + location_data.get("GEO-ID")
-        target_url += "&keywords=these%20categories%20and%20closely%20related%3A%20" + boolean_search.replace('"', '')
+        target_url += "&keywords=results%20compliant%20with%20this%20boolean%20search%3A%20" + boolean_search.replace('"', '%22')
 
         exp_codes = ["276001", "277001", "278001", "272003", "279001"]
         filter_levels = candidate_profile.get_static_data('FILTER-EXP-LEVELS')
