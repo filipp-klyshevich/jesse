@@ -58,6 +58,7 @@ class JobSearchWorkflow:
 
 		curr_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
 		self.add_patience(MAX_PATIENCE)
+		self.query_successful = True
 
 		while self.still_running():
 			self.process_jobs_for_query(curr_query, location_data)
@@ -76,8 +77,6 @@ class JobSearchWorkflow:
 		self.logger.major("Applying new search query")
 		self.logger.plain(f"Current query: {boolean_search}")
 
-		self.add_patience(20)
-
 		self.scraper.apply_new_query(boolean_search, location_data, self)
 
 		while self.still_running():
@@ -92,6 +91,9 @@ class JobSearchWorkflow:
 				break
 
 		self.logger.plain("Processing for current query is over")
+
+		self.add_patience(10 if self.query_successful and self.patience > 0 else -20)
+		self.query_successful = False
 
 
 
@@ -206,6 +208,7 @@ class JobSearchWorkflow:
 			return
 
 		self.add_patience(10)
+		self.query_successful = True
 
 
 		self.logger.major(f"Preparing to generate PDF")
