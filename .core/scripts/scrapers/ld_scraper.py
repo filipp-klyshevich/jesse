@@ -63,17 +63,18 @@ class LinkedInScraper:
         context.logger.plain("Building and applying a new query")
 
         candidate_profile = context.candidate_profile
+        is_remote = location_data.get("REMOTE")
 
         # Building and opening a new search URL
         target_url = "www.linkedin.com/jobs/search/"
         target_url += "?geoId=" + location_data.get("GEO-ID")
-        target_url += "&keywords=results%20compliant%20with%20this%20boolean%20search%3A%20" + boolean_search.replace('"', '%22')
+        target_url += "&keywords=" + ("remote%20" if is_remote else "") + "jobs%20compliant%20with%20this%20boolean%20search%3A%20" + boolean_search.replace('"', '%22')
 
         exp_codes = ["276001", "277001", "278001", "272003", "279001"]
         filter_levels = candidate_profile.get_static_data('FILTER-EXP-LEVELS')
         target_url += "&f_SAL=f_SA_id_227001%3A" + "%2C".join([exp_codes[n - 1] for n in filter_levels])
 
-        if location_data.get("REMOTE"):
+        if is_remote:
             target_url += "%24f_SA_id_225001%3A272001"
 
         if candidate_profile.get_static_data('FILTER-DATE-RANGE') != "any":
