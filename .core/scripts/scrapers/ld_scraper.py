@@ -132,7 +132,7 @@ class LinkedInScraper:
         title = self.sb.get_text("div[data-sdui-screen*='SemanticJobDetails'] p a[href*='linkedin.com/jobs/view/']")
         publisher = self.sb.get_text("div[data-sdui-screen*='SemanticJobDetails'] div:has(+ button[aria-label='More options']) figure + p")
 
-        desc_selector = f"div[data-sdui-screen*='SemanticJobDetails'] #JobDetails_AboutTheJob_{job_id} span"
+        desc_selector = f"div[data-sdui-screen*='SemanticJobDetails'] #JobDetailsPeopleWhoCanHelpSlot_{job_id} + div span"
 
         # Clicking the "more" button to expand the desc
         try:
