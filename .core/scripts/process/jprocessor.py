@@ -13,12 +13,13 @@ MAX_PATIENCE = 60
 
 
 class JobSearchWorkflow:
-	def __init__(self, scraper, candidate_profile, database, logger, stop_event):
+	def __init__(self, scraper, candidate_profile, database, logger, stop_event, session_id):
 		self.scraper = scraper
 		self.candidate_profile = candidate_profile
 		self.database = database
 		self.logger = logger
 		self.stop_event = stop_event
+		self.session_id = session_id
 
 		self.patience = MAX_PATIENCE
 		self.gemini_down = False
@@ -215,8 +216,8 @@ class JobSearchWorkflow:
 
 		# Setting up the folder
 		recorder = JobFileRecord(job_details, self)
+		recorder.write_debug("session", str(self.session_id))
 		recorder.write_debug("opt_desc", job_details.desc)
-
 		recorder.write("job_posting", f"[InternetShortcut]\nURL={job_details.url}", "url")
 
 		
