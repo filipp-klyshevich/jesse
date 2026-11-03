@@ -60,6 +60,7 @@ class JobSearchWorkflow:
 		curr_query = self.candidate_profile.get_static_data('FILTER-SEARCH-QUERY')
 		self.add_patience(MAX_PATIENCE)
 		self.query_successful = True
+		self.any_new_job = True
 
 		while self.still_running():
 			self.process_jobs_for_query(curr_query, location_data)
@@ -91,6 +92,13 @@ class JobSearchWorkflow:
 			if not next_page_exists:
 				break
 
+		if not self.any_new_job:
+			context.logger.interruption("A new query didn't yield a single new posting, something is wrong; stopping the session...")
+            self.stop_event.set()
+            return
+
+		self.any_new_job = False
+
 		self.logger.plain("Processing for current query is over")
 
 		self.add_patience(10 if self.query_successful and self.patience > 0 else -20)
@@ -107,6 +115,8 @@ class JobSearchWorkflow:
 
 		if not job_ids:
 			return
+
+		self.any_new_job = True
 
 	
 		# Preview scraping and initial filtering
