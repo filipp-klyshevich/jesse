@@ -9,6 +9,7 @@ import ai.clankerlib as clankerlib
 from misc.scraped_job import ScrapedJob
 
 
+
 class LinkedInScraper:
     def __enter__(self):
         self.sb_context = SB(uc=True, test=True)
@@ -19,12 +20,15 @@ class LinkedInScraper:
         return self
 
 
+
     def __exit__(self, exc_type, exc_value, traceback):
         self.sb_context.__exit__(exc_type, exc_value, traceback)
 
 
+
     def get_website_name(self):
         return "linkedin"
+
 
 
     def login(self, context):
@@ -43,6 +47,7 @@ class LinkedInScraper:
         context.logger.success("Login successful")
 
 
+
     def solve_if_captcha(self, destination_url, logger):
         self.sb.sleep(1) # loading grace
 
@@ -59,6 +64,7 @@ class LinkedInScraper:
                 raise TimeoutException("Captcha not passed")
 
 
+
     def apply_new_query(self, boolean_search, location_data, context):
         context.logger.plain("Building and applying a new query")
 
@@ -70,28 +76,53 @@ class LinkedInScraper:
 
         # Building query descriptors for LinkedIn AI search
         queryDescriptors = "remote%20" if is_remote else ""
-        queryDescriptors += "internship%20" if exp_levels == [ "internship" ] else ""
-        queryDescriptors += "part-time%20" if empl_types == [ "part-time" ] else "" 
+        queryDescriptors += "internship%20" if exp_levels == ["internship"] else ""
+        queryDescriptors += "part-time%20" if empl_types == ["part-time"] else "" 
 
 
-        # Building and opening a new search URL
+        # Building the full search URL
         target_url = "www.linkedin.com/jobs/search/"
         target_url += "?geoId=" + location_data.get("GEO-ID")
         target_url += "&keywords=" + queryDescriptors + "jobs%20for%20this%20boolean%20search%3A%20" + boolean_search.replace('"', '%22')
 
-        exp_codes = ["276001", "277001", "278001", "272003", "279001"]
-        filter_levels = candidate_profile.get_static_data('FILTER-EXP-LEVELS')
-        target_url += "&f_SAL=f_SA_id_227001%3A" + "%2C".join([exp_codes[n - 1] for n in filter_levels])
+        if candidate_profile.get_static_data('FILTER-DATE-RANGE') != "any":
+            target_url += "&f_TPR=" + {"24h": "r86400", "week": "r604800", "month": "r2592000"}[candidate_profile.get_static_data('FILTER-DATE-RANGE')]
+
+
+        # Special URL descriptors
+        target_url += "&f_SAL="
+
+        type_codes = {"full-time": "272015", "part-time": "273001"}
+        target_url += "f_SA_id_226001%3A" + "%2C".join([type_codes[type] for type in empl_types])
+
+        if exp_levels == ["internship"]:
+            target_url += "%2C275001"
+        else:
+            exp_codes = {
+                "internship": ["276001"],
+                "entry": ["276001"],
+                "middle": ["277001"],
+                "senior": ["277001", "278001"],
+                "director": ["278001", "272003", "279001"]
+            }
+
+            mapped_codes = {
+                code
+                for level in exp_levels
+                for code in exp_codes[level]
+            }
+
+            target_url += "%24f_SA_id_227001%3A" + "%2C".join(mapped_codes)
 
         if is_remote:
             target_url += "%24f_SA_id_225001%3A272001"
 
-        if candidate_profile.get_static_data('FILTER-DATE-RANGE') != "any":
-            target_url += "&f_TPR=" + {"24h": "r86400", "week": "r604800", "month": "r2592000"}[candidate_profile.get_static_data('FILTER-DATE-RANGE')]
-            
+        
+        # Finally opening the URL            
         self.sb.goto(target_url)
         self.sb.sleep(2) # loading grace
         self.sb.wait_for_ready_state_complete()
+
 
 
     def scrape_job_ids(self, context):
@@ -118,6 +149,7 @@ class LinkedInScraper:
         return job_ids
 
 
+
     def scrape_preview_for(self, job_id, context):
         job_el_selector = f"#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey='job-card-component-ref-{job_id}']"
         self.sb.scroll_into_view(job_el_selector)
@@ -129,6 +161,7 @@ class LinkedInScraper:
         context.logger.plain(f"Scraped preview for {title} by {publisher}")
 
         return ScrapedJob(job_id, self.get_website_name(), title, publisher, url)
+
 
 
     def scrape_details_for(self, job_preview, context):
@@ -155,6 +188,7 @@ class LinkedInScraper:
         context.logger.plain(f"Scraped details for {title} by {publisher}")
 
         return ScrapedJob(job_id, self.get_website_name(), title, publisher, job_preview.url, desc)
+
 
 
     def try_next_page(self, context):
