@@ -64,11 +64,20 @@ class LinkedInScraper:
 
         candidate_profile = context.candidate_profile
         is_remote = location_data.get("REMOTE")
+        exp_levels = candidate_profile.get_static_data("FILTER-EXP-LEVELS")
+        empl_types = candidate_profile.get_static_data("FILTER-EMPL-TYPES")
+
+
+        # Building query descriptors for LinkedIn AI search
+        queryDescriptors = "remote%20" if is_remote else ""
+        queryDescriptors += "internship%20" if exp_levels == [ "internship" ] else ""
+        queryDescriptors += "part-time%20" if empl_types == [ "part-time" ] else "" 
+
 
         # Building and opening a new search URL
         target_url = "www.linkedin.com/jobs/search/"
         target_url += "?geoId=" + location_data.get("GEO-ID")
-        target_url += "&keywords=" + ("remote%20" if is_remote else "") + "jobs%20compliant%20with%20this%20boolean%20search%3A%20" + boolean_search.replace('"', '%22')
+        target_url += "&keywords=" + queryDescriptors + "jobs%20for%20this%20boolean%20search%3A%20" + boolean_search.replace('"', '%22')
 
         exp_codes = ["276001", "277001", "278001", "272003", "279001"]
         filter_levels = candidate_profile.get_static_data('FILTER-EXP-LEVELS')

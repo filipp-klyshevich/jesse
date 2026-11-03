@@ -188,7 +188,7 @@ class JobSearchWorkflow:
 		result, lang_code = filters.is_valid_lang(job_details, self)
 
 		if not lang_code:
-			self.logger.plain("Language filter returned null code, seems that something went wrong")
+			self.logger.plain("Language filter returned null code, something went wrong")
 			return
 
 		if not result:
@@ -200,7 +200,7 @@ class JobSearchWorkflow:
 		result, reason, entries = filters.evaluate_offer(job_details, self)
 
 		if not reason and not entries:
-			self.logger.plain("Final evaluation returned all nulls, seems that something went wrong")
+			self.logger.plain("Final evaluation returned all nulls, something went wrong")
 			return
 
 		if not result:
@@ -211,11 +211,12 @@ class JobSearchWorkflow:
 		self.add_patience(10)
 		self.query_successful = True
 
-
 		self.logger.major(f"Preparing to generate PDF")
+
 
 		# Setting up the folder
 		recorder = JobFileRecord(job_details, self)
+
 		recorder.write_debug("session", str(self.session_id))
 		recorder.write_debug("opt_desc", job_details.desc)
 		recorder.write("job_posting", f"[InternetShortcut]\nURL={job_details.url}", "url")
@@ -230,7 +231,7 @@ class JobSearchWorkflow:
 		cv_args = clankerlib.generate_cv_args(job_details, entries, max_bullets_entry, recorder, self)
 
 		if not cv_args:
-			self.logger.plain("CV args gen returned null, seems that something went wrong")
+			self.logger.plain("CV args gen returned null, something went wrong")
 			return
 
 		cv_args = self.assert_args_length(cv_args)
@@ -239,7 +240,7 @@ class JobSearchWorkflow:
 			cv_args["COVER-LETTER-BODY-L1600"] = clankerlib.generate_cover_body(job_details, entries, recorder, self)
 
 			if not cv_args["COVER-LETTER-BODY-L1600"]:
-				self.logger.plain("Cover body gen returned null, seems that something went wrong")
+				self.logger.plain("Cover body gen returned null, something went wrong")
 				return
 		
 
