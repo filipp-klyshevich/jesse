@@ -69,14 +69,15 @@ class LinkedInScraper:
         context.logger.plain("Building and applying a new query")
 
         candidate_profile = context.candidate_profile
-        is_remote = location_data.get("REMOTE")
         exp_levels = candidate_profile.get_static_data("FILTER-EXP-LEVELS")
         empl_types = candidate_profile.get_static_data("FILTER-EMPL-TYPES")
+        is_remote = location_data.get("REMOTE")
+        internships_only = exp_levels == ["internship"]
 
 
         # Building query descriptors for LinkedIn AI search
         queryDescriptors = "remote%20" if is_remote else ""
-        queryDescriptors += "internship%20" if exp_levels == ["internship"] else ""
+        queryDescriptors += "internship%20" if internships_only else ""
         queryDescriptors += "part-time%20" if empl_types == ["part-time"] else "" 
 
 
@@ -90,14 +91,16 @@ class LinkedInScraper:
 
 
         # Special URL descriptors
-        target_url += "&f_SAL="
+        target_url += "&f_SAL=f_SA_id_226001%3A"
 
-        type_codes = {"full-time": "272015", "part-time": "273001"}
-        target_url += "f_SA_id_226001%3A" + "%2C".join([type_codes[type] for type in empl_types])
+        if "internship" in exp_levels:
+            target_url += "275001" + ("%2C" if not internships_only else "")
 
-        if exp_levels == ["internship"]:
-            target_url += "%2C275001"
-        else:
+        # For internships-only cases, most descriptors are skipped
+        if not internships_only:
+            type_codes = {"full-time": "272015", "part-time": "273001"}
+            target_url += "f_SA_id_226001%3A" + "%2C".join([type_codes[type] for type in empl_types])
+
             exp_codes = {
                 "internship": ["276001"],
                 "entry": ["276001"],
