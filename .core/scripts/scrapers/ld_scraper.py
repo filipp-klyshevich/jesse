@@ -99,11 +99,11 @@ class LinkedInScraper:
         # For internships-only cases, most descriptors are skipped
         if not internships_only:
             type_codes = {"full-time": "272015", "part-time": "273001"}
-            target_url += "f_SA_id_226001%3A" + "%2C".join([type_codes[type] for type in empl_types])
+            target_url += "%2C".join([type_codes[type] for type in empl_types])
 
             exp_codes = {
                 "internship": ["276001"],
-                "entry": ["276001"],
+                "junior": ["276001"],
                 "middle": ["277001"],
                 "senior": ["277001", "278001"],
                 "director": ["278001", "272003", "279001"]

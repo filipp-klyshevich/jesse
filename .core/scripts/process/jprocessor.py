@@ -94,8 +94,8 @@ class JobSearchWorkflow:
 
 		if not self.any_new_job:
 			context.logger.interruption("A new query didn't yield a single new posting, something is wrong; stopping the session...")
-            self.stop_event.set()
-            return
+			self.stop_event.set()
+			return
 
 		self.any_new_job = False
 
