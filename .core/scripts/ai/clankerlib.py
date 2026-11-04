@@ -122,7 +122,7 @@ def en_masse_screening(job_previews, context):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, context.logger, should_think=True)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, context.logger, should_think=True, effort="low")
 
 	if ai_response:
 		json_list = json_repair.loads(ai_response)
