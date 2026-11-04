@@ -9,7 +9,7 @@ import process.filters as filters
 import process.pdfmaster as pdfmaster
 
 
-MAX_PATIENCE = 60
+MAX_PATIENCE = 50
 
 
 class JobSearchWorkflow:
