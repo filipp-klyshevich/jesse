@@ -84,7 +84,7 @@ class LinkedInScraper:
         # Building the full search URL
         target_url = "www.linkedin.com/jobs/search/"
         target_url += "?geoId=" + location_data.get("GEO-ID")
-        target_url += "&keywords=" + queryDescriptors + "jobs%20for%20this%20boolean%20search%3A%20" + boolean_search.replace('"', '%22')
+        target_url += "&keywords=" + queryDescriptors + "jobs%20from%20these%20fields%3A%20" + boolean_search.replace('"', '%22')
 
         if candidate_profile.get_static_data('FILTER-DATE-RANGE') != "any":
             target_url += "&f_TPR=" + {"24h": "r86400", "week": "r604800", "month": "r2592000"}[candidate_profile.get_static_data('FILTER-DATE-RANGE')]
