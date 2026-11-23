@@ -11,6 +11,7 @@ def execute_js(sb, code, **values):
     return sb.cdp.evaluate(f"(() => {{ {variables}\n{code} }})()")
 
 
+
 def wait_until(callback, timeout=10):
     deadline = time.monotonic() + timeout
 
@@ -23,3 +24,8 @@ def wait_until(callback, timeout=10):
             return None
 
         time.sleep(0.25)
+
+
+
+def wait_for_page_load(sb, timeout=20):
+    return wait_until(lambda: execute_js(sb, 'return document.readyState === "complete";'), timeout=timeout)

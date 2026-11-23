@@ -1,14 +1,10 @@
-import json
 import os
-import re
 
 from seleniumbase import SB
-from selenium.common.exceptions import StaleElementReferenceException
-from seleniumbase.common.exceptions import NoSuchElementException, TimeoutException
+from seleniumbase.common.exceptions import TimeoutException
 
-import ai.clankerlib as clankerlib
 from misc.scraped_job import ScrapedJob
-from scrapers.scraper_utils import execute_js, wait_until
+from scrapers.scraper_utils import execute_js, wait_until, wait_for_page_load
 
 
 
@@ -42,11 +38,11 @@ class LinkedInScraper:
 
         start_url = "www.linkedin.com/jobs/"
         self.sb.goto(start_url)
-        self.sb.wait_for_ready_state_complete()
+        wait_for_page_load(self.sb)
 
         self.sb.type("#session_key", os.getenv("LD_LOGIN"))
         self.sb.type("#session_password", os.getenv("LD_PASSWORD") + "\n")
-        self.sb.wait_for_ready_state_complete()
+        wait_for_page_load(self.sb)
 
         self.solve_if_captcha(start_url, context.logger)
 
@@ -58,16 +54,15 @@ class LinkedInScraper:
         self.sb.sleep(1) # loading grace
 
         if destination_url not in self.sb.get_current_url():
-            logger.interruption("Captcha encountered, awaiting manual solve")
+            logger.eyesore("Possible captcha encountered, awaiting manual intervention")
 
             for i in range(120): # waiting up to 120s
                 self.sb.sleep(1)
 
                 if destination_url in self.sb.get_current_url():
-                    self.sb.wait_for_ready_state_complete()
                     break
-            else:
-                raise TimeoutException("Captcha not passed")
+
+            raise TimeoutException("Captcha not passed")
 
 
 
@@ -129,22 +124,22 @@ class LinkedInScraper:
         
         # Finally opening the URL            
         self.sb.goto(target_url)
-        self.sb.sleep(2) # loading grace
-        self.sb.wait_for_ready_state_complete()
+        self.sb.sleep(1) # loading grace
+        wait_for_page_load(self.sb)
 
 
 
     def _retrieve_ids(self):
-    return execute_js(self.sb, r"""
-        return Array.from(document.querySelectorAll(selector))
-            .map(el => el.getAttribute("componentkey")?.match(/(\d+)$/)?.[1])
-            .filter(Boolean);
-        """, selector=self.JOB_CARDS_SEL)
+        return execute_js(self.sb, r"""
+            return Array.from(document.querySelectorAll(selector))
+                .map(el => el.getAttribute("componentkey")?.match(/(\d+)$/)?.[1])
+                .filter(Boolean);
+            """, selector=self.JOB_CARDS_SEL)
 
 
 
     def scrape_job_ids(self, context):
-        job_ids = self.wait_until(execute_js, timeout=20)
+        job_ids = wait_until(_retrieve_ids, timeout=20)
 
         if not job_ids:
             context.logger.interruption("No job cards found, something is wrong; stopping session...")
@@ -179,7 +174,7 @@ class LinkedInScraper:
             context.logger.interruption(f"Failed to scrape preview for {job_id}")
             return None
 
-        context.logger.plain(f"Scraped preview for {result["title"]} by {result["publisher"]}")
+        context.logger.plain(f"Scraped preview for {result['title']} by {result['publisher']}")
 
         url = f"https://www.linkedin.com/jobs/view/{job_id}/"
         return ScrapedJob(job_id, self.get_website_name(), result["title"], result["publisher"], url)
@@ -238,10 +233,10 @@ class LinkedInScraper:
     def try_next_page(self, context):
         context.logger.plain("Going to the next page...")
 
+        self.sb.cdp.scroll_to_bottom()
+
         next_button = ("#workspace div[componentkey='SearchResultsMainContent'] button[data-testid='pagination-controls-next-button-visible']")
         previous_ids = self._retrieve_ids()
-
-        self.sb.cdp.scroll_to_bottom()
 
         try:
             self.sb.cdp.click(next_button, timeout=3)
