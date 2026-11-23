@@ -187,29 +187,51 @@ class LinkedInScraper:
 
 
     def scrape_details_for(self, job_preview, context):
-        context.logger.plain(f"Scraping details...")
-        job_id = job_preview.job_id
+        context.logger.plain("Scraping details...")
 
-        self.sb.click(f"#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey='job-card-component-ref-{job_id}']")
-        self.sb.wait_for_ready_state_complete()
+        job_id = str(job_preview.job_id)
+        card_sel = f"{self.JOB_CARDS_SEL}[componentkey='job-card-component-ref-{job_id}']"
+        desc_sel = f"#JobDetailsPeopleWhoCanHelpSlot_{job_id} + div span"
 
-        title = self.sb.get_text("div[data-sdui-screen*='SemanticJobDetails'] p a[href*='linkedin.com/jobs/view/']")
-        publisher = self.sb.get_text("div[data-sdui-screen*='SemanticJobDetails'] div:has(+ button[aria-label='More options']) figure + p")
+        self.sb.cdp.click(card_sel, timeout=5)
 
-        desc_selector = f"div[data-sdui-screen*='SemanticJobDetails'] #JobDetailsPeopleWhoCanHelpSlot_{job_id} + div span"
+        def read_details():
+            return execute_js(self.sb, r"""
+                const panel = document.querySelector(panelSelector);
+                const linked_title = panel?.querySelector("p a[href*='/jobs/view/']");
+                if (!linked_title || new URL(linked_title.href).pathname.split("/")[3] !== jobId) return null;
 
-        # Clicking the "more" button to expand the desc
-        try:
-            self.sb.click(desc_selector + " button", timeout=3)
-            self.sb.wait_for_ready_state_complete()
-        except NoSuchElementException:
-            pass
+                const publisher = panel.querySelector("div:has(+ button[aria-label='More options']) figure + p")?.textContent.trim();
+                const description = panel.querySelector(descSelector)?.textContent.trim();
+                if (!publisher || !description) return null;
 
-        desc = self.sb.get_text(desc_selector)
+                return {title: linked_title.textContent.trim(), publisher, description};
+            """, panelSelector=self.DETAIL_PANEL_SEL, descSelector=desc_sel, jobId=job_id)
 
-        context.logger.plain(f"Scraped details for {title} by {publisher}")
+        result = wait_until(read_details, timeout=10)
 
-        return ScrapedJob(job_id, self.get_website_name(), title, publisher, job_preview.url, desc)
+        if not result:
+            context.logger.interruption(f"Details for {job_id} did not load properly")
+            return None
+
+
+        # Expand description if a "more" button exists
+        more_sel = f"{self.DETAIL_PANEL_SEL} {desc_sel} button"
+
+        def expanded():
+            updated = read_details()
+            if updated and updated["description"] != result["description"]:
+                return updated
+            return None
+
+        if self.sb.cdp.is_element_visible(more_sel):
+            self.sb.cdp.click(more_sel, timeout=3)
+            result = wait_until(expanded, timeout=3) or result
+
+
+        context.logger.plain(f"Scraped details for {result['title']} by {result['publisher']}")
+
+        return ScrapedJob(job_id, self.get_website_name(), result["title"], result["publisher"], job_preview.url, result["description"])
 
 
 
