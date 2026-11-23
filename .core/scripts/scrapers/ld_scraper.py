@@ -144,7 +144,7 @@ class LinkedInScraper:
 
 
     def scrape_job_ids(self, context):
-        job_ids = self.wait_until(execute_js, timeout=15)
+        job_ids = self.wait_until(execute_js, timeout=20)
 
         if not job_ids:
             context.logger.interruption("No job cards found, something is wrong; stopping session...")
@@ -236,14 +236,26 @@ class LinkedInScraper:
 
 
     def try_next_page(self, context):
-        context.logger.plain(f"Going to the next page...")
-        self.sb.scroll_to_bottom()
+        context.logger.plain("Going to the next page...")
+
+        next_button = ("#workspace div[componentkey='SearchResultsMainContent'] button[data-testid='pagination-controls-next-button-visible']")
+        previous_ids = self._retrieve_ids()
+
+        self.sb.cdp.scroll_to_bottom()
 
         try:
-            self.sb.click("#workspace div[componentkey='SearchResultsMainContent'] button[data-testid=pagination-controls-next-button-visible]", timeout=3)
-        except NoSuchElementException:
-            context.logger.failure("Next page is not found")
+            self.sb.cdp.click(next_button, timeout=3)
+        except Exception as e:
+            context.logger.failure(f"Next page not found with {e}")
             return False
 
-        self.sb.wait_for_ready_state_complete()
+        def page_changed():
+            ids = self._retrieve_ids()
+            return bool(ids and ids != previous_ids)
+
+        if not wait_until(page_changed, timeout=20):
+            context.logger.interruption("Next page did not load, something is wrong; stopping session...")
+            context.stop_event.set()
+            return False
+
         return True
