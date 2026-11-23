@@ -178,7 +178,6 @@ class LinkedInScraper:
 
                 if result is None:
                     context.logger.interruption(f"Preview for job {job_id} couldn't be read by JavaScript")
-                    time.sleep(0.5)
                     continue
 
                 context.logger.plain(f"Scraped preview for {result['title']} by {result['publisher']}")
@@ -187,26 +186,13 @@ class LinkedInScraper:
                 return ScrapedJob(job_id, self.get_website_name(), result['title'], result['publisher'], url)
 
             except Exception as e:
-                context.logger.interruption(f"Preview extraction failed for {job_id}: {e}")
+                context.logger.interruption(f"Preview extraction for job {job_id} failed with {e}")
 
-            if attempt < 2:
-                time.sleep(0.5)
+            time.sleep(0.5) 
 
-    context.logger.failure(
-        f"Failed to scrape preview for job {job_id}"
-    )
-    return None
-
-        self.sb.scroll_into_view(job_el_selector)
-
-        title = self.sb.get_text(job_el_selector + " figure + div > div > div > div > div:nth-child(1) > p > span[aria-hidden='true']").strip()
-        publisher = self.sb.get_text(job_el_selector + " figure + div > div > div > div > div:nth-child(2) > p")
-        url = f"www.linkedin.com/jobs/view/{job_id}/"
-
-        context.logger.plain(f"Scraped preview for {title} by {publisher}")
-
-        return ScrapedJob(job_id, self.get_website_name(), title, publisher, url)
-
+        context.logger.interruption(f"Failed to scrape preview for job {job_id}")
+        return None
+    
 
 
     def scrape_details_for(self, job_preview, context):
