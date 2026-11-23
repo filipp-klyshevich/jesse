@@ -8,10 +8,15 @@ from seleniumbase.common.exceptions import NoSuchElementException, TimeoutExcept
 
 import ai.clankerlib as clankerlib
 from misc.scraped_job import ScrapedJob
+from scrapers.scraper_utils import execute_js, wait_until
 
 
 
 class LinkedInScraper:
+    JOB_CARDS_SEL = "#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey^='job-card-component-ref']"
+    DETAIL_PANEL_SEL = "div[data-sdui-screen*='SemanticJobDetails']"
+
+
     def __enter__(self):
         self.sb_context = SB(uc=True, test=True)
         self.sb = self.sb_context.__enter__() # Because this method may not return self
@@ -129,70 +134,56 @@ class LinkedInScraper:
 
 
 
-    def scrape_job_ids(self, context):
-        job_el_selector = "#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey^='job-card-component-ref']"
+    def _retrieve_ids(self):
+    return execute_js(self.sb, r"""
+        return Array.from(document.querySelectorAll(selector))
+            .map(el => el.getAttribute("componentkey")?.match(/(\d+)$/)?.[1])
+            .filter(Boolean);
+        """, selector=self.JOB_CARDS_SEL)
 
-        try:
-            self.sb.wait_for_element(job_el_selector, timeout=20)
-        except NoSuchElementException:
-            context.logger.interruption("No list elements found, something is wrong; stopping the session...")
+
+
+    def scrape_job_ids(self, context):
+        job_ids = self.wait_until(execute_js, timeout=15)
+
+        if not job_ids:
+            context.logger.interruption("No job cards found, something is wrong; stopping session...")
             context.stop_event.set()
             return []
 
-        while True:
-            try:
-                job_list_elements = self.sb.find_elements(job_el_selector)
-                job_ids = [re.search(r"\d+$", el.get_attribute("componentkey")).group() for el in job_list_elements]
-                break # StaleElementException avoided
-            except StaleElementReferenceException:
-                context.logger.interruption(f"StaleElementException encountered")
-                pass
-
+        job_ids = list(dict.fromkeys(job_ids))
         context.logger.plain(f"Scraped {len(job_ids)} job ids")
-
         return job_ids
 
 
 
     def scrape_preview_for(self, job_id, context):
-        job_el_selector = f"#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey='job-card-component-ref-{job_id}']"
+        selector = f"{self.JOB_CARDS_SEL}[componentkey='job-card-component-ref-{job_id}']"
 
-        script = f"""
-            (() => {{
-                const card = document.querySelector({json.dumps(job_el_selector)});
+        def read_preview():
+            return execute_js(self.sb, """
+                const card = document.querySelector(selector);
                 if (!card) return null;
 
-                card.scrollIntoView({{ behavior: "instant", block: "nearest" }});
+                card.scrollIntoView({block: "nearest"});
 
-                const title = card.querySelector("figure + div > div > div > div > div:nth-child(1) > p > span[aria-hidden='true']");
-                const publisher = card.querySelector("figure + div > div > div > div > div:nth-child(2) > p");
-                if (!title || !publisher) return null;
+                const title = card.querySelector("figure + div > div > div > div > div:nth-child(1) > p > span[aria-hidden='true']")?.textContent.trim();
+                const publisher = card.querySelector("figure + div > div > div > div > div:nth-child(2) > p")?.textContent.trim();
 
-                return {{ title: title.textContent.trim(), publisher: publisher.textContent.trim()}};
-            }})()
-        """
+                return title && publisher ? {title, publisher} : null;
+            """, selector=selector)
 
-        for attempt in range(3):
-            try:
-                result = self.sb.cdp.evaluate(script)
+        result = wait_until(read_preview, timeout=3)
 
-                if result is None:
-                    context.logger.interruption(f"Preview for job {job_id} couldn't be read by JavaScript")
-                    continue
+        if not result:
+            context.logger.interruption(f"Failed to scrape preview for {job_id}")
+            return None
 
-                context.logger.plain(f"Scraped preview for {result['title']} by {result['publisher']}")
+        context.logger.plain(f"Scraped preview for {result["title"]} by {result["publisher"]}")
 
-                url = f"https://www.linkedin.com/jobs/view/{job_id}/"
-                return ScrapedJob(job_id, self.get_website_name(), result['title'], result['publisher'], url)
+        url = f"https://www.linkedin.com/jobs/view/{job_id}/"
+        return ScrapedJob(job_id, self.get_website_name(), result["title"], result["publisher"], url)
 
-            except Exception as e:
-                context.logger.interruption(f"Preview extraction for job {job_id} failed with {e}")
-
-            time.sleep(0.5) 
-
-        context.logger.interruption(f"Failed to scrape preview for job {job_id}")
-        return None
-    
 
 
     def scrape_details_for(self, job_preview, context):
