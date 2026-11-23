@@ -164,6 +164,9 @@ class JobSearchWorkflow:
 
 			job_preview = self.scraper.scrape_preview_for(job_id, self)
 
+			if not job_preview:
+				continue
+
 
 			# Blacklist filter
 			if filters.is_blacklisted(job_preview, self):

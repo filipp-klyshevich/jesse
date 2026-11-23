@@ -1,9 +1,10 @@
+import json
 import os
 import re
 
 from seleniumbase import SB
 from selenium.common.exceptions import StaleElementReferenceException
-from seleniumbase.common.exceptions import NoSuchElementException
+from seleniumbase.common.exceptions import NoSuchElementException, TimeoutException
 
 import ai.clankerlib as clankerlib
 from misc.scraped_job import ScrapedJob
@@ -155,6 +156,47 @@ class LinkedInScraper:
 
     def scrape_preview_for(self, job_id, context):
         job_el_selector = f"#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey='job-card-component-ref-{job_id}']"
+
+        script = f"""
+            (() => {{
+                const card = document.querySelector({json.dumps(job_el_selector)});
+                if (!card) return null;
+
+                card.scrollIntoView({{ behavior: "instant", block: "nearest" }});
+
+                const title = card.querySelector("figure + div > div > div > div > div:nth-child(1) > p > span[aria-hidden='true']");
+                const publisher = card.querySelector("figure + div > div > div > div > div:nth-child(2) > p");
+                if (!title || !publisher) return null;
+
+                return {{ title: title.textContent.trim(), publisher: publisher.textContent.trim()}};
+            }})()
+        """
+
+        for attempt in range(3):
+            try:
+                result = self.sb.cdp.evaluate(script)
+
+                if result is None:
+                    context.logger.interruption(f"Preview for job {job_id} couldn't be read by JavaScript")
+                    time.sleep(0.5)
+                    continue
+
+                context.logger.plain(f"Scraped preview for {result['title']} by {result['publisher']}")
+
+                url = f"https://www.linkedin.com/jobs/view/{job_id}/"
+                return ScrapedJob(job_id, self.get_website_name(), result['title'], result['publisher'], url)
+
+            except Exception as e:
+                context.logger.interruption(f"Preview extraction failed for {job_id}: {e}")
+
+            if attempt < 2:
+                time.sleep(0.5)
+
+    context.logger.failure(
+        f"Failed to scrape preview for job {job_id}"
+    )
+    return None
+
         self.sb.scroll_into_view(job_el_selector)
 
         title = self.sb.get_text(job_el_selector + " figure + div > div > div > div > div:nth-child(1) > p > span[aria-hidden='true']").strip()
