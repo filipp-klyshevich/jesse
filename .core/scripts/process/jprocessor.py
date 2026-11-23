@@ -195,22 +195,24 @@ class JobSearchWorkflow:
 	def fully_process_job(self, job_preview):
 		self.logger.major(f"Evaluating job {job_preview.title}")
 
-		# Optimizing desc to cut costs
 		job_details_unopt = self.scraper.scrape_details_for(job_preview, self)
-		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc, self)
-		job_details = ScrapedJob(*job_details_unopt.pack_tuple(5), optimized_desc)
-
+		
 
 		# Language filter
-		result, lang_code = filters.is_valid_lang(job_details, self)
+		result, lang_code = filters.is_valid_lang(job_details_unopt, self)
 
 		if not lang_code:
 			self.logger.plain("Language filter returned null code, something went wrong")
 			return
 
 		if not result:
-			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", lang_code)  # recording unopt. desc is intentional
+			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", lang_code)
 			return
+
+
+		# Optimizing description
+		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc, self)
+		job_details = ScrapedJob(*job_details_unopt.pack_tuple(5), optimized_desc)
 
 
 		# Final evaluation
