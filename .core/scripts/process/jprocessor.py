@@ -196,13 +196,17 @@ class JobSearchWorkflow:
 		self.logger.major(f"Evaluating job {job_preview.title}")
 
 		job_details_unopt = self.scraper.scrape_details_for(job_preview, self)
+
+		if not job_details_unopt:
+			self.logger.eyesore("returning early!")  # debug output, remove
+			return
 		
 
 		# Language filter
 		result, lang_code = filters.is_valid_lang(job_details_unopt, self)
 
 		if not lang_code:
-			self.logger.plain("Language filter returned null code, something went wrong")
+			self.logger.interruption("Language filter returned null code, something went wrong")
 			return
 
 		if not result:

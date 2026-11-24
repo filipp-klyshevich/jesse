@@ -100,7 +100,7 @@ def request_sonnet(prompt, system_prompt, expected_max_tokens, logger, should_th
 				request_params["thinking"] = { "type": "adaptive", "display": "summarized" }
 				request_params["output_config"] = { "effort": effort }
 			else:
-				request_params["thinking"] = { "type": "disabled" }
+				request_params["thinking"] = { "type": "between_tools" }
 
 			client = anthropic.Anthropic()
 			ai_response = client.messages.create(**request_params)
