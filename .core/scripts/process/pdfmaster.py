@@ -200,9 +200,10 @@ def compile_pdf(file_name, plain_tex, recorder, context):
 			"latexmk",
 			"-xelatex",
 			"-interaction=nonstopmode",
-			"--aux-directory=" + str(aux_folder),
-			"-output-directory=" + str(output_tex_file.parent),
-			str(output_tex_file)
+			"-halt-on-error",
+			"--aux-directory=" + str(aux_folder.resolve()),
+			"-output-directory=.",
+			output_tex_file.name
 		],
 		cwd=comp_dir,
 		stdout=subprocess.PIPE,
