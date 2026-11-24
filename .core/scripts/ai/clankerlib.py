@@ -12,36 +12,6 @@ from process.pdfmaster import is_overcapped, true_length
 
 # ===== Gemini ============================================================================
 
-def identify_dupes(new_string, existing_strings, of_publisher, context):
-	context.logger.ai(f"Identifying dupes of {new_string}...")
-
-	prompt = (
-		Prompts.new()
-		.add_file_prompt("identify_dupes_pub" if of_publisher else "identify_dupes")
-		.add_literal("The new name is:")
-		.add_literal(new_string)
-		.add_literal("Below is the list of existing names in my database:")
-		.add_literal("\n".join(existing_strings))
-		.build()
-	)
-
-
-	if not context.gemini_down:
-		ai_response, crit_fail = gemini.request(prompt, context.logger)
-	else:
-		ai_response, crit_fail = gemini.request(prompt, context.logger, retries=1, retry_timer=3)
-
-	context.gemini_down = crit_fail
-
-
-	if ai_response:
-		context.logger.ai(f"AI responded with {ai_response}")
-		return ai_response
-	else:
-		context.logger.interruption(f"AI failed to respond, initiating fallback")
-		return identify_dupes_fallback(new_string, existing_strings, of_publisher, context)
-
-
 
 def optimize_desc(job_desc, context):
 	context.logger.ai("Optimizing job description...")
@@ -75,8 +45,8 @@ def optimize_desc(job_desc, context):
 
 # ===== Claude ============================================================================
 
-def identify_dupes_fallback(new_string, existing_strings, of_publisher, context):
-	context.logger.ai(f"Fallback: identifying dupes of {new_string}...")
+def identify_dupes(new_string, existing_strings, of_publisher, context):
+	context.logger.ai(f"Identifying dupes of {new_string}...")
 
 	system_prompt = (
 		Prompts.new()
