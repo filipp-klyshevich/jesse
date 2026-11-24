@@ -20,6 +20,7 @@ def request_haiku(prompt, system_prompt, expected_max_tokens, logger, retries=3,
 			request_params = {
 				"model": "claude-haiku-5-5",
 				"max_tokens": CRITICAL_TOKEN_LIMIT,
+				"thinking": { "type": "disabled" },
 				"system": [
 					{
 						"type": "text",
@@ -76,7 +77,7 @@ def request_sonnet(prompt, system_prompt, expected_max_tokens, logger, should_th
 	while True:
 		try:
 			request_params = {
-				"model": "claude-sonnet-5",
+				"model": "claude-sonnet-5-5",
 				"max_tokens": CRITICAL_TOKEN_LIMIT,
 				"system": [
 					{
