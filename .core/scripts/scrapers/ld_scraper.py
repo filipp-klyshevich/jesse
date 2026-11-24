@@ -240,7 +240,7 @@ class LinkedInScraper:
         try:
             self.sb.cdp.click(next_button, timeout=3)
         except Exception as e:
-            context.logger.failure(f"Next page not found with {e}")
+            context.logger.failure(f"Encountered {type(e).__name__} when going to next page")
             return False
 
         def page_changed():
