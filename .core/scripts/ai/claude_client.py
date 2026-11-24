@@ -18,7 +18,7 @@ def request_haiku(prompt, system_prompt, expected_max_tokens, logger, retries=3,
 	while True:
 		try:
 			request_params = {
-				"model": "claude-haiku-4-5",
+				"model": "claude-haiku-5-5",
 				"max_tokens": CRITICAL_TOKEN_LIMIT,
 				"system": [
 					{
