@@ -8,7 +8,7 @@ def execute_js(sb, code, **values):
         for key, value in values.items()
     )
 
-    return sb.cdp.evaluate(f"(() => {{ {variables}\n{code} }})()")
+    return sb.cdp.evaluate(f"(() => {{\n{variables}\n{code}\n}})()")
 
 
 
@@ -28,4 +28,4 @@ def wait_until(callback, timeout=10):
 
 
 def wait_for_page_load(sb, timeout=20):
-    return wait_until(lambda: execute_js(sb, 'return document.readyState === "complete";'), timeout=timeout)
+    return wait_until(lambda: execute_js(sb, 'return document.readyState !== "loading";'), timeout=timeout)

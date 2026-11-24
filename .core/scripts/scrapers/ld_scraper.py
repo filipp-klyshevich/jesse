@@ -1,4 +1,5 @@
 import os
+import time
 
 from seleniumbase import SB
 from seleniumbase.common.exceptions import TimeoutException
@@ -37,9 +38,8 @@ class LinkedInScraper:
         context.logger.plain("Logging in to LinkedIn...")
 
         start_url = "www.linkedin.com/jobs/"
-        self.sb.goto(start_url)
-        wait_for_page_load(self.sb)
 
+        self.sb.goto(start_url)
         self.sb.type("#session_key", os.getenv("LD_LOGIN"))
         self.sb.type("#session_password", os.getenv("LD_PASSWORD") + "\n")
         wait_for_page_load(self.sb)
@@ -60,6 +60,7 @@ class LinkedInScraper:
                 self.sb.sleep(1)
 
                 if destination_url in self.sb.get_current_url():
+                    wait_for_page_load(self.sb)
                     break
 
             raise TimeoutException("Captcha not passed")
@@ -124,8 +125,6 @@ class LinkedInScraper:
         
         # Finally opening the URL            
         self.sb.goto(target_url)
-        self.sb.sleep(1) # loading grace
-        wait_for_page_load(self.sb)
 
 
 
@@ -139,7 +138,7 @@ class LinkedInScraper:
 
 
     def scrape_job_ids(self, context):
-        job_ids = wait_until(_retrieve_ids, timeout=20)
+        job_ids = wait_until(self._retrieve_ids, timeout=20)
 
         if not job_ids:
             context.logger.interruption("No job cards found, something is wrong; stopping session...")
