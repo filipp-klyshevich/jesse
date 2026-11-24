@@ -103,23 +103,26 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 		context.logger.success(f"Duplicate filter passed: this is the first role {conn1} {dup_owner}")
 		return None
 
+
 	# Collapse identical rows, assuming #3 is the normalized target field
 	selected_rows_uq = list({row[4]: row for row in selected_rows}.values())
 	context.logger.plain(f"Collapsed {len(selected_rows) - len(selected_rows_uq)} internal duplicates")
 
+
 	# Exact duplicate check
-	exact_dup = next((row for row in selected_rows if row[4] == target_str_normal), None)
+	exact_dup = next((row for row in selected_rows_uq if row[4] == target_str_normal), None)
 
 	if exact_dup:
 		context.logger.failure(f"Duplicate filter failed with an exact match {conn2} {exact_dup[target_field]}")
 		return ScrapedJob(*exact_dup[:4], "")
+
 	
 	# Fuzzy string comp
 	ratio_func = fuzz.WRatio if of_publisher else fuzz.token_set_ratio
 	sim_threshold = 0.8
 	sim_rows = []
 
-	for row in selected_rows:
+	for row in selected_rows_uq:
 		score = ratio_func(row[target_field], target_str) / 100.0
 		if score > sim_threshold:
 			sim_rows.append((row, score))
@@ -127,10 +130,18 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 	if not sim_rows:
 		context.logger.success(f"Duplicate filter passed: no roles {conn1} {dup_owner} score sim higher than {sim_threshold}")
 		return None
-	
+
+
+	# Leave the 50 highest scorers
+	sim_rows = sorted(sim_rows, key=lambda x: x[1], reverse=True)[:50]
+
 	context.logger.plain(f"Found some potential dupes:")
-	for row, score in sim_rows:
+	for row, score in sim_rows[:20]:
 		context.logger.plain(f"{target_str} --> {row[target_field]} = {score:.2f}")
+
+	if len(sim_rows) > 20:
+		context.logger.plain(f"...and {len(sim_rows) - 20} more entries")
+
 
 	# Finally, AI makes a decision
 	ai_response = clankerlib.identify_dupes(target_str, {row[target_field] for row, _ in sim_rows}, of_publisher, context)
