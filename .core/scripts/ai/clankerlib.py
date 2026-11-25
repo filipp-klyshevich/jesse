@@ -92,7 +92,7 @@ def en_masse_screening(job_previews, context):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, context.logger, should_think=True, effort="low")
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1800, context.logger, should_think=True, effort="low")
 
 	if ai_response:
 		json_list = json_repair.loads(ai_response)
@@ -159,7 +159,7 @@ def evaluate_offer(scraped_job, context):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 600, context.logger, should_think=True)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 800, context.logger, should_think=True)
 
 	if ai_response:
 		json_dict = json_repair.loads(ai_response)
@@ -327,7 +327,7 @@ def broaden_query(old_query, context):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 700, context.logger, should_think=True)
+	ai_response = claude.request_sonnet(prompt, system_prompt, 1000, context.logger, should_think=True)
 
 	if ai_response:
 		context.logger.ai(f"AI generated a new query: {ai_response}")
