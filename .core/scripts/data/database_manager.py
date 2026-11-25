@@ -28,7 +28,7 @@ class DatabaseManager:
 				normalized_publisher TEXT NOT NULL,
 
 				location TEXT,
-				work_modes INTEGER NOT NULL,
+				work_modes INTEGER NOT NULL DEFAULT 0,
 
 				desc TEXT,
 				
