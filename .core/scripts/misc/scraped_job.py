@@ -10,6 +10,8 @@ class ScrapedJob:
 	title: str
 	publisher: str
 	url: str
+	location: str | None = None
+	modes: int = 0
 	desc: str | None = None
 
 
@@ -30,6 +32,6 @@ class ScrapedJob:
 		return text
 
 
-	def pack_tuple(self, first_n_fields=6):
-		data = (self.job_id, self.website, self.title, self.publisher, self.url, self.desc)
+	def pack_tuple(self, first_n_fields=8):
+		data = (self.job_id, self.website, self.title, self.publisher, self.url, self.location, self.modes, self.desc)
 		return data[:first_n_fields]

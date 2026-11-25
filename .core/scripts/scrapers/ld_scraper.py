@@ -177,8 +177,11 @@ class LinkedInScraper:
 
         context.logger.plain(f"Scraped preview: {result['title']} by {result['publisher']}, location: {result['location']}")
 
-        url = f"https://www.linkedin.com/jobs/view/{job_id}/"
 
+        # Parsing other data
+        location = re.sub(r"\s*\((On-site|Hybrid|Remote)\)$", "", result['location']).strip() if result['location'] else None
+        job_modes = re.findall(r"\((On-site|Hybrid|Remote)\)$", result['location'].strip()) if result['location'] else []
+        url = f"https://www.linkedin.com/jobs/view/{job_id}/"
 
         return ScrapedJob(job_id, self.get_website_name(), result["title"], result["publisher"], url)
 
