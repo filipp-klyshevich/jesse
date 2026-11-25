@@ -5,6 +5,7 @@ import time
 from seleniumbase import SB
 from seleniumbase.common.exceptions import TimeoutException
 
+from misc.job_mode_bm import encode_job_modes
 from misc.scraped_job import ScrapedJob
 from scrapers.scraper_utils import execute_js, wait_until, wait_for_page_load
 
@@ -181,9 +182,12 @@ class LinkedInScraper:
         # Parsing other data
         location = re.sub(r"\s*\((On-site|Hybrid|Remote)\)$", "", result['location']).strip() if result['location'] else None
         job_modes = re.findall(r"\((On-site|Hybrid|Remote)\)$", result['location'].strip()) if result['location'] else []
+        encoded_modes = encode_job_modes(job_modes)
         url = f"https://www.linkedin.com/jobs/view/{job_id}/"
 
-        return ScrapedJob(job_id, self.get_website_name(), result["title"], result["publisher"], url)
+        context.logger.eyesore(f"Read location: {result['location']}")
+
+        return ScrapedJob(job_id, self.get_website_name(), result["title"], result["publisher"], url, location, encoded_modes)
 
 
 
@@ -206,7 +210,9 @@ class LinkedInScraper:
                 const description = panel.querySelector(descSelector)?.textContent.trim();
                 if (!publisher || !description) return null;
 
-                return {title: linked_title.textContent.trim(), publisher, description};
+                const location = panel.querySelector("div:has(> button[aria-label='More options']) ~ p > span:nth-child(1)")?.textContent.trim();
+
+                return {title: linked_title.textContent.trim(), publisher, description, location};
             """, panelSelector=self.DETAIL_PANEL_SEL, descSelector=desc_sel, jobId=job_id)
 
         result = wait_until(read_details, timeout=10)
@@ -231,8 +237,13 @@ class LinkedInScraper:
 
 
         context.logger.plain(f"Scraped details for {result['title']} by {result['publisher']}")
+        context.logger.eyesore(f"Read location: {result['location']}")
 
-        return ScrapedJob(job_id, self.get_website_name(), result["title"], result["publisher"], job_preview.url, result["description"])
+        return ScrapedJob(
+            job_id, self.get_website_name(), result["title"], result["publisher"], job_preview.url,
+            result['location'] if result['location'] else job_preview.location, job_preview.modes,
+            result["description"]
+        )
 
 
 
