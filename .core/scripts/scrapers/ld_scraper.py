@@ -1,4 +1,5 @@
 import os
+import re
 import time
 
 from seleniumbase import SB
@@ -163,8 +164,9 @@ class LinkedInScraper:
 
                 const title = card.querySelector("figure + div > div > div > div > div:nth-child(1) > p > span[aria-hidden='true']")?.textContent.trim();
                 const publisher = card.querySelector("figure + div > div > div > div > div:nth-child(2) > p")?.textContent.trim();
+                const location = card.querySelector("figure + div > div > div > div > p")?.textContent.trim();
 
-                return title && publisher ? {title, publisher} : null;
+                return title && publisher ? {title, publisher, location} : null;
             """, selector=selector)
 
         result = wait_until(read_preview, timeout=3)
@@ -173,9 +175,11 @@ class LinkedInScraper:
             context.logger.interruption(f"Failed to scrape preview for {job_id}")
             return None
 
-        context.logger.plain(f"Scraped preview for {result['title']} by {result['publisher']}")
+        context.logger.plain(f"Scraped preview: {result['title']} by {result['publisher']}, location: {result['location']}")
 
         url = f"https://www.linkedin.com/jobs/view/{job_id}/"
+
+
         return ScrapedJob(job_id, self.get_website_name(), result["title"], result["publisher"], url)
 
 
