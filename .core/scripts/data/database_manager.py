@@ -27,10 +27,13 @@ class DatabaseManager:
 				normalized_title TEXT NOT NULL,
 				normalized_publisher TEXT NOT NULL,
 
+				location TEXT,
+				work_modes INTEGER NOT NULL,
+
 				desc TEXT,
 				
 				discovered_at TEXT NOT NULL,
-				verdict TEXT NOT NULL CHECK (verdict IN ("SUCCESS", "REJECT", "INVALID_LANG", "DUPLICATE", "BLACKLIST")),
+				verdict TEXT NOT NULL CHECK (verdict IN ("SUCCESS", "REJECT", "INVALID_LANG", "INVALID_LOC", "DUPLICATE", "BLACKLIST")),
 				verdict_data TEXT,
 
 				PRIMARY KEY (job_id, website)
@@ -45,10 +48,10 @@ class DatabaseManager:
 		self.logger.plain(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
 
 		self.candConn.execute("""
-			INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, desc, discovered_at, verdict, verdict_data)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, location, work_modes, desc, discovered_at, verdict, verdict_data)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 			""",
-			(job.job_id, job.website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.desc, timestamp, verdict, verdict_data)
+			(job.job_id, job.website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.location, job.modes, job.desc, timestamp, verdict, verdict_data)
 		)
 
 		self.candConn.commit()
