@@ -96,17 +96,17 @@ class JobSearchWorkflow:
 			if not next_page_exists:
 				break
 
+		self.logger.plain("Processing for current query is over")
+
 		if not self.any_new_job:
-			self.logger.failure("A new query didn't yield a single new posting, setting patience to zero")
+			self.logger.failure("This query didn't yield a single new posting, setting patience to zero")
 			self.add_patience(-1000)
 			return
 
-		self.any_new_job = False
-
-		self.logger.plain("Processing for current query is over")
-
 		self.add_patience(10 if self.query_successful and self.patience > 0 else -20)
+
 		self.query_successful = False
+		self.any_new_job = False
 
 
 
