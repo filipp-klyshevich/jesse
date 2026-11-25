@@ -109,29 +109,31 @@ def en_masse_screening(job_previews, context):
 
 
 
-def identify_language(job_desc, context):
-	context.logger.ai("Identifying job description language...")
+def extract_meta_info(scraped_job, context):
+	context.logger.ai("Identifying text language and work modes...")
 
 	system_prompt = (
 		Prompts.new()
-		.add_file_prompt("identify_language")
+		.add_file_prompt("extract_meta_info")
 		.add_literal("Below is the job description:")
 		.build()
 	)
 
 	prompt = (
 		Prompts.new()
-		.add_literal(job_desc)
+		.add_literal(scraped_job.title)
+		.add_literal(scraped_job.desc)
 		.build()
 	)
 
-	ai_response = claude.request_haiku(prompt, system_prompt, 10, context.logger)
+	ai_response = claude.request_haiku(prompt, system_prompt, 50, context.logger)
 
 	if ai_response:
-		context.logger.ai(f"AI identified the language to be {ai_response}")
-		return ai_response
+		json_dict = json_repair.loads(ai_response)
+		context.logger.ai(f"AI identified the language as {json_dict['lang']} and work modes as {json_dict['work_modes']}")
+		return json_dict
 	else:
-		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
+		context.logger.interruption(f"AI failed to respond, something is wrong; stopping the session...")
 		context.stop_event.set()
 
 		return None

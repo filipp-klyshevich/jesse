@@ -5,7 +5,7 @@ import time
 from seleniumbase import SB
 from seleniumbase.common.exceptions import TimeoutException
 
-from misc.job_mode_bm import encode_job_modes
+from misc.job_mode_bm import encode_work_modes
 from misc.scraped_job import ScrapedJob
 from scrapers.scraper_utils import execute_js, wait_until, wait_for_page_load
 
@@ -182,7 +182,7 @@ class LinkedInScraper:
         # Parsing other data
         location = re.sub(r"\s*\((On-site|Hybrid|Remote)\)$", "", result['location']).strip() if result['location'] else None
         job_modes = re.findall(r"\((On-site|Hybrid|Remote)\)$", result['location'].strip()) if result['location'] else []
-        encoded_modes = encode_job_modes(job_modes)
+        encoded_modes = encode_work_modes(job_modes)
         url = f"https://www.linkedin.com/jobs/view/{job_id}/"
 
         context.logger.eyesore(f"Read location: {result['location']}")

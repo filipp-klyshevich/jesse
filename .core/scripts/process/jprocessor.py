@@ -3,6 +3,7 @@ import re
 
 import ai.clankerlib as clankerlib
 from misc.job_file_record import JobFileRecord
+from misc.job_mode_bm import encode_work_modes
 from misc.scraped_job import ScrapedJob
 from misc.timemaster import curr_date_time, get_formatted_curr_date
 import process.filters as filters
@@ -198,19 +199,27 @@ class JobSearchWorkflow:
 		job_details_unopt = self.scraper.scrape_details_for(job_preview, self)
 
 		if not job_details_unopt:
-			self.logger.eyesore("returning early!")  # debug output, remove
 			return
 		
 
-		# Language filter
-		result, lang_code = filters.is_valid_lang(job_details_unopt, self)
+		# Extracting lanuage and work mode info
+		meta_info = clankerlib.extract_meta_info(job_details_unopt, context)
 
-		if not lang_code:
-			self.logger.interruption("Language filter returned null code, something went wrong")
+		if not meta_info:
 			return
 
+		job_details_unopt = ScrapedJob(
+			*job_details_unopt.pack_tuple(6),
+			job_details_unopt.modes | encode_work_modes(meta_info["work_modes"])
+			job_details_unopt.desc
+		)
+
+
+		# Filtering by language
+		result = filters.is_valid_lang(meta_info["lang"], self)
+
 		if not result:
-			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", lang_code)
+			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", meta_info["lang"])
 			return
 
 

@@ -200,12 +200,7 @@ def en_masse_ai_screening(job_previews, context):
 
 
 
-def is_valid_lang(scraped_job, context):
-	lang_code = clankerlib.identify_language(scraped_job.desc, context)
-
-	if not lang_code:
-		return None, None
-
+def is_valid_lang(lang_code, context):
 	is_en = lang_code.upper() in {"EN", "ENG", "ENGLISH"} # failsafe
 
 	if is_en:
@@ -213,7 +208,7 @@ def is_valid_lang(scraped_job, context):
 	else:
 		context.logger.failure(f"Job description is not in English")
 
-	return is_en, lang_code
+	return is_en
 
 
 

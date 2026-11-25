@@ -8,7 +8,7 @@ class JobMode(IntFlag):
     REMOTE = 4
 
 
-def encode_job_modes(modes: list[str]) -> int:
+def encode_work_modes(modes: list[str]) -> int:
     mapping = {
         "On-site": JobMode.ON_SITE,
         "Hybrid": JobMode.HYBRID,
