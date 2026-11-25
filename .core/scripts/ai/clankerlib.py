@@ -6,6 +6,7 @@ import json_repair
 import ai.claude_client as claude
 import ai.gemini_client as gemini
 from ai.prompts import Prompts
+from misc.job_mode_bm import decode_work_modes
 from process.pdfmaster import is_overcapped, true_length
 
 
@@ -154,7 +155,9 @@ def evaluate_offer(scraped_job, context):
 
 	prompt = (
 		Prompts.new()
-		.add_literal(f"Title: {scraped_job.title}")
+		.add_literal(scraped_job.title)
+		.add_literal(f"Location: {scraped_job.location}")
+		.add_literal(f"Work mode: {', '.join(decode_work_modes(scraped_job.modes)) or 'On-site'}")  # If unknown, assume on-site
 		.add_literal(scraped_job.desc)
 		.build()
 	)
