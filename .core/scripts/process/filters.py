@@ -114,7 +114,7 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 
 	if exact_dup:
 		context.logger.failure(f"Duplicate filter failed with an exact match {conn2} {exact_dup[target_field]}")
-		return ScrapedJob(*exact_dup[:4], "")
+		return ScrapedJob(*exact_dup[:4], "link unused")
 
 	
 	# Fuzzy string comp
@@ -149,7 +149,7 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 
 	if ai_dupe:
 		context.logger.failure(f"Duplicate filter failed, AI found a match: {ai_response}")
-		return ScrapedJob(*ai_dupe[:4], "")
+		return ScrapedJob(*ai_dupe[:4], "link unused")
 	else:
 		context.logger.plain(f"AI found no duplicates")
 

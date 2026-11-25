@@ -216,7 +216,7 @@ class JobSearchWorkflow:
 
 		# Optimizing description
 		optimized_desc = clankerlib.optimize_desc(job_details_unopt.desc, self)
-		job_details = ScrapedJob(*job_details_unopt.pack_tuple(5), optimized_desc)
+		job_details = ScrapedJob(*job_details_unopt.pack_tuple(7), optimized_desc)
 
 
 		# Final evaluation
