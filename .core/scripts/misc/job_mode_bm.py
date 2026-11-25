@@ -8,16 +8,21 @@ class JobMode(IntFlag):
     REMOTE = 4
 
 
-def encode_work_modes(modes: list[str]) -> int:
-    mapping = {
-        "On-site": JobMode.ON_SITE,
-        "Hybrid": JobMode.HYBRID,
-        "Remote": JobMode.REMOTE,
-    }
+WORK_MODE_MAPPING = {
+    "On-site": JobMode.ON_SITE,
+    "Hybrid": JobMode.HYBRID,
+    "Remote": JobMode.REMOTE,
+}
 
+
+def encode_work_modes(modes: list[str]) -> int:
     result = JobMode.UNKNOWN
 
     for mode in modes:
-        result |= mapping[mode]
+        result |= WORK_MODE_MAPPING[mode]
 
     return int(result)
+
+
+def decode_work_modes(modes: int) -> list[str]:
+    return [name for name, flag in WORK_MODE_MAPPING.items() if modes & flag]
