@@ -167,9 +167,9 @@ class LinkedInScraper:
 
                 const title = card.querySelector("figure + div > div > div > div > div:nth-child(1) > p > span[aria-hidden='true']")?.textContent.trim();
                 const publisher = card.querySelector("figure + div > div > div > div > div:nth-child(2) > p")?.textContent.trim();
-                const location = card.querySelector("figure + div > div > div > div > p")?.textContent.trim();
+                const location_mode = card.querySelector("figure + div > div > div > div > p")?.textContent.trim();
 
-                return title && publisher ? {title, publisher, location} : null;
+                return title && publisher ? {title, publisher, location_mode} : null;
             """, selector=selector)
 
         result = wait_until(read_preview, timeout=3)
@@ -178,16 +178,13 @@ class LinkedInScraper:
             context.logger.interruption(f"Failed to scrape preview for {job_id}")
             return None
 
-        context.logger.plain(f"Scraped preview: {result['title']} by {result['publisher']}, location: {result['location']}")
-
+        context.logger.plain(f"Scraped preview: {result['title']} by {result['publisher']}, location: {result['location_mode']}")
 
         # Parsing other data
-        location = re.sub(r"\s*\((On-site|Hybrid|Remote)\)$", "", result['location']).strip() if result['location'] else None
-        job_modes = re.findall(r"\((On-site|Hybrid|Remote)\)$", result['location'].strip()) if result['location'] else []
+        location = re.sub(r"\s*\((On-site|Hybrid|Remote)\)$", "", result['location_mode']).strip() if result['location_mode'] else None
+        job_modes = re.findall(r"\((On-site|Hybrid|Remote)\)$", result['location_mode'].strip()) if result['location_mode'] else []
         encoded_modes = encode_work_modes(job_modes)
         url = f"https://www.linkedin.com/jobs/view/{job_id}/"
-
-        context.logger.eyesore(f"Read location: {result['location']}")
 
         return ScrapedJob(job_id, self.get_website_name(), result["title"], result["publisher"], url, location, encoded_modes)
 
@@ -239,7 +236,7 @@ class LinkedInScraper:
 
 
         context.logger.plain(f"Scraped details for {result['title']} by {result['publisher']}")
-        context.logger.eyesore(f"Read location: {result['location']}")
+        context.logger.plain(f"Full location: {result['location']}")
 
         return ScrapedJob(
             job_id, self.get_website_name(), result["title"], result["publisher"], job_preview.url,
