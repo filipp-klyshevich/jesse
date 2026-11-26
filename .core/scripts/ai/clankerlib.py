@@ -210,7 +210,7 @@ def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context)
 
 	prompt = (
 		Prompts.new()
-		.add_literal(f"Only use profile entries {str(entries)}; when generating bullets, do exactly {max_bullets_entry} per entry. Job description:")
+		.add_literal(f"Only use profile entries {str(entries)} and additional skills section; when generating bullets, do exactly {max_bullets_entry} per entry. Job description:")
 		.add_literal(f"Title: {scraped_job.title}")
 		.add_literal(scraped_job.desc)
 		.build()
