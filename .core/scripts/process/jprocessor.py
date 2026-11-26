@@ -203,14 +203,14 @@ class JobSearchWorkflow:
 		
 
 		# Extracting lanuage and work mode info
-		meta_info = clankerlib.extract_meta_info(job_details_unopt, context)
+		meta_info = clankerlib.extract_meta_info(job_details_unopt, self)
 
 		if not meta_info:
 			return
 
 		job_details_unopt = ScrapedJob(
 			*job_details_unopt.pack_tuple(6),
-			job_details_unopt.modes | encode_work_modes(meta_info["work_modes"])
+			job_details_unopt.modes | encode_work_modes(meta_info["work_modes"]),
 			job_details_unopt.desc
 		)
 
