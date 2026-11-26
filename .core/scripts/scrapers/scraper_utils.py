@@ -28,4 +28,4 @@ def wait_until(callback, timeout=10):
 
 
 def wait_for_page_load(sb, timeout=20):
-    return wait_until(lambda: execute_js(sb, 'return document.readyState !== "loading";'), timeout=timeout)
+    return wait_until(lambda: execute_js(sb, 'return document.readyState === "complete";'), timeout=timeout)

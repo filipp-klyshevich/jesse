@@ -127,6 +127,7 @@ class LinkedInScraper:
         
         # Finally opening the URL            
         self.sb.goto(target_url)
+        wait_for_page_load(self.sb)
 
 
 
@@ -258,7 +259,7 @@ class LinkedInScraper:
         try:
             self.sb.cdp.click(next_button, timeout=3)
         except Exception as e:
-            context.logger.failure(f"Encountered {type(e).__name__} when going to next page")
+            context.logger.failure(f"Next page not found ({exception.__class__.__name__})")
             return False
 
         def page_changed():
@@ -269,5 +270,7 @@ class LinkedInScraper:
             context.logger.interruption("Next page did not load, something is wrong; stopping session...")
             context.stop_event.set()
             return False
+
+        wait_for_page_load(self.sb)
 
         return True
