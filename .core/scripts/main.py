@@ -1,4 +1,5 @@
 from pathlib import Path
+import shutil
 import signal
 from threading import Event
 
@@ -10,6 +11,7 @@ from misc.logger import Logger
 from misc.timemaster import curr_date_time
 from process.jprocessor import JobSearchWorkflow
 from scrapers.ld_scraper import LinkedInScraper
+
 
 
 def main():
@@ -51,13 +53,22 @@ def main():
 	candidate_profile = CandidateProfile(candidate_name, logger)
 	database = DatabaseManager(candidate_name, logger)
 
-	with LinkedInScraper() as scraper:
-		workflow = JobSearchWorkflow(scraper, candidate_profile, database, logger, stop_event, session_id)
-		workflow.run()
+	try:
+		with LinkedInScraper() as scraper:
+			workflow = JobSearchWorkflow(scraper, candidate_profile, database, logger, stop_event, session_id)
+			workflow.run()
+	except Exception as e:
+		logger.interruption("Encountered unknown exception, stopping the program...")
+		logger.plain(e)
 
 	database.terminate()
 
+	# Cleaning up garbage
+	shutil.rmtree("latest_logs", ignore_errors=True)
+	shutil.rmtree("downloaded_files", ignore_errors=True)
+
 	logger.major("Program execution finished successfully")
+
 
 
 if __name__ == "__main__":
