@@ -235,13 +235,17 @@ class DatabaseManager:
 
 
 
+	def build_select(self, silent=False):
+		return SqlSelect(self, None if silent else self.logger)
+
+
+
 	def record_session_init(self, user_name, timestamp):
-		user_row = self.select(
-			*SqlSelect.from_table("users")
+		user_row = self.build_select(silent=True)
+			.from_table("users")
 			.fields("id")
 			.where_field_is("name", user_name)
-			.get()
-		)
+			.run()
 
 		if not user_row:
 			raise ValueError(f"User named {user_name} does not exist in the database")
