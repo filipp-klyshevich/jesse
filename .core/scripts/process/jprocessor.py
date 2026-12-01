@@ -252,7 +252,7 @@ class JobSearchWorkflow:
 		# Setting up the folder
 		recorder = JobFileRecord(job_details, self)
 
-		# TODO recorder.write_debug("session", str(self.session_id))
+		recorder.write_debug("log_id", str(self.logger.log_id))
 		recorder.write_debug("opt_desc", job_details.desc)
 		recorder.write("job_posting", f"[InternetShortcut]\nURL={job_details.url}", "url")
 

@@ -14,13 +14,13 @@ BLUE - user input request
 
 class Logger:
 	def __init__(self):
-		timestamp_code = curr_date_time(False).strftime("%Y%m%d%H%M%S")
+		self.log_id = curr_date_time(False).strftime("%Y%m%d%H%M%S")
 
 		logs_folder = Path("logs")
 		logs_folder.mkdir(parents=True, exist_ok=True)
 
-		self.log_file = logs_folder / f"log-{timestamp_code}.txt"
-		self.write_log(f"LOG {timestamp_code}")
+		self.log_file = logs_folder / f"log-{self.log_id}.txt"
+		self.write_log(f"LOG {self.log_id}")
 
 
 	def write_log(self, text):
