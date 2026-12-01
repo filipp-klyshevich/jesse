@@ -144,7 +144,31 @@ class DatabaseManager:
 		if unknown:
 			raise ValueError(f"Unknown fields in {table}: {sorted(unknown)}")
 
-		return data
+		return data  # In case I add data clean up to this method
+
+
+
+	def insert(self, table, **data):
+		data = self._validate_data(table, data)
+
+        columns = ", ".join(f'"{field}"' for field in data)
+        placeholders = ", ".join("?" for _ in data)
+
+        query = (
+            f'INSERT INTO "{table}" ({columns}) '
+            f"VALUES ({placeholders})"
+        )
+
+        with self.candConn:
+            cursor = self.candConn.execute(
+                query, tuple(data.values())
+            )
+
+        self.logger.plain(
+            f"Inserted record {cursor.lastrowid} into {table}"
+        )
+
+        return cursor.lastrowid
 
 
 
