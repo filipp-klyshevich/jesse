@@ -6,13 +6,13 @@ from misc.scraped_job import ScrapedJob
 
 
 def remove_seen_ids(job_ids, context):
-	selected_rows = context.database.run_select(
-		*SqlSelect.from_table("jobs", context.logger)
-		.fields("job_id")
+	selected_rows = context.database.build_select()
+		.from_table("jobs")
+		.fields("external_id")
+		.curr_user_id_at("user_id")
 		.where_field_is("website", context.scraper.get_website_name())
-		.where_field_one_of("job_id", job_ids)
-		.get()
-	)
+		.where_field_one_of("external_id", job_ids)
+		.run()
 
 	seen_ids = [row[0] for row in selected_rows]
 	remaining = [j for j in job_ids if j not in seen_ids]
@@ -46,14 +46,14 @@ def find_any_duplicate(job, ongoing_batch, context):
 	dup_period = context.candidate_profile.get_static_data("FILTER-DUP-WATCHLIST-DAYS")
 
 	# Selecting same company roles
-	same_company_rows = context.database.run_select(
-		*SqlSelect.from_table("jobs", context.logger)
-		.fields("job_id", "website", "title", "publisher", "normalized_title")
+	same_company_rows = context.database.build_select()
+		.from_table("jobs")
+		.fields("external_id", "website", "title", "publisher", "normalized_title")
+		.curr_user_id_at("user_id")
 		.where_field_is("normalized_publisher", job.normalized_publisher())
 		.from_last_n_days("discovered_at", dup_period)
 		.prohibit_combination(verdict="DUPLICATE", verdict_data=f"{job.website}:{job.job_id}")
-		.get()
-	)
+		.run()
 
 	# Adding completed jobs from the current batch
 	same_company_rows_batch = [
@@ -71,14 +71,14 @@ def find_any_duplicate(job, ongoing_batch, context):
 		return title_dup
 
 	# Selecting global roles with same name
-	same_title_rows = context.database.run_select(
-		*SqlSelect.from_table("jobs", context.logger)
-		.fields("job_id", "website", "title", "publisher", "normalized_publisher")
+	same_title_rows = context.database.build_select()
+		.from_table("jobs")
+		.fields("external_id", "website", "title", "publisher", "normalized_publisher")
+		.curr_user_id_at("user_id")
 		.where_field_is("normalized_title", job.normalized_title())
 		.from_last_n_days("discovered_at", dup_period)
 		.prohibit_combination(verdict="DUPLICATE", verdict_data=f"{job.website}:{job.job_id}")
-		.get()
-	)
+		.run()
 
 	# Adding completed jobs from the current batch
 	same_title_rows_batch = [
