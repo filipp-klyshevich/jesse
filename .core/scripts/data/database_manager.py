@@ -241,11 +241,11 @@ class DatabaseManager:
 
 
 	def record_session_init(self, user_name, timestamp):
-		user_row = self.build_select(silent=True)
+		user_row = (self.build_select(silent=True)
 			.from_table("users")
 			.fields("id")
 			.where_field_is("name", user_name)
-			.run()
+			.run())
 
 		if not user_row:
 			raise ValueError(f"User named {user_name} does not exist in the database")
