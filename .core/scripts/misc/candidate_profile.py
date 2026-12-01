@@ -6,12 +6,10 @@ import sys
 class CandidateProfile:
     def __init__(self, candidate_name, logger):
         self.user_path = (Path("users") / candidate_name).resolve()
-
-        if not self.user_path.is_dir():
-            logger.interruption(f"User {candidate_name} not found")
-            sys.exit()
-
         self.config_path = self.user_path / "config"
+
+        if not self.user_path.is_dir() or not self.config_path.is_dir():
+            raise ValueException(f"Missing main folder or config folder for a user {candidate_name}")
 
         try:
             self.static_data = json.loads((self.config_path / "candidate_static_data.json").read_text(encoding="utf-8"))
@@ -19,12 +17,10 @@ class CandidateProfile:
             self.reqs = (self.config_path / "candidate_reqs.txt").read_text(encoding="utf-8")
         except FileNotFoundError:
             logger.interruption(f"User {candidate_name} is missing some of their config files")
-            sys.exit()
+            raise
 
         self.aux_path = self.user_path / "latex_aux"
         self.aux_path.mkdir(parents=True, exist_ok=True)
-
-        Path("users/prev_user").write_text(candidate_name, encoding="utf-8")
 
 
     def get_user_folder(self):
