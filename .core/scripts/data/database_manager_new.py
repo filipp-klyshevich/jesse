@@ -245,52 +245,15 @@ class DatabaseManager:
 
 
 
-	def record_job(self, job, timestamp, verdict, verdict_data=None):
+	def record_job(self, job, timestamp, verdict, verdict_data=None, *, verdict_stage):
 		self.logger.plain(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
 
-		self.dbConn.execute("""
-			INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, location, work_modes, desc, discovered_at, verdict, verdict_data)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-			""",
-			(job.job_id, job.website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.location, job.modes, job.desc, timestamp, verdict, verdict_data)
+		return self.insert(
+			"jobs",
+			external_id=job.job_id, website=job.website, url=job.url,
+			session_id=self.session_id, user_id=self.user_id,
+			title=job.title, publisher=job.publisher, desc=job.desc,
+			normalized_title=job.normalized_title(), normalized_publisher=job.normalized_publisher(),
+			location=job.location, work_modes=job.modes,
+			discovered_at=timestamp, verdict=verdict, verdict_data=verdict_data, verdict_stage=verdict_stage
 		)
-
-		self.dbConn.commit()
-
-
-
-	def record_job(self, job, timestamp, verdict, verdict_data=None, *, session_id, user_id, verdict_stage):
-        self.logger.plain(
-            f"Inserting job {job.title} by {job.publisher} "
-            f"with status {verdict}, timestamp: {timestamp}"
-        )
-
-        if not self.exists(
-            "sessions", id=session_id, user_id=user_id
-        ):
-            raise ValueError(
-                "Session does not belong to the specified user"
-            )
-
-        return self.insert(
-            "jobs",
-            external_id=job.job_id,
-            website=job.website,
-            title=job.title,
-            publisher=job.publisher,
-            url=job.url,
-            session_id=session_id,
-            user_id=user_id,
-            normalized_title=job.normalized_title(),
-            normalized_publisher=job.normalized_publisher(),
-            location=job.location,
-            work_modes=job.modes,
-            desc=job.desc,
-            discovered_at=timestamp,
-            verdict=verdict,
-            verdict_data=verdict_data,
-            verdict_stage=verdict_stage
-        )
-
-
-	
