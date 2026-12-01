@@ -235,7 +235,7 @@ class DatabaseManager:
 
 
 
-	def init_session(self, user_name, timestamp):
+	def record_session_init(self, user_name, timestamp):
 		user_row = self.select(
 			*SqlSelect.from_table("users")
 			.fields("id")
@@ -252,23 +252,23 @@ class DatabaseManager:
 		self.session_id = self.insert("sessions", user_id=user_row[0][0], start_timestamp=timestamp)
 
 		if not self.session_id:
-			raise RuntimeError(f"Failed to initialize session for user {user_name}")
+			raise RuntimeError(f"Failed to record session init for user {user_name}")
 		else:
-			self.logger.plain(f"Session initialized with id {self.session_id}")
+			self.logger.plain(f"Session init recorded with id {self.session_id}")
 
 
 
-	def finalize_curr_session(self, timestamp, status):
+	def record_session_end(self, timestamp, status):
 		if not self.session_id:
-			self.logger.interruption("Tried to finalize a session that wasn't initialized")
+			self.logger.interruption("Tried to record the end of a session that wasn't initialized")
 			return
 
 		updated_rows = self.update("sessions", self.session_id, end_timestamp=timestamp, status=status)
 
 		if updated_rows != 1:
-			self.logger.interruption(f"Failed to record session {self.session_id} as finalized in the database")
+			self.logger.interruption(f"Failed to record session end for ID = {self.session_id}")
 		else:
-			self.logger.plain(f"Session finalized with status {status}")
+			self.logger.plain(f"Recorded session end for ID = {self.session_id} with status {status}")
 
 
 

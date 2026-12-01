@@ -54,7 +54,7 @@ def main():
 
 		# Loading candidate-specific components
 		candidate_profile = CandidateProfile(candidate_name, logger)
-		database.init_session(candidate_name, curr_date_time())
+		database.record_session_init(candidate_name, curr_date_time())
 
 
 		# Launching the main workflow
@@ -71,7 +71,7 @@ def main():
 	# Properly terminating the database
 	if database:
 		status = 'ERROR' if error_level else 'INTERRUPTION' if stop_event.is_set() else 'SUCCESS'
-		database.finalize_curr_session(curr_date_time(), status)
+		database.record_session_end(curr_date_time(), status)
 		database.terminate()
 
 
