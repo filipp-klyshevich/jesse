@@ -256,6 +256,10 @@ class DatabaseManager:
 
 
 	def finalize_curr_session(self, timestamp, status):
+		if not self.session_id:
+			self.logger.interruption("Tried to finalize a session that wasn't initialized")
+			return
+
 		updated_rows = self.update("sessions", self.session_id, end_timestamp=timestamp, status=status)
 
 		if updated_rows != 1:
