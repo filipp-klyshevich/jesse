@@ -51,7 +51,7 @@ def find_any_duplicate(job, ongoing_batch, context):
 		.fields("external_id", "website", "title", "publisher", "normalized_title")
 		.curr_user_id_at("user_id")
 		.where_field_is("normalized_publisher", job.normalized_publisher())
-		.from_last_n_days("discovered_at", dup_period)
+		.from_last_n_days("discovery_timestamp", dup_period)
 		.prohibit_combination(verdict="DUPLICATE", verdict_data=f"{job.website}:{job.job_id}")
 		.run()
 
@@ -76,7 +76,7 @@ def find_any_duplicate(job, ongoing_batch, context):
 		.fields("external_id", "website", "title", "publisher", "normalized_publisher")
 		.curr_user_id_at("user_id")
 		.where_field_is("normalized_title", job.normalized_title())
-		.from_last_n_days("discovered_at", dup_period)
+		.from_last_n_days("discovery_timestamp", dup_period)
 		.prohibit_combination(verdict="DUPLICATE", verdict_data=f"{job.website}:{job.job_id}")
 		.run()
 

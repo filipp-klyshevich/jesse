@@ -76,7 +76,7 @@ class DatabaseManager:
 				location TEXT,
 				work_modes INTEGER NOT NULL DEFAULT 0 CHECK (work_modes BETWEEN 0 AND 7),
 
-				discovered_at TEXT NOT NULL,
+				discovery_timestamp TEXT NOT NULL,
 				verdict TEXT NOT NULL CHECK (verdict IN ('SUCCESS', 'REJECT', 'INVALID_LANG', 'INVALID_LOC', 'DUPLICATE', 'BLACKLIST')),
 				verdict_data TEXT,
 				verdict_stage TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (verdict_stage IN ('PREVIEW', 'EN_MASSE', 'EVALUATION', 'UNKNOWN')),
@@ -121,7 +121,7 @@ class DatabaseManager:
 
 		# Some database indexes for optimization
 		self.dbConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_dup_search ON jobs (user_id, normalized_title, normalized_publisher)")
-		self.dbConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_discovery ON jobs (discovered_at)")
+		self.dbConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_discovery ON jobs (discovery_timestamp)")
 
 
 		self.dbConn.commit()
@@ -286,5 +286,5 @@ class DatabaseManager:
 			title=job.title, publisher=job.publisher, desc=job.desc,
 			normalized_title=job.normalized_title(), normalized_publisher=job.normalized_publisher(),
 			location=job.location, work_modes=job.modes,
-			discovered_at=timestamp, verdict=verdict, verdict_data=verdict_data, verdict_stage=stage
+			discovery_timestamp=timestamp, verdict=verdict, verdict_data=verdict_data, verdict_stage=stage
 		)
