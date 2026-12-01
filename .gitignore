@@ -62,4 +62,5 @@ logs/
 downloaded_files/
 latex_aux/
 users/
+job_records.db
 gemini_index
