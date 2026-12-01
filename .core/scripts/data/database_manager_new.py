@@ -5,6 +5,10 @@ from tabulate import tabulate
 
 
 class DatabaseManager:
+
+	TABLES = {"users", "sessions", "jobs", "ai_requests"}
+
+
 	def __init__(self, candidate_name, logger):
 		self.logger = logger
 		self.candidate_name = candidate_name
@@ -13,108 +17,134 @@ class DatabaseManager:
 		self.logger.plain(f"Database connection established for {candidate_name}")
 
 		self.create_tables()
+		self._column_names = {}
 
 
 
 	def create_tables(self):
-	self.candConn.execute("PRAGMA foreign_keys = ON")
+		self.candConn.execute("PRAGMA foreign_keys = ON")
 
-	# Users table
-	self.candConn.execute("""
-	CREATE TABLE IF NOT EXISTS users (
-			id INTEGER PRIMARY KEY,
-			name TEXT NOT NULL,
-			created_at TEXT NOT NULL
-		)
-	""")
-
-
-	# Sessions table
-	self.candConn.execute("""
-		CREATE TABLE IF NOT EXISTS sessions (
-			id INTEGER PRIMARY KEY,
-			user_id INTEGER NOT NULL,
-
-			start_timestamp TEXT NOT NULL,
-			end_timestamp TEXT,
-
-			status TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (status IN ('UNKNOWN', 'ERROR', 'INTERRUPTION', 'SUCCESS')),
-
-			FOREIGN KEY (user_id) REFERENCES users(id)
-		)
-	""")
-
-	# Jobs table
-	self.candConn.execute("""
-		CREATE TABLE IF NOT EXISTS jobs (
-			id INTEGER PRIMARY KEY,
-			external_id TEXT NOT NULL,
-			website TEXT NOT NULL,
-			url TEXT NOT NULL,
-
-			session_id INTEGER NOT NULL,
-			user_id INTEGER NOT NULL,
-
-			title TEXT NOT NULL,
-			publisher TEXT NOT NULL,
-			desc TEXT,
-
-			normalized_title TEXT NOT NULL,
-			normalized_publisher TEXT NOT NULL,
-
-			location TEXT,
-			work_modes INTEGER NOT NULL DEFAULT 0 CHECK (work_modes BETWEEN 0 AND 7),
-
-			discovered_at TEXT NOT NULL,
-			verdict TEXT NOT NULL CHECK (verdict IN ('SUCCESS', 'REJECT', 'INVALID_LANG', 'INVALID_LOC', 'DUPLICATE', 'BLACKLIST')),
-			verdict_data TEXT,
-			verdict_stage TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (verdict_stage IN ('PREVIEW', 'EN_MASSE', 'EVALUATION', 'UNKNOWN')),
-
-			FOREIGN KEY (session_id) REFERENCES sessions(id),
-			FOREIGN KEY (user_id) REFERENCES users(id),
-
-			UNIQUE (external_id, website, user_id)
-		)
-	""")
+		# Users table
+		self.candConn.execute("""
+			CREATE TABLE IF NOT EXISTS users (
+				id INTEGER PRIMARY KEY,
+				name TEXT NOT NULL,
+				created_at TEXT NOT NULL
+			)
+		""")
 
 
-	# AI requests table, temporarily unused
-	"""self.candConn.execute(
-		CREATE TABLE IF NOT EXISTS ai_requests (
-			id INTEGER PRIMARY KEY,
-			session_id INTEGER NOT NULL,
-			job_id INTEGER,
+		# Sessions table
+		self.candConn.execute("""
+			CREATE TABLE IF NOT EXISTS sessions (
+				id INTEGER PRIMARY KEY,
+				user_id INTEGER NOT NULL,
 
-			type TEXT NOT NULL CHECK (verdict_stage IN (add some types)),
-			executed_at TEXT NOT NULL,
+				start_timestamp TEXT NOT NULL,
+				end_timestamp TEXT,
 
-			provider TEXT NOT NULL,
-			model TEXT NOT NULL,
-			thinking INTEGER NOT NULL CHECK (thinking IN (0, 1)),
+				status TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (status IN ('UNKNOWN', 'ERROR', 'INTERRUPTION', 'SUCCESS')),
 
-			input_tokens INTEGER,
-			output_tokens INTEGER,
-			thinking_tokens INTEGER,
-			cache_write_tokens INTEGER,
-			cache_read_tokens INTEGER,
-
-			duration REAL CHECK (duration >= 0),
-			status TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (status IN ('UNKNOWN', 'SUCCESS', 'ERROR', 'TIMEOUT', 'INVALID_RESPONSE')),
-			error_data TEXT,
-
-			FOREIGN KEY (session_id) REFERENCES sessions(id),
-			FOREIGN KEY (job_id) REFERENCES jobs(id)
-		)
-	)"""
+				FOREIGN KEY (user_id) REFERENCES users(id)
+			)
+		""")
 
 
-	# Some database indexes for optimization
-	self.candConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_dup_search ON jobs (user_id, normalized_title, normalized_publisher)")
-	self.candConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_discovery ON jobs (discovered_at)")
+		# Jobs table
+		self.candConn.execute("""
+			CREATE TABLE IF NOT EXISTS jobs (
+				id INTEGER PRIMARY KEY,
+				external_id TEXT NOT NULL,
+				website TEXT NOT NULL,
+				url TEXT NOT NULL,
+
+				session_id INTEGER NOT NULL,
+				user_id INTEGER NOT NULL,
+
+				title TEXT NOT NULL,
+				publisher TEXT NOT NULL,
+				desc TEXT,
+
+				normalized_title TEXT NOT NULL,
+				normalized_publisher TEXT NOT NULL,
+
+				location TEXT,
+				work_modes INTEGER NOT NULL DEFAULT 0 CHECK (work_modes BETWEEN 0 AND 7),
+
+				discovered_at TEXT NOT NULL,
+				verdict TEXT NOT NULL CHECK (verdict IN ('SUCCESS', 'REJECT', 'INVALID_LANG', 'INVALID_LOC', 'DUPLICATE', 'BLACKLIST')),
+				verdict_data TEXT,
+				verdict_stage TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (verdict_stage IN ('PREVIEW', 'EN_MASSE', 'EVALUATION', 'UNKNOWN')),
+
+				FOREIGN KEY (session_id) REFERENCES sessions(id),
+				FOREIGN KEY (user_id) REFERENCES users(id),
+
+				UNIQUE (external_id, website, user_id)
+			)
+		""")
 
 
-    self.candConn.commit()
-    self.logger.plain("Table setup complete")
+		# AI requests table, temporarily unused
+		"""self.candConn.execute(
+			CREATE TABLE IF NOT EXISTS ai_requests (
+				id INTEGER PRIMARY KEY,
+				session_id INTEGER NOT NULL,
+				job_id INTEGER,
+
+				type TEXT NOT NULL CHECK (verdict_stage IN (add some types)),
+				executed_at TEXT NOT NULL,
+
+				provider TEXT NOT NULL,
+				model TEXT NOT NULL,
+				thinking INTEGER NOT NULL CHECK (thinking IN (0, 1)),
+
+				input_tokens INTEGER,
+				output_tokens INTEGER,
+				thinking_tokens INTEGER,
+				cache_write_tokens INTEGER,
+				cache_read_tokens INTEGER,
+
+				duration REAL CHECK (duration >= 0),
+				status TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (status IN ('UNKNOWN', 'SUCCESS', 'ERROR', 'TIMEOUT', 'INVALID_RESPONSE')),
+				error_data TEXT,
+
+				FOREIGN KEY (session_id) REFERENCES sessions(id),
+				FOREIGN KEY (job_id) REFERENCES jobs(id)
+			)
+		)"""
+
+
+		# Some database indexes for optimization
+		self.candConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_dup_search ON jobs (user_id, normalized_title, normalized_publisher)")
+		self.candConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_discovery ON jobs (discovered_at)")
+
+
+    	self.candConn.commit()
+    	self.logger.plain("Table setup complete")
+
+
+
+	def _validate_data(self, table, data):
+		# Validating table name
+		if table not in self.TABLES:
+			raise ValueError(f"Unknown table name: {table}")
+
+		# Lazily loading column names
+		if table not in self._column_names:
+			rows = self.candConn.execute(f'PRAGMA table_info("{table}")').fetchall()
+
+			if not rows:
+				raise ValueError(f"Table {table} is not loaded correctly")
+
+			self._column_names[table] = {row[1] for row in rows}
+
+		# Validating column names
+		unknown_data = data.keys() - self._column_names[table]
+
+		if unknown:
+			raise ValueError(f"Unknown fields in {table}: {sorted(unknown)}")
+
+		return data
 
 
 
