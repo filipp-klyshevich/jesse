@@ -41,7 +41,7 @@ def main():
 		prev_user_path = Path("users/prev_user")
 		candidate_name = prev_user_path.read_text(encoding="utf-8") if prev_user_path.is_file() else ""
 
-		if candidate_name:
+		if candidate_name and database.exists("users", name=candidate_name):
 			logger.plain(f"Previous user: {candidate_name}, continue using their profile?")
 			if logger.ask_input("Choose y/n: ").lower() not in "yes":
 				candidate_name = ""
