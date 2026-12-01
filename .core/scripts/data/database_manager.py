@@ -260,7 +260,7 @@ class DatabaseManager:
 		if not self.session_id:
 			raise RuntimeError(f"Failed to record session init for user {user_name}")
 		else:
-			self.logger.plain(f"Session init recorded with id {self.session_id}")
+			self.logger.plain(f"Session init recorded for user {user_name} ({self.user_id}) with id {self.session_id}")
 
 
 
@@ -272,9 +272,9 @@ class DatabaseManager:
 		updated_rows = self.update("sessions", self.session_id, end_timestamp=timestamp, status=status)
 
 		if updated_rows != 1:
-			self.logger.interruption(f"Failed to record session end for ID = {self.session_id}")
+			self.logger.interruption(f"Failed to record session end for session ID = {self.session_id}")
 		else:
-			self.logger.plain(f"Recorded session end for ID = {self.session_id} with status {status}")
+			self.logger.plain(f"Recorded session end for session ID = {self.session_id} with status {status}")
 
 
 
