@@ -144,31 +144,39 @@ class DatabaseManager:
 		if unknown:
 			raise ValueError(f"Unknown fields in {table}: {sorted(unknown)}")
 
-		return data  # In case I add data clean up to this method
+		# Cleaning up data
+		clean_data = { key: value for key, value in data.items() if key != "id" }
+
+		return clean_data
 
 
 
 	def insert(self, table, **data):
 		data = self._validate_data(table, data)
 
-        columns = ", ".join(f'"{field}"' for field in data)
-        placeholders = ", ".join("?" for _ in data)
+		columns = ", ".join(f'"{field}"' for field in data)
+		placeholders = ", ".join("?" for _ in data)
+		query = (f'INSERT INTO "{table}" ({columns}) VALUES ({placeholders})')
 
-        query = (
-            f'INSERT INTO "{table}" ({columns}) '
-            f"VALUES ({placeholders})"
-        )
+		with self.candConn:
+			cursor = self.candConn.execute(query, tuple(data.values()))
 
-        with self.candConn:
-            cursor = self.candConn.execute(
-                query, tuple(data.values())
-            )
+		self.logger.plain(f"Inserted {cursor.rowcount} rows into {table}")
+		return cursor.lastrowid
 
-        self.logger.plain(
-            f"Inserted record {cursor.lastrowid} into {table}"
-        )
 
-        return cursor.lastrowid
+
+	def update(self, table, record_id, **data):
+		data = self._validate_data(table, data)
+
+		assignments = ", ".join(f'"{field}" = ?' for field in data)
+		query = (f'UPDATE "{table}" SET {assignments} WHERE id = ?')
+
+		with self.candConn:
+			cursor = self.candConn.execute(query, (*data.values(), record_id))
+
+		self.logger.plain(f"Updated {len(data)} values for record with ID = {record_id} in table {table}")
+		return cursor.rowcount
 
 
 
