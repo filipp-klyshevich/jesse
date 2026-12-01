@@ -196,6 +196,17 @@ class DatabaseManager:
 
 
 
+	def exists(self, table, **conditions):
+		conditions = self._validate_data(table, conditions)
+		where_clause = " AND ".join(f'"{field}" IS ?' for field in conditions)
+		query = (f'SELECT 1 FROM "{table}" WHERE {where_clause} LIMIT 1')
+
+		cursor = self.candConn.execute(query, tuple(conditions.values()))
+
+		return cursor.fetchone() is not None
+
+
+
 	def record_job(self, job, timestamp, verdict, verdict_data=None):
 		self.logger.plain(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
 
