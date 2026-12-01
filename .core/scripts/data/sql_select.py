@@ -36,6 +36,10 @@ class SqlSelect:
         return self
 
 
+    def curr_user_id_at(self, field_name):
+        return self.where_field_is(field_name, self.database.user_id)
+
+
     def where_field_is(self, field_name, value):
         if self.logger:
             self.logger.plain(f"Field {field_name} must be equal to {value}")
