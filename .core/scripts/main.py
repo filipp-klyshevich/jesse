@@ -68,7 +68,7 @@ def main():
 		logger.plain(e)
 
 
-	# Properly closing the database
+	# Properly terminating the database
 	if database:
 		status = 'ERROR' if error_level else 'INTERRUPTION' if stop_event.is_set() else 'SUCCESS'
 		database.finalize_curr_session(curr_date_time(), status)

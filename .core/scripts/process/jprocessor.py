@@ -12,13 +12,12 @@ import process.pdfmaster as pdfmaster
 
 
 class JobSearchWorkflow:
-	def __init__(self, scraper, candidate_profile, database, logger, stop_event, session_id):
+	def __init__(self, scraper, candidate_profile, database, logger, stop_event):
 		self.scraper = scraper
 		self.candidate_profile = candidate_profile
 		self.database = database
 		self.logger = logger
 		self.stop_event = stop_event
-		self.session_id = session_id
 
 		self.patience = self.get_max_patience()
 		self.gemini_down = False
@@ -249,7 +248,7 @@ class JobSearchWorkflow:
 		# Setting up the folder
 		recorder = JobFileRecord(job_details, self)
 
-		recorder.write_debug("session", str(self.session_id))
+		# TODO recorder.write_debug("session", str(self.session_id))
 		recorder.write_debug("opt_desc", job_details.desc)
 		recorder.write("job_posting", f"[InternetShortcut]\nURL={job_details.url}", "url")
 
