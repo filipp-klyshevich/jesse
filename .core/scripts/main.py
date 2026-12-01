@@ -15,14 +15,12 @@ from scrapers.ld_scraper import LinkedInScraper
 
 
 def main():
-	session_id = curr_date_time(False).strftime("%Y%m%d%H%M%S")
-	logger = Logger(session_id)
-
-	logger.major("Program started - Jesse V4")
-	logger.plain(f"Session ID: {session_id}")
-
-	# Loading env variables
 	load_dotenv(".core/.env")
+
+	logger = Logger()
+	logger.major("Program started - Jesse V4")
+	database = DatabaseManager(logger)
+	error_level = 0
 
 
 	# Shutdown sequence setup
@@ -35,33 +33,41 @@ def main():
 	signal.signal(signal.SIGINT, request_shutdown)
 
 
-	# Loading user name
+	# Retrieving or requesting user name
 	Path("users").mkdir(parents=True, exist_ok=True)
 	prev_user_path = Path("users/prev_user")
-	candidate_name = prev_user_path.read_text(encoding="utf-8") if prev_user_path.is_file() else "?"
+	candidate_name = prev_user_path.read_text(encoding="utf-8") if prev_user_path.is_file() else ""
 
-	if candidate_name != "?":
+	if candidate_name:
 		logger.plain(f"Previous user: {candidate_name}, continue using their profile?")
 		if logger.ask_input("Choose y/n: ").lower() not in "yes":
-			candidate_name = "?"
+			candidate_name = ""
 	
-	while not Path(f"users/{candidate_name}").is_dir():
+	while not database.exists("users", name=candidate_name):
 		candidate_name = logger.ask_input("Provide an existing candidate name: ").strip().lower().replace(" ", "_")
 	
 
-	# Loading components
+	# Loading candidate-specific components
+	database.init_session(candidate_name, curr_date_time())
 	candidate_profile = CandidateProfile(candidate_name, logger)
-	database = DatabaseManager(candidate_name, logger)
 
+
+	# The main workflow
 	try:
 		with LinkedInScraper() as scraper:
 			workflow = JobSearchWorkflow(scraper, candidate_profile, database, logger, stop_event, session_id)
 			workflow.run()
 	except Exception as e:
+		error_level = 1
 		logger.interruption("Encountered unknown exception, stopping the program...")
 		logger.plain(e)
 
+
+	# Finalizing the execution
+	status = 'ERROR' if error_level else 'INTERRUPTION' if stop_event.is_set() else 'SUCCESS'
+	database.finalize_curr_session(curr_date_time(), status)
 	database.terminate()
+
 
 	# Cleaning up garbage
 	shutil.rmtree("latest_logs", ignore_errors=True)
