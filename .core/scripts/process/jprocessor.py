@@ -5,7 +5,7 @@ import ai.clankerlib as clankerlib
 from misc.job_file_record import JobFileRecord
 from misc.job_mode_bm import encode_work_modes
 from misc.scraped_job import ScrapedJob
-from misc.timemaster import curr_date_time, get_formatted_curr_date
+from misc.timemaster import curr_date_time, get_formatted_cover_date
 import process.filters as filters
 import process.pdfmaster as pdfmaster
 
@@ -290,7 +290,7 @@ class JobSearchWorkflow:
 
 		if self.candidate_profile.should_generate_cover():
 			cv_args["COVER-LETTER-FONT-SIZE"] = pdfmaster.cover_font_size(cv_args["COVER-LETTER-BODY-L1600"])
-			cv_args["CURR-DATE"] = get_formatted_curr_date()
+			cv_args["CURR-DATE"] = get_formatted_cover_date()
 
 		cv_args = self.sanitize_args(cv_args)
 			
