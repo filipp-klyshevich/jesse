@@ -1,7 +1,6 @@
 from pathlib import Path
-
 from colorama import Fore, Back, Style
-from timemaster import curr_date_time
+from misc.timemaster import curr_date_time
 
 """
 YELLOW - major events
