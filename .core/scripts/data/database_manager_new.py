@@ -1,0 +1,151 @@
+import sqlite3
+
+from tabulate import tabulate
+
+
+
+class DatabaseManager:
+	def __init__(self, candidate_name, logger):
+		self.logger = logger
+		self.candidate_name = candidate_name
+		self.candConn = sqlite3.connect(f"users/{candidate_name}/recorded_jobs.db")
+
+		self.logger.plain(f"Database connection established for {candidate_name}")
+
+		self.create_tables()
+
+
+
+	def create_tables(self):
+	self.candConn.execute("PRAGMA foreign_keys = ON")
+
+	# Users table
+	self.candConn.execute("""
+	CREATE TABLE IF NOT EXISTS users (
+			id INTEGER PRIMARY KEY,
+			name TEXT NOT NULL,
+			created_at TEXT NOT NULL
+		)
+	""")
+
+
+	# Sessions table
+	self.candConn.execute("""
+		CREATE TABLE IF NOT EXISTS sessions (
+			id INTEGER PRIMARY KEY,
+			user_id INTEGER NOT NULL,
+
+			start_timestamp TEXT NOT NULL,
+			end_timestamp TEXT,
+
+			status TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (status IN ('UNKNOWN', 'ERROR', 'INTERRUPTION', 'SUCCESS')),
+
+			FOREIGN KEY (user_id) REFERENCES users(id)
+		)
+	""")
+
+	# Jobs table
+	self.candConn.execute("""
+		CREATE TABLE IF NOT EXISTS jobs (
+			id INTEGER PRIMARY KEY,
+			external_id TEXT NOT NULL,
+			website TEXT NOT NULL,
+			url TEXT NOT NULL,
+
+			session_id INTEGER NOT NULL,
+			user_id INTEGER NOT NULL,
+
+			title TEXT NOT NULL,
+			publisher TEXT NOT NULL,
+			desc TEXT,
+
+			normalized_title TEXT NOT NULL,
+			normalized_publisher TEXT NOT NULL,
+
+			location TEXT,
+			work_modes INTEGER NOT NULL DEFAULT 0 CHECK (work_modes BETWEEN 0 AND 7),
+
+			discovered_at TEXT NOT NULL,
+			verdict TEXT NOT NULL CHECK (verdict IN ('SUCCESS', 'REJECT', 'INVALID_LANG', 'INVALID_LOC', 'DUPLICATE', 'BLACKLIST')),
+			verdict_data TEXT,
+			verdict_stage TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (verdict_stage IN ('PREVIEW', 'EN_MASSE', 'EVALUATION', 'UNKNOWN')),
+
+			FOREIGN KEY (session_id) REFERENCES sessions(id),
+			FOREIGN KEY (user_id) REFERENCES users(id),
+
+			UNIQUE (external_id, website, user_id)
+		)
+	""")
+
+
+	# AI requests table, temporarily unused
+	"""self.candConn.execute(
+		CREATE TABLE IF NOT EXISTS ai_requests (
+			id INTEGER PRIMARY KEY,
+			session_id INTEGER NOT NULL,
+			job_id INTEGER,
+
+			type TEXT NOT NULL CHECK (verdict_stage IN (add some types)),
+			executed_at TEXT NOT NULL,
+
+			provider TEXT NOT NULL,
+			model TEXT NOT NULL,
+			thinking INTEGER NOT NULL CHECK (thinking IN (0, 1)),
+
+			input_tokens INTEGER,
+			output_tokens INTEGER,
+			thinking_tokens INTEGER,
+			cache_write_tokens INTEGER,
+			cache_read_tokens INTEGER,
+
+			duration REAL CHECK (duration >= 0),
+			status TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (status IN ('UNKNOWN', 'SUCCESS', 'ERROR', 'TIMEOUT', 'INVALID_RESPONSE')),
+			error_data TEXT,
+
+			FOREIGN KEY (session_id) REFERENCES sessions(id),
+			FOREIGN KEY (job_id) REFERENCES jobs(id)
+		)
+	)"""
+
+
+	# Some database indexes for optimization
+	self.candConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_dup_search ON jobs (user_id, normalized_title, normalized_publisher)")
+	self.candConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_discovery ON jobs (discovered_at)")
+
+
+    self.candConn.commit()
+    self.logger.plain("Table setup complete")
+
+
+
+	def record_job(self, job, timestamp, verdict, verdict_data=None):
+		self.logger.plain(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
+
+		self.candConn.execute("""
+			INSERT INTO jobs (job_id, website, title, publisher, url, normalized_title, normalized_publisher, location, work_modes, desc, discovered_at, verdict, verdict_data)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+			""",
+			(job.job_id, job.website, job.title, job.publisher, job.url, job.normalized_title(), job.normalized_publisher(), job.location, job.modes, job.desc, timestamp, verdict, verdict_data)
+		)
+
+		self.candConn.commit()
+
+
+	def run_select(self, select_query, params):
+		self.logger.plain(f"Running the select query...")
+
+		cursor = self.candConn.execute(select_query, params)
+		selected_rows = cursor.fetchall()
+
+		if selected_rows:
+			self.logger.plain(f"Selected {len(selected_rows)} rows, preview:")
+			self.logger.plain(tabulate(selected_rows[:3], tablefmt="plain"))
+		else:
+			self.logger.plain(f"No rows selected")
+
+		return selected_rows
+
+
+	def terminate(self):
+		self.logger.plain(f"Closing all databases...")
+		self.candConn.close()
