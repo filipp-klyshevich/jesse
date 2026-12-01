@@ -135,7 +135,7 @@ class JobSearchWorkflow:
 		job_previews, filtered_out_dict = filters.en_masse_ai_screening(job_previews, self)
 
 		for job, reason in filtered_out_dict.items():
-			self.database.record_job(job, curr_date_time(), "REJECT", reason)
+			self.database.record_job(job, curr_date_time(), "REJECT", verdict_data=reason, stage="EN_MASSE")
 
 		self.add_patience(-1 * len(filtered_out_dict))
 
@@ -170,7 +170,7 @@ class JobSearchWorkflow:
 
 			# Blacklist filter
 			if filters.is_blacklisted(job_preview, self):
-				self.database.record_job(job_preview, curr_date_time(), "BLACKLIST")
+				self.database.record_job(job_preview, curr_date_time(), "BLACKLIST", stage="PREVIEW")
 				continue
 
 
@@ -178,7 +178,10 @@ class JobSearchWorkflow:
 			dup_job = filters.find_any_duplicate(job_preview, accepted_previews, self)
 
 			if dup_job:
-				self.database.record_job(job_preview, curr_date_time(), "DUPLICATE", f"{dup_job.website}:{dup_job.job_id}")
+				self.database.record_job(
+					job_preview, curr_date_time(), "DUPLICATE",
+					verdict_data=f"{dup_job.website}:{dup_job.job_id}", stage="PREVIEW"
+				)
 				continue
 
 
@@ -215,10 +218,11 @@ class JobSearchWorkflow:
 
 
 		# Filtering by language
-		result = filters.is_valid_lang(meta_info["lang"], self)
+		lang_code = meta_info["lang"]
+		result = filters.is_valid_lang(lang_code, self)
 
 		if not result:
-			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", meta_info["lang"])
+			self.database.record_job(job_details_unopt, curr_date_time(), "INVALID_LANG", verdict_data=lang_code, stage="EVALUATION")
 			return
 
 
@@ -235,7 +239,7 @@ class JobSearchWorkflow:
 			return
 
 		if not result:
-			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", reason)  # recording unopt. desc is intentional
+			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", verdict_data=reason, stage="EVALUATION")  # recording unopt. desc is intentional
 			self.add_patience(-2)
 			return
 
@@ -297,7 +301,7 @@ class JobSearchWorkflow:
 			pdfmaster.compile_cover(cv_args, recorder, self)
 
 
-		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS")  # recording unopt. desc is intentional
+		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS", verdict_stage="EVALUATION")  # recording unopt. desc is intentional
 		self.logger.plain(f"Processing for role {job_details.title} is finished")
 
 

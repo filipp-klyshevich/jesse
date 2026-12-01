@@ -272,7 +272,7 @@ class DatabaseManager:
 
 
 
-	def record_job(self, job, timestamp, verdict, verdict_data=None, *, verdict_stage):
+	def record_job(self, job, timestamp, verdict, *, verdict_data=None, stage):
 		self.logger.plain(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
 
 		return self.insert(
@@ -282,5 +282,5 @@ class DatabaseManager:
 			title=job.title, publisher=job.publisher, desc=job.desc,
 			normalized_title=job.normalized_title(), normalized_publisher=job.normalized_publisher(),
 			location=job.location, work_modes=job.modes,
-			discovered_at=timestamp, verdict=verdict, verdict_data=verdict_data, verdict_stage=verdict_stage
+			discovered_at=timestamp, verdict=verdict, verdict_data=verdict_data, verdict_stage=stage
 		)
