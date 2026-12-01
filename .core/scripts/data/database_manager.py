@@ -250,8 +250,11 @@ class DatabaseManager:
 		self.user_id = user_row[0][0]
 
 		self.session_id = self.insert("sessions", user_id=user_row[0][0], start_timestamp=timestamp)
-		
-		self.logger.plain(f"Session initialized with id {self.session_id}")
+
+		if not self.session_id:
+			raise RuntimeError(f"Failed to initialize session for user {user_name}")
+		else:
+			self.logger.plain(f"Session initialized with id {self.session_id}")
 
 
 
