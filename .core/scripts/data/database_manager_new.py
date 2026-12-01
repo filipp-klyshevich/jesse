@@ -2,6 +2,8 @@ import sqlite3
 
 from tabulate import tabulate
 
+from misc.data import SqlSelect
+
 
 
 class DatabaseManager:
@@ -18,6 +20,10 @@ class DatabaseManager:
 		self._create_tables()
 		self._column_names = {}
 
+		self.session_id = None
+		self.user_id = None
+		self.user_name = None
+
 
 
 	def _create_tables(self):
@@ -27,7 +33,7 @@ class DatabaseManager:
 		self.dbConn.execute("""
 			CREATE TABLE IF NOT EXISTS users (
 				id INTEGER PRIMARY KEY,
-				name TEXT NOT NULL,
+				name TEXT NOT NULL UNIQUE,
 				created_at TEXT NOT NULL
 			)
 		""")
@@ -118,15 +124,18 @@ class DatabaseManager:
 		self.dbConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_discovery ON jobs (discovered_at)")
 
 
-    	self.dbConn.commit()
-    	self.logger.plain("Table setup complete")
+		self.dbConn.commit()
+		self.logger.plain("Table setup complete")
 
 
-
-	def _validate_data(self, table, data):
+	def _validate_data(self, table, data, modifying_op=False):
 		# Validating table name
 		if table not in self.TABLES:
 			raise ValueError(f"Unknown table name: {table}")
+
+		# Preventing empty data
+		if not data:
+			raise ValueError(f"No fields provided for operation on table {table}")
 
 		# Lazily loading column names
 		if table not in self._column_names:
@@ -140,13 +149,14 @@ class DatabaseManager:
 		# Validating column names
 		unknown_data = data.keys() - self._column_names[table]
 
-		if unknown:
-			raise ValueError(f"Unknown fields in {table}: {sorted(unknown)}")
+		if unknown_data:
+			raise ValueError(f"Unknown fields in {table}: {unknown_data}")
 
 		# Cleaning up data
-		clean_data = { key: value for key, value in data.items() if key != "id" }
+		if modifying_op and "id" in data:
+			raise ValueError("Cannot modify primary key")
 
-		return clean_data
+		return data
 
 
 
@@ -176,7 +186,7 @@ class DatabaseManager:
 
 
 	def update(self, table, record_id, **data):
-		data = self._validate_data(table, data)
+		data = self._validate_data(table, data, True)
 
 		assignments = ", ".join(f'"{field}" = ?' for field in data)
 		query = (f'UPDATE "{table}" SET {assignments} WHERE id = ?')
@@ -184,7 +194,11 @@ class DatabaseManager:
 		with self.dbConn:
 			cursor = self.dbConn.execute(query, (*data.values(), record_id))
 
-		self.logger.plain(f"Updated {len(data)} values for record with ID = {record_id} in table {table}")
+		if cursor.rowcount:
+			self.logger.plain(f"Updated {len(data)} values for record with ID = {record_id} in table {table}")
+		else:
+			self.logger.interruption(f"Failed to update values for record with ID = {record_id} in table {table}")
+
 		return cursor.rowcount
 
 
@@ -220,28 +234,33 @@ class DatabaseManager:
 
 
 
-	def init_session(self, session_id, user_name, timestamp):
-		self.session_id = session_id
-		self.user_name = user_name
-		self.user_id = self.select(
+	def init_session(self, user_name, timestamp):
+		user_row = self.select(
 			*SqlSelect.from_table("users")
 			.fields("id")
 			.where_field_is("name", user_name)
 			.get()
-		)[0][0]
+		)
 
-		if not self.user_id:
+		if not user_row:
 			raise ValueError(f"User named {user_name} does not exist in the database")
 
+		self.user_name = user_name
+		self.user_id = user_row[0][0]
 
-		self.insert("sessions", id=session_id, user_id=self.user_id, start_timestamp=timestamp)
-		self.logger.plain(f"Session initialized with id {session_id}")
+		self.session_id = self.insert("sessions", user_id=user_row[0][0], start_timestamp=timestamp)
+		
+		self.logger.plain(f"Session initialized with id {self.session_id}")
 
 
 
 	def finalize_curr_session(self, timestamp, status):
-		self.update("sessions", self.session_id, end_timestamp=timestamp, status=status)
-		self.logger.plain(f"Session finalized with status {status}")
+		updated_rows = self.update("sessions", self.session_id, end_timestamp=timestamp, status=status)
+
+		if updated_rows != 1:
+			self.logger.interruption(f"Failed to record session {self.session_id} as finalized in the database")
+		else:
+			self.logger.plain(f"Session finalized with status {status}")
 
 
 
