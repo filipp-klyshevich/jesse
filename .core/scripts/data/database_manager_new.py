@@ -128,6 +128,7 @@ class DatabaseManager:
 		self.logger.plain("Table setup complete")
 
 
+
 	def _validate_data(self, table, data, modifying_op=False):
 		# Validating table name
 		if table not in self.TABLES:
