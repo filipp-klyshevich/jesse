@@ -204,17 +204,19 @@ class DatabaseManager:
 
 
 
-	def select(self, select_query, params=None):
-		self.logger.plain("Running the select query...")
+	def select(self, select_query, params=None, silent=False):
+		if not silent:
+			self.logger.plain("Running the select query...")
 
 		cursor = self.dbConn.execute(select_query, params if params else ())
 		selected_rows = cursor.fetchall()
 
-		if selected_rows:
-			self.logger.plain(f"Selected {len(selected_rows)} row{'s' if len(selected_rows) > 1 else ''}, preview:")
-			self.logger.plain(tabulate(selected_rows[:3], tablefmt="plain"))
-		else:
-			self.logger.plain(f"No rows selected")
+		if not silent:
+			if selected_rows:
+				self.logger.plain(f"Selected {len(selected_rows)} row{'s' if len(selected_rows) > 1 else ''}, preview:")
+				self.logger.plain(tabulate(selected_rows[:3], tablefmt="plain"))
+			else:
+				self.logger.plain(f"No rows selected")
 
 		return selected_rows
 

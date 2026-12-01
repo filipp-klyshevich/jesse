@@ -107,4 +107,4 @@ class SqlSelect:
             sql_query += " WHERE " + full_where_clause
             full_params = tuple(self.params)
 
-        return self.database.select(sql_query, full_params)
+        return self.database.select(sql_query, params=full_params, silent=True)
