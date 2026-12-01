@@ -180,6 +180,22 @@ class DatabaseManager:
 
 
 
+	def run_select(self, select_query, params=None):
+		self.logger.plain("Running the select query...")
+
+		cursor = self.candConn.execute(select_query, params if params else ())
+		selected_rows = cursor.fetchall()
+
+		if selected_rows:
+			self.logger.plain(f"Selected {len(selected_rows)} rows, preview:")
+			self.logger.plain(tabulate(selected_rows[:3], tablefmt="plain"))
+		else:
+			self.logger.plain(f"No rows selected")
+
+		return selected_rows
+
+
+
 	def record_job(self, job, timestamp, verdict, verdict_data=None):
 		self.logger.plain(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
 
@@ -192,20 +208,6 @@ class DatabaseManager:
 
 		self.candConn.commit()
 
-
-	def run_select(self, select_query, params):
-		self.logger.plain(f"Running the select query...")
-
-		cursor = self.candConn.execute(select_query, params)
-		selected_rows = cursor.fetchall()
-
-		if selected_rows:
-			self.logger.plain(f"Selected {len(selected_rows)} rows, preview:")
-			self.logger.plain(tabulate(selected_rows[:3], tablefmt="plain"))
-		else:
-			self.logger.plain(f"No rows selected")
-
-		return selected_rows
 
 
 	def terminate(self):
