@@ -89,15 +89,14 @@ class DatabaseManager:
 		""")
 
 
-		# AI requests table, temporarily unused
-		"""self.dbConn.execute(
+		# AI requests table
+		self.dbConn.execute("""
 			CREATE TABLE IF NOT EXISTS ai_requests (
 				id INTEGER PRIMARY KEY,
 				session_id INTEGER NOT NULL,
-				job_id INTEGER,
 
-				type TEXT NOT NULL CHECK (verdict_stage IN (add some types)),
-				executed_at TEXT NOT NULL,
+				type TEXT NOT NULL CHECK (type IN ("BROADEN_QUERY", "ID_DUPES", "EN_MASSE", "EXTRACT_META", "OPT_DESC", "EVAL_OFFER", "GEN_CV", "SHORTEN_TEXT", "GEN_COVER")),
+				sent_timestamp TEXT NOT NULL,
 
 				provider TEXT NOT NULL,
 				model TEXT NOT NULL,
@@ -116,7 +115,7 @@ class DatabaseManager:
 				FOREIGN KEY (session_id) REFERENCES sessions(id),
 				FOREIGN KEY (job_id) REFERENCES jobs(id)
 			)
-		)"""
+		""")
 
 
 		# Some database indexes for optimization
