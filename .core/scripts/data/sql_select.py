@@ -63,7 +63,7 @@ class SqlSelect:
             params.extend(values)
             fields_to_validate.update(fields)
 
-        self.database.validate_data(self.table_name, list(fields_to_validate))
+        self.database.validate_data(self.table_name, fields_to_validate, allow_empty=True)
 
         fields = ", ".join(self.target_fields) or "*"
         query = f"SELECT {fields} FROM {self.table_name}"

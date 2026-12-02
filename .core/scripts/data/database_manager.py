@@ -129,13 +129,13 @@ class DatabaseManager:
 
 
 
-	def validate_data(self, table, columns, modifying_op=False):
+	def validate_data(self, table, columns, modifying_op=False, allow_empty=False):
 		# Validating table name
 		if table not in self.TABLES:
 			raise ValueError(f"Unknown table name: {table}")
 
 		# Preventing empty data
-		if not columns:
+		if not columns and not allow_empty:
 			raise ValueError(f"No fields provided for operation on table {table}")
 
 		# Lazily loading column names
@@ -154,7 +154,7 @@ class DatabaseManager:
 			raise ValueError(f"Unknown fields in {table}: {unknown_data}")
 
 		# Protecting immutable fields
-		if modifying_op and "id" in data:
+		if modifying_op and "id" in columns:
 			raise ValueError("Cannot modify primary key")
 
 
@@ -185,7 +185,7 @@ class DatabaseManager:
 
 
 	def update(self, table, record_id, **data):
-		self.validate_data(table, data.keys(), True)
+		self.validate_data(table, data.keys(), modifying_op=True)
 
 		assignments = ", ".join(f'"{field}" = ?' for field in data)
 		query = (f'UPDATE "{table}" SET {assignments} WHERE id = ?')
@@ -218,7 +218,7 @@ class DatabaseManager:
 
 
 	def exists(self, table, **conditions):
-		self.validate_data(table, conditions.keys)
+		self.validate_data(table, conditions.keys())
 		where_clause = " AND ".join(f'"{field}" IS ?' for field in conditions)
 		query = (f'SELECT 1 FROM "{table}" WHERE {where_clause} LIMIT 1')
 
