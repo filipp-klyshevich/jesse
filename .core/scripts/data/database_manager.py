@@ -287,6 +287,6 @@ class DatabaseManager:
 			session_id=self.session_id, user_id=self.user_id,
 			title=job.title, publisher=job.publisher, desc=job.desc,
 			normalized_title=job.normalized_title(), normalized_publisher=job.normalized_publisher(),
-			location=job.location, work_modes=job.modes,
+			location=job.location, work_modes=(job.modes if job.modes != 0 else None),
 			discovery_timestamp=timestamp, verdict=verdict, verdict_data=verdict_data, verdict_stage=stage
 		)
