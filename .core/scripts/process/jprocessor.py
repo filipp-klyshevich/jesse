@@ -132,12 +132,12 @@ class JobSearchWorkflow:
 
 		# En masse AI screening
 		self.logger.major("Performing AI screening")
-		job_previews, filtered_out_dict = filters.en_masse_ai_screening(job_previews, self)
+		job_previews, filtered_out = filters.en_masse_ai_screening(job_previews, self)
 
-		for job, reason in filtered_out_dict.items():
-			self.database.record_job(job, curr_date_time(), "REJECT", verdict_data=reason, stage="EN_MASSE")
+		for job, result, reason in filtered_out:
+			self.database.record_job(job, curr_date_time(), result, verdict_data=reason, stage="EN_MASSE")
 
-		self.add_patience(-1 * len(filtered_out_dict))
+		self.add_patience(-1 * len(filtered_out))
 
 
 		# Individual job processing

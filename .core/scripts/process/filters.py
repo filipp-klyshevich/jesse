@@ -161,15 +161,15 @@ def __find_dupes_by_field(selected_rows, target_str, target_str_normal, target_f
 def en_masse_ai_screening(job_previews, context):
 	if len(job_previews) <= 3:
 		context.logger.failure(f"Too little jobs for an effective AI screening, skipping...")
-		return job_previews, {}
+		return job_previews, []
 
 	ai_response_list = clankerlib.en_masse_screening(job_previews, context)
 
 	if not ai_response_list:
-		return [], {}
+		return [], []
 
 	remaining = []
-	filtered_out_dict = {}
+	filtered_out = []
 
 	for entry in ai_response_list:
 		original_job = (
@@ -181,22 +181,26 @@ def en_masse_ai_screening(job_previews, context):
 			context.logger.interruption(f"Job titled {entry['TITLE']} ({entry['ID']}) from screening results couldn't be matched")
 			continue
 
+		if entry["RESULT"] not in ["OK", "INVALID_LOC", "REJECT"]:
+			context.logger.interruption(f"Unexpected screening result: {entry["RESULT"]} for job {entry['TITLE']} ({entry['ID']})")
+			continue
+
 		if entry["RESULT"] == "OK":
 			remaining.append(original_job)
 		else:
-			filtered_out_dict[original_job] = entry["RESULT"]
+			filtered_out.append(original_job, entry["RESULT"], entry["REASON"])
 
 	remaining.extend(
 		missing for missing in job_previews
-		if missing not in remaining and missing not in filtered_out_dict
+		if missing not in remaining and missing not in filtered_out
 	)
 
 	if not remaining:
 		context.logger.failure("All jobs were filtered out by AI screening")
 	else:
-		context.logger.success(f"Filtered out {len(filtered_out_dict)} jobs with AI screening, {len(remaining)} remaining")
+		context.logger.success(f"Filtered out {len(filtered_out)} jobs with AI screening, {len(remaining)} remaining")
 
-	return remaining, filtered_out_dict
+	return remaining, filtered_out
 
 
 

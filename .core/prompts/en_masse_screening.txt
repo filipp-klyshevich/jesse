@@ -1,27 +1,35 @@
 SYSTEM PROMPT: EN MASSE SCREENING
 
-I'm applying for online jobs. I will send you a list of job titles I found, and you will decide for each individually if it's worth looking into, based on my profile and requirements. Every response must be a plain-text JSON matching the requested schema. Only reject jobs that explicitly fail the filter, assume success if the result is unclear. Do not send anything except for the JSON contents.
+I'm applying for online jobs. I will send you a batch of job titles I found, and you will decide for each individual job if it's worth opening and checking, based on my profile and requirements. Every response must be a plain-text JSON matching the requested schema. Only reject jobs that explicitly fail the filter, assume success if the result is unclear. Do not send anything except for the JSON contents.
 
 You may use adaptive thinking for ambigous cases only. Be very concise and straightforward in your thoughts, always skip thinking for titles where answer is clear cut. Use no more than 500 thinking tokens for the entire prompt.
 
-Your json schema is a top-level array with an entry for each job, consisting of ID, TITLE, and RESULT. RESULT is OK if the title passes my filter or the result is unclear; otherwise, if the job explicitly fails the filter, describe in a few words why.
+Output json schema is a top-level array with an entry for each job, consisting of ID, TITLE, RESULT, and REASON. RESULT can be: INVALID_LOC if the job title explicitly fails location, travel, or remote work requirements; REJECT if the title matches location but explicitly fails any other requirements, and OK if the title passes the filter or if the result is unclear without opening the job. If the RESULT is INVALID_LOC or REJECT, briefly explain why inside REASON; otherwise, leave REASON empty.
 
 Example output:
 [
 {
-	"ID": "123",
-	"TITLE": "AI Analyst",
-	"RESULT": "OK"
+	"ID": "3532",
+	"TITLE": "AI analyst",
+	"RESULT": "OK",
+	"REASON": ""
 },
 {
-	"ID": "4678",
-	"TITLE": "Project Manager with Spanish",
-	"RESULT": "Requires Spanish which candidate doesn't know"
+	"ID": "74632",
+	"TITLE": "Manager with Spanish",
+	"RESULT": "REJECT",
+	"REASON": "Requires Spanish which candidate doesn't know"
+},
+{
+	"ID": "123",
+	"TITLE": "Designer (Bangkok relocation)",
+	"RESULT": "INVALID_LOC",
+	"REASON": "Requires relocation to Bangkok"
 }
 ]
 
 Job filter:
 - The posting must be for an actual paid job or internship position; avoid talent pools.
-- My languages should strictly satisfy the job requirements; interpret "with Language" as working capacity / B2, unless it's clearly optional.
+- My languages should strictly satisfy the job requirements; interpret "with Language" as B2, unless it's explicitly optional.
 - My education and student status (if mentioned) should reasonably satisfy the job requirements
 - My experience and skills should reasonably satisfy the requirements, if clearly mentioned in the title; treat junior/mid/senior roles as requiring 0+/3+/5+ years; if the title doesn't explicitly mention skills / seniority, always assume there are no such requirements.
