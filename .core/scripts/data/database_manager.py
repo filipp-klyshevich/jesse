@@ -121,7 +121,7 @@ class DatabaseManager:
 
 		# Some database indexes for optimization
 		self.dbConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_dup_search ON jobs (user_id, normalized_title, normalized_publisher)")
-		self.dbConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_discovery ON jobs (discovery_timestamp)")
+		self.dbConn.execute("CREATE INDEX IF NOT EXISTS idx_jobs_discovery ON jobs (user_id, discovery_timestamp);")
 
 
 		self.dbConn.commit()
@@ -252,7 +252,7 @@ class DatabaseManager:
 
 		self.session_id = self.insert("sessions", user_id=user_row[0][0], start_timestamp=timestamp)
 
-		if not self.session_id:
+		if self.session_id is None:
 			raise RuntimeError(f"Failed to record session init for user {user_name}")
 		else:
 			self.logger.plain(f"Session init recorded for user {user_name} ({self.user_id}) with session ID = {self.session_id}")
@@ -260,7 +260,7 @@ class DatabaseManager:
 
 
 	def record_session_end(self, timestamp, status):
-		if not self.session_id:
+		if self.session_id is None:
 			self.logger.interruption("Tried to record the end of a session that wasn't initialized")
 			return
 
