@@ -47,7 +47,7 @@ def request(prompt, logger, retries=3, retry_timer=5):
 				logger.interruption(f"Gemini failed with {type(e).__name__}, retrying in {retry_timer} seconds...")
 				logger.write_log(e)
 			else:
-				logger.interruption(f"Gemini failed with {type(e).__name__} and couldn't complete request after {retries} retries")
+				logger.interruption(f"Gemini failed with {type(e).__name__} and couldn't complete request in time")
 				logger.write_log(e)
 				return None, True
 
