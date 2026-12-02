@@ -4,7 +4,7 @@ I'm applying for online jobs. I will send you a batch of job titles I found, and
 
 You may use adaptive thinking for ambigous cases only. Be very concise and straightforward in your thoughts, always skip thinking for titles where answer is clear cut. Use no more than 500 thinking tokens for the entire prompt.
 
-Output json schema is a top-level array with an entry for each job, consisting of ID, TITLE, RESULT, and REASON. RESULT can be: INVALID_LOC if the job title explicitly fails location, travel, or remote work requirements; REJECT if the title matches location but explicitly fails any other requirements, and OK if the title passes the filter or if the result is unclear without opening the job. If the RESULT is INVALID_LOC or REJECT, briefly explain why inside REASON; otherwise, leave REASON empty.
+Output json schema is a top-level array with an entry for each job, consisting of ID, TITLE, RESULT, and REASON. RESULT can be: INVALID_LOC if the job title explicitly fails location or remote work requirements; REJECT if the title matches location but explicitly fails any other requirements, and OK if the title passes the filter or if the result is unclear without opening the job. If the RESULT is INVALID_LOC or REJECT, briefly explain why inside REASON; otherwise, leave REASON empty.
 
 Example output:
 [

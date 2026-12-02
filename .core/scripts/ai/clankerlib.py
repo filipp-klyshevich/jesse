@@ -166,11 +166,7 @@ def evaluate_offer(scraped_job, context):
 
 	if ai_response:
 		json_dict = json_repair.loads(ai_response)
-
-		if json_dict["RESULT"] == "OK":
-			context.logger.ai(f"AI responded with {json_dict['RESULT']}, and a list of entries: {', '.join(json_dict['ENTRIES'])}")
-		else:
-			context.logger.ai(f"AI responded with: {json_dict['RESULT']}")
+		context.logger.ai(f"AI responded with {json_dict['RESULT']}")
 
 		return json_dict
 	else:

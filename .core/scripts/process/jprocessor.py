@@ -234,12 +234,12 @@ class JobSearchWorkflow:
 		# Final evaluation
 		result, reason, entries = filters.evaluate_offer(job_details, self)
 
-		if not reason and not entries:
+		if result is None:
 			self.logger.plain("Final evaluation returned all nulls, something went wrong")
 			return
 
-		if not result:
-			self.database.record_job(job_details_unopt, curr_date_time(), "REJECT", verdict_data=reason, stage="EVALUATION")  # recording unopt. desc is intentional
+		if result is not "OK":
+			self.database.record_job(job_details_unopt, curr_date_time(), result, verdict_data=reason, stage="EVALUATION")  # recording unopt. desc is intentional
 			self.add_patience(-2)
 			return
 
