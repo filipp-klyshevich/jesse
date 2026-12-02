@@ -74,7 +74,7 @@ class DatabaseManager:
 				normalized_publisher TEXT NOT NULL,
 
 				location TEXT,
-				work_modes INTEGER NOT NULL DEFAULT 0 CHECK (work_modes BETWEEN 0 AND 7),
+				work_modes INTEGER CHECK (work_modes BETWEEN 1 AND 7),
 
 				discovery_timestamp TEXT NOT NULL,
 				verdict TEXT NOT NULL CHECK (verdict IN ('SUCCESS', 'REJECT', 'INVALID_LANG', 'INVALID_LOC', 'DUPLICATE', 'BLACKLIST')),
