@@ -93,7 +93,7 @@ class DatabaseManager:
 		self.dbConn.execute("""
 			CREATE TABLE IF NOT EXISTS ai_requests (
 				id INTEGER PRIMARY KEY,
-				session_id INTEGER NOT NULL,
+				session_id INTEGER,
 
 				type TEXT NOT NULL CHECK (type IN ("BROADEN_QUERY", "ID_DUPES", "EN_MASSE", "EXTRACT_META", "OPT_DESC", "EVAL_OFFER", "GEN_CV", "SHORTEN_TEXT", "GEN_COVER")),
 				sent_timestamp TEXT NOT NULL,
@@ -193,7 +193,7 @@ class DatabaseManager:
 			cursor = self.dbConn.execute(query, (*data.values(), record_id))
 
 		if cursor.rowcount:
-			self.logger.plain(f"Updated {len(data)} values for record with ID = {record_id} in table {table}")
+			self.logger.plain(f"Updated {len(data)} value{'s' if len(data) > 1 else ''} for record with ID = {record_id} in table {table}")
 		else:
 			self.logger.interruption(f"Failed to update values for record with ID = {record_id} in table {table}")
 
@@ -290,3 +290,31 @@ class DatabaseManager:
 			location=job.location, work_modes=(job.modes if job.modes != 0 else None),
 			discovery_timestamp=timestamp, verdict=verdict, verdict_data=verdict_data, verdict_stage=stage
 		)
+
+
+
+	def record_ai_request(
+		self, *, request_type, timestamp, provider, model, thinking,
+		input_tokens, output_tokens, thinking_tokens, cache_write_tokens, cache_read_tokens,
+		duration, status, error_data=None
+	):
+		self.logger.plain(f"Recording AI request of type {request_type} with status {status}")
+
+		return self.insert(
+			"ai_requests",
+			session_id=self.session_id, type=request_type, sent_timestamp=timestamp,
+			provider=provider, model=model, thinking=thinking,
+			input_tokens=input_tokens, output_tokens=output_tokens, thinking_tokens=thinking_tokens,
+			cache_write_tokens=cache_write_tokens, cache_read_tokens=cache_read_tokens,
+			duration=duration, status=status, error_data=error_data
+		)
+
+
+	def invalidate_ai_request(self, *, request_id):
+		if not self.exists("ai_requests", id=request_id):
+			self.logger.interruption(f"Failed to mark AI request with ID = {request_id} as invalid because it was not recorded")
+			return
+
+		self.logger.plain(f"Marking AI request with ID = {request_id} as invalid output")
+
+		return self.update("ai_requests", request_id, status='INVALID_RESPONSE')
