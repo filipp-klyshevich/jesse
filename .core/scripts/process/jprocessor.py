@@ -301,7 +301,7 @@ class JobSearchWorkflow:
 			pdfmaster.compile_cover(cv_args, recorder, self)
 
 
-		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS", verdict_stage="EVALUATION")  # recording unopt. desc is intentional
+		self.database.record_job(job_details_unopt, curr_date_time(), "SUCCESS", stage="EVALUATION")  # recording unopt. desc is intentional
 		self.logger.plain(f"Processing for role {job_details.title} is finished")
 
 
