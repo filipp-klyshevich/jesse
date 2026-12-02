@@ -11,7 +11,7 @@ class SqlSelect:
 
 
     def _add_condition(self, clause, params, fields):
-        self.conditions.append((clause, params, fields))
+        self.conditions.append((clause, tuple(params), tuple(fields)))
         return self
 
 
@@ -72,6 +72,6 @@ class SqlSelect:
             query += " WHERE " + " AND ".join(clauses)
 
         if not silent:
-            database.logger.plain(f"Running SQL select query:\n{query}")
+            self.database.logger.plain(f"Running SQL select query:\n{query}")
 
         return self.database.select(query, params=params, silent=silent)
