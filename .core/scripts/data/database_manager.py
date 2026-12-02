@@ -129,13 +129,13 @@ class DatabaseManager:
 
 
 
-	def _validate_data(self, table, data, modifying_op=False):
+	def validate_data(self, table, columns, modifying_op=False):
 		# Validating table name
 		if table not in self.TABLES:
 			raise ValueError(f"Unknown table name: {table}")
 
 		# Preventing empty data
-		if not data:
+		if not columns:
 			raise ValueError(f"No fields provided for operation on table {table}")
 
 		# Lazily loading column names
@@ -148,16 +148,14 @@ class DatabaseManager:
 			self._column_names[table] = {row[1] for row in rows}
 
 		# Validating column names
-		unknown_data = data.keys() - self._column_names[table]
+		unknown_data = columns - self._column_names[table]
 
 		if unknown_data:
 			raise ValueError(f"Unknown fields in {table}: {unknown_data}")
 
-		# Cleaning up data
+		# Protecting immutable fields
 		if modifying_op and "id" in data:
 			raise ValueError("Cannot modify primary key")
-
-		return data
 
 
 
@@ -172,7 +170,7 @@ class DatabaseManager:
 
 
 	def insert(self, table, **data):
-		data = self._validate_data(table, data)
+		self.validate_data(table, data.keys())
 
 		columns = ", ".join(f'"{field}"' for field in data)
 		placeholders = ", ".join("?" for _ in data)
@@ -187,7 +185,7 @@ class DatabaseManager:
 
 
 	def update(self, table, record_id, **data):
-		data = self._validate_data(table, data, True)
+		self.validate_data(table, data.keys(), True)
 
 		assignments = ", ".join(f'"{field}" = ?' for field in data)
 		query = (f'UPDATE "{table}" SET {assignments} WHERE id = ?')
@@ -205,9 +203,6 @@ class DatabaseManager:
 
 
 	def select(self, select_query, params=None, silent=False):
-		if not silent:
-			self.logger.plain("Running the select query...")
-
 		cursor = self.dbConn.execute(select_query, params if params else ())
 		selected_rows = cursor.fetchall()
 
@@ -223,7 +218,7 @@ class DatabaseManager:
 
 
 	def exists(self, table, **conditions):
-		conditions = self._validate_data(table, conditions)
+		self.validate_data(table, conditions.keys)
 		where_clause = " AND ".join(f'"{field}" IS ?' for field in conditions)
 		query = (f'SELECT 1 FROM "{table}" WHERE {where_clause} LIMIT 1')
 
@@ -237,17 +232,17 @@ class DatabaseManager:
 
 
 
-	def build_select(self, silent=False):
-		return SqlSelect(self, None if silent else self.logger)
+	def build_select(self):
+		return SqlSelect(self)
 
 
 
 	def record_session_init(self, user_name, timestamp):
-		user_row = (self.build_select(silent=True)
+		user_row = (self.build_select()
 			.from_table("users")
 			.fields("id")
 			.where_field_is("name", user_name)
-			.run())
+			.run(silent=True))
 
 		if not user_row:
 			raise ValueError(f"User named {user_name} does not exist in the database")
