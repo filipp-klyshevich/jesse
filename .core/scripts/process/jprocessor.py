@@ -238,7 +238,7 @@ class JobSearchWorkflow:
 			self.logger.plain("Final evaluation returned all nulls, something went wrong")
 			return
 
-		if result is not "OK":
+		if result != "OK":
 			self.database.record_job(job_details_unopt, curr_date_time(), result, verdict_data=reason, stage="EVALUATION")  # recording unopt. desc is intentional
 			self.add_patience(-2)
 			return

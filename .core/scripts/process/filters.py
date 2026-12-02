@@ -226,7 +226,7 @@ def evaluate_offer(scraped_job, context):
 		context.logger.interruption(f"Unexpected evaluation result: {ai_response_dict["RESULT"]} for job {scraped_job.title}")
 		return None, None, None
 
-	if ai_response_dict["RESULT"] is not "OK":
+	if ai_response_dict["RESULT"] != "OK":
 		context.logger.success("Final filter passed, this job is suitable for the candidate")
 	else:
 		context.logger.failure("Job was rejected by AI")
