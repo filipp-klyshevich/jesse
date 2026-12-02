@@ -75,35 +75,46 @@ class LinkedInScraper:
         candidate_profile = context.candidate_profile
         exp_levels = candidate_profile.get_static_data("FILTER-EXP-LEVELS")
         empl_types = candidate_profile.get_static_data("FILTER-EMPL-TYPES")
-        is_remote = location_data.get("REMOTE")
         internships_only = exp_levels == ["internship"]
 
 
-        # Building query descriptors for LinkedIn AI search
-        queryDescriptors = "remote%20" if is_remote else ""
-        queryDescriptors += "internship%20" if internships_only else ""
-        queryDescriptors += "part-time%20" if empl_types == ["part-time"] else "" 
+        # Specific prompt directions for LD's AI search
+        promptDirections = "internship%20" if internships_only else ""
+        promptDirections += "part-time%20" if empl_types == ["part-time"] else "" 
 
 
-        # Building the full search URL
+        # Geo ID and keyword search query
         target_url = "www.linkedin.com/jobs/search/"
         target_url += "?geoId=" + location_data.get("GEO-ID")
-        target_url += "&keywords=" + queryDescriptors + "jobs%20from%20these%20fields%3A%20" + boolean_search.replace('"', '%22')
+        target_url += "&keywords=" + promptDirections + "jobs%20from%20these%20fields%3A%20" + boolean_search.replace('"', '')
 
+
+        # Search date range
         if candidate_profile.get_static_data('FILTER-DATE-RANGE') != "any":
             target_url += "&f_TPR=" + {"24h": "r86400", "week": "r604800", "month": "r2592000"}[candidate_profile.get_static_data('FILTER-DATE-RANGE')]
 
 
-        # Special URL descriptors
-        target_url += "&f_SAL=f_SA_id_226001%3A"
+        # Work mode filters
+        target_url += "&f_SAL=f_SA_id_225001%3A"
 
-        if "internship" in exp_levels:
-            target_url += "275001" + ("%2C" if not internships_only else "")
+        work_mode_codes = {
+            "on-site": "296001",
+            "hybrid": "1621001",
+            "remote": "272001" 
+        }
 
-        # For internships-only cases, most descriptors are skipped
-        if not internships_only:
-            type_codes = {"full-time": "272015", "part-time": "273001"}
-            target_url += "%2C".join([type_codes[type] for type in empl_types])
+        target_url += "%2C".join([work_mode_codes[mode.lower()] for mode in location_data["MODES"]])
+
+
+        # Experience levels and employment types
+        if internships_only:
+            target_url += "%24f_SA_id_226001%3A275001"  # For internships-only cases, most parameters are skipped
+        else:
+            empl_type_codes = {"full-time": "272015", "part-time": "273001"}
+            target_url += "%24f_SA_id_226001%3A" + "%2C".join([empl_type_codes[type.lower()] for type in empl_types])
+
+            if "internship" in exp_levels:
+                target_url += "%2C275001"
 
             exp_codes = {
                 "internship": ["276001"],
@@ -113,19 +124,16 @@ class LinkedInScraper:
                 "director": ["278001", "272003", "279001"]
             }
 
-            mapped_codes = {
+            mapped_exp_codes = {
                 code
                 for level in exp_levels
                 for code in exp_codes[level]
             }
 
-            target_url += "%24f_SA_id_227001%3A" + "%2C".join(mapped_codes)
-
-        if is_remote:
-            target_url += "%24f_SA_id_225001%3A272001"
+            target_url += "%24f_SA_id_227001%3A" + "%2C".join(mapped_exp_codes)
 
         
-        # Finally opening the URL            
+        # Opening the completed URL            
         self.sb.goto(target_url)
         wait_for_page_load(self.sb)
         self.sb.sleep(2)
