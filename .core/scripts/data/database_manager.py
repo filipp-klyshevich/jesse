@@ -270,9 +270,15 @@ class DatabaseManager:
 		else:
 			self.logger.plain(f"Session end recorded for session ID = {self.session_id} with status {status}")
 
+		self.session_id = None
+
 
 
 	def record_job(self, job, timestamp, verdict, *, verdict_data=None, stage):
+		if self.session_id is None:
+			raise RuntimeError(f"Cannot record jobs before a session is initialized")
+			return
+
 		self.logger.plain(f"Inserting job {job.title} by {job.publisher} with status {verdict}, timestamp: {timestamp}")
 
 		return self.insert(
