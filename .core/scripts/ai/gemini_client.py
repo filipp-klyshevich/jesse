@@ -88,7 +88,7 @@ def request(prompt, context, request_type, retries=3, retry_timer=5):
 			else:
 				context.logger.interruption(f"Gemini failed with {type(e).__name__} and couldn't complete request in time")
 				context.logger.write_log(e)
-				return None, True
+				return None, None
 
 			time.sleep(retry_timer)
 
@@ -109,7 +109,7 @@ def request(prompt, context, request_type, retries=3, retry_timer=5):
 		cache_read_tokens = 0
 
 
-	context.database.record_ai_request(
+	req_id = context.database.record_ai_request(
 		request_type=request_type, timestamp=sent_timestamp, provider="Gemini", model=MODEL_NAME, thinking=(thinking_tokens > 0),
 		input_tokens=input_tokens, output_tokens=output_tokens, thinking_tokens=thinking_tokens,
 		cache_write_tokens=0, cache_read_tokens=cache_read_tokens,
@@ -118,4 +118,4 @@ def request(prompt, context, request_type, retries=3, retry_timer=5):
 
 	context.logger.ai(f"Gemini completed request after a total of {(time.perf_counter() - start_time):.2f} seconds")
 
-	return ai_response.text, False
+	return ai_response.text, req_id

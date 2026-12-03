@@ -27,11 +27,9 @@ def optimize_desc(job_desc, context):
 
 
 	if not context.gemini_down:
-		ai_response, crit_fail = gemini.request(prompt, context, "OPT_DESC", retries=2, retry_timer=3)
+		ai_response, req_id = gemini.request(prompt, context, "OPT_DESC", retries=2, retry_timer=3)
 	else:
-		ai_response, crit_fail = gemini.request(prompt, context, "OPT_DESC", retries=0)
-
-	context.gemini_down = crit_fail
+		ai_response, req_id = gemini.request(prompt, context, "OPT_DESC", retries=0)
 
 
 	if ai_response:
@@ -39,6 +37,9 @@ def optimize_desc(job_desc, context):
 		context.logger.ai(f"AI optimized desc by {optimization:.1%}")
 		return ai_response
 	else:
+		if req_id is not None:
+			context.database.invalidate_ai_request(req_id)
+
 		context.logger.interruption(f"AI failed to respond, skipping optimization")
 		return job_desc
 

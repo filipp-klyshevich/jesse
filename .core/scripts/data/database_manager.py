@@ -310,7 +310,7 @@ class DatabaseManager:
 		)
 
 
-	def invalidate_ai_request(self, *, request_id):
+	def invalidate_ai_request(self, request_id):
 		if not self.exists("ai_requests", id=request_id):
 			self.logger.interruption(f"Failed to mark AI request with ID = {request_id} as invalid because it was not recorded")
 			return
