@@ -1,4 +1,5 @@
 import sqlite3
+import sys
 from pathlib import Path
 
 from misc.timemaster import curr_date_time
@@ -13,6 +14,13 @@ with sqlite3.connect("../job_records.db") as conn:
 
     try:
         conn.execute("INSERT INTO users (name, created_at) VALUES (?, ?)", (name, curr_date_time()))
-        print("User created successfully")
     except sqlite3.IntegrityError:
         print("User already exists")
+        sys.exit()
+
+    user_dir = Path("../../users") / name
+
+    for folder in ("config", "output", "latex_aux"):
+        (user_dir / folder).mkdir(parents=True, exist_ok=True)
+
+    print("User created successfully")
