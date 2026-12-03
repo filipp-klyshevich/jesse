@@ -65,15 +65,18 @@ def identify_dupes(new_string, existing_strings, of_publisher, context):
 		.build()
 	)
 
-	ai_response = claude.request_haiku(prompt, system_prompt, 30, context.logger)
+	ai_response, req_id = claude.request_haiku(prompt, system_prompt, 30, context, "ID_DUPES")
 
-	if ai_response:
-		context.logger.ai(f"AI responded with {ai_response}")
-		return ai_response
-	else:
+	if not ai_response:
+		if req_id is not None:
+			context.database.invalidate_ai_request(req_id)
+
 		context.logger.interruption(f"AI failed to respond, defaulting to OK")
 		return "OK"
 
+	context.logger.ai(f"AI responded with {ai_response}")
+	return ai_response
+		
 
 
 def en_masse_screening(job_previews, context):
@@ -94,20 +97,20 @@ def en_masse_screening(job_previews, context):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1800, context.logger, should_think=True, effort="low")
+	ai_response, req_id = claude.request_sonnet(prompt, system_prompt, 1800, context, "EN_MASSE", should_think=True, effort="low")
 
-	if ai_response:
-		json_list = json_repair.loads(ai_response)
+	if not ai_response:
+		if req_id is not None:
+			context.database.invalidate_ai_request(req_id)
 
-		context.logger.ai(f"AI returned a list of {len(json_list)} screened titles")
-		context.logger.write_log(ai_response)
+		raise RuntimeError("AI returned an invalid response during en masse screening")
 
-		return json_list
-	else:
-		context.logger.interruption("AI failed to respond, investigation is required; stopping the session...")
-		context.stop_event.set()
+	json_list = json_repair.loads(ai_response)
 
-		return None
+	context.logger.ai(f"AI returned a list of {len(json_list)} screened titles")
+	context.logger.write_log(ai_response)
+
+	return json_list
 
 
 
@@ -128,17 +131,16 @@ def extract_meta_info(scraped_job, context):
 		.build()
 	)
 
-	ai_response = claude.request_haiku(prompt, system_prompt, 50, context.logger)
+	ai_response, req_id = claude.request_haiku(prompt, system_prompt, 50, context, "EXTRACT_META")
 
-	if ai_response:
-		json_dict = json_repair.loads(ai_response)
-		context.logger.ai(f"AI identified the language as {json_dict['lang']} and work modes as {json_dict['work_modes']}")
-		return json_dict
-	else:
-		context.logger.interruption(f"AI failed to respond, something is wrong; stopping the session...")
-		context.stop_event.set()
+	if not ai_response:
+		if req_id is not None:
+			context.database.invalidate_ai_request(req_id)
 
-		return None
+		raise RuntimeError("AI returned an invalid response during meta info extraction")
+
+	json_dict = json_repair.loads(ai_response)
+	context.logger.ai(f"AI identified the language as {json_dict['lang']} and work modes as {json_dict['work_modes']}")
 
 
 
@@ -163,18 +165,18 @@ def evaluate_offer(scraped_job, context):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 800, context.logger, should_think=True)
+	ai_response, req_id = claude.request_sonnet(prompt, system_prompt, 800, context, "EVAL_OFFER", should_think=True)
 
-	if ai_response:
-		json_dict = json_repair.loads(ai_response)
-		context.logger.ai(f"AI responded with {json_dict['RESULT']}")
+	if not ai_response:
+		if req_id is not None:
+			context.database.invalidate_ai_request(req_id)
 
-		return json_dict
-	else:
-		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
-		context.stop_event.set()
+		raise RuntimeError("AI returned an invalid response during offer evaluation")
 
-		return None
+	json_dict = json_repair.loads(ai_response)
+	context.logger.ai(f"AI responded with {json_dict['RESULT']}")
+
+	return json_dict
 
 
 
@@ -213,19 +215,19 @@ def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context)
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1500, context.logger)
+	ai_response, req_id = claude.request_sonnet(prompt, system_prompt, 1500, context, "GEN_CV")
 	recorder.write_debug("cv_gen", ai_response)
 
-	if ai_response:
-		json_dict = json_repair.loads(ai_response)
-		context.logger.ai(f"AI successfully generated a CV dictionary with {len(json_dict)} entries")
+	if not ai_response:
+		if req_id is not None:
+			context.database.invalidate_ai_request(req_id)
 
-		return json_dict
-	else:
-		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
-		context.stop_event.set()
+		raise RuntimeError("AI returned an invalid response during CV generation")
 
-		return None
+	json_dict = json_repair.loads(ai_response)
+	context.logger.ai(f"AI successfully generated a CV dictionary with {len(json_dict)} entries")
+
+	return json_dict
 
 
 
@@ -248,17 +250,17 @@ def generate_cover_body(scraped_job, entries, recorder, context):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1000, context.logger)
+	ai_response, req_id = claude.request_sonnet(prompt, system_prompt, 1000, context, "GEN_COVER")
 	recorder.write_debug("cover_gen", ai_response)
 
-	if ai_response:
-		context.logger.ai(f"AI successfully generated a cover body")
-		return ai_response
-	else:
-		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
-		context.stop_event.set()
+	if not ai_response:
+		if req_id is not None:
+			context.database.invalidate_ai_request(req_id)
 
-		return None
+		raise RuntimeError("AI returned an invalid response during cover generation")
+
+	context.logger.ai(f"AI successfully generated a cover body")
+	return ai_response
 
 
 
@@ -292,11 +294,14 @@ def assert_text_length(text, max_length, context):
 			.build()
 		)
 
-		ai_response = claude.request_haiku(prompt, system_prompt, target_length // 3, context.logger)
+		ai_response, req_id = claude.request_haiku(prompt, system_prompt, target_length // 3, context, "SHORTEN_TEXT")
 		shorten_attempts += 1
 
 		if ai_response:
 			results_list.append(ai_response)
+		else:
+			if req_id is not None:
+				context.database.invalidate_ai_request(req_id)
 
 		if not is_overcapped(ai_response, max_length):
 			break # indicates success
@@ -327,13 +332,13 @@ def broaden_query(old_query, context):
 		.build()
 	)
 
-	ai_response = claude.request_sonnet(prompt, system_prompt, 1000, context.logger, should_think=True)
+	ai_response, req_id = claude.request_sonnet(prompt, system_prompt, 1000, context, "BROADEN_QUERY", should_think=True)
 
-	if ai_response:
-		context.logger.ai(f"AI generated a new query: {ai_response}")
-		return ai_response
-	else:
-		context.logger.interruption(f"AI failed to respond, investigation is required; stopping the session...")
-		context.stop_event.set()
+	if not ai_response:
+		if req_id is not None:
+			context.database.invalidate_ai_request(req_id)
 
-		return None
+		raise RuntimeError("AI returned an invalid response while trying to broaden query")
+
+	context.logger.ai(f"AI generated a new query: {ai_response}")
+	return ai_response
