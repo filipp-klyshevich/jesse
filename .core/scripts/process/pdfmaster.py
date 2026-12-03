@@ -57,7 +57,7 @@ def sanitize_latex_text(text):
 	text = text.replace('\\n', '') # removes broken new lines
 	text = text.replace('\\"', '"') # replaces broken quotes
 	text = re.sub(r'\s*\\par\s*', r' \\par ', text) # surrounds \par with spaces
-	text = re.sub(r'(?<!\\)([&%#])', r'\\\1', text) # escapes &%#
+	text = re.sub(r'(?<!\\)([&%#$_])', r'\\\1', text) # escapes &%#$_
 	text = re.sub(r'([{}])\1+', r'\1', text) # remove repeating {}
 	
 	return text
