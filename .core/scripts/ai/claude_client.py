@@ -139,6 +139,11 @@ def _request(prompt, system_prompt, exp_max_tokens, context, request_type, model
 	if total_output_tokens > exp_max_tokens:
 		context.logger.interruption(f"Warning: expected token limit was exceeded ({total_output_tokens} > {exp_max_tokens})")
 
+	# Failsafe against truncated responses
+	if ai_response.stop_reason == "max_tokens":
+		context.logger.interruption("Claude response was truncated by the token limit")
+		return None, req_id
+
 	return full_response, req_id
 
 

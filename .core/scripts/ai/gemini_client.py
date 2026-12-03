@@ -118,4 +118,9 @@ def request(prompt, context, request_type, retries=3, retry_timer=5):
 
 	context.logger.ai(f"Gemini completed request after a total of {(time.perf_counter() - start_time):.2f} seconds")
 
+	# Failsafe against truncated responses
+	if ai_response.candidates and ai_response.candidates[0].finish_reason == "MAX_TOKENS":
+		context.logger.interruption("Gemini response was truncated by the token limit")
+		return None, req_id
+
 	return ai_response.text, req_id
