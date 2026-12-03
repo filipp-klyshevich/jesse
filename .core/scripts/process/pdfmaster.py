@@ -207,7 +207,7 @@ def compile_pdf(file_name, plain_tex, recorder, context):
 		cwd=comp_dir,
 		stdout=subprocess.PIPE,
 		stderr=subprocess.PIPE,
-		creationflags=subprocess.CREATE_NEW_PROCESS_GROUP
+		creationflags=subprocess.CREATE_NO_WINDOW
 	)
 
 
