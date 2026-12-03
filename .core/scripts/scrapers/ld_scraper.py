@@ -41,8 +41,11 @@ class LinkedInScraper:
         context.logger.plain("Logging in to LinkedIn...")
 
         start_url = "www.linkedin.com/jobs/"
+        
+        while start_url not in self.sb.get_current_url():
+            self.sb.goto(start_url)
+            wait_for_page_load(self.sb)
 
-        self.sb.goto(start_url)
         self.sb.type("#session_key", os.getenv("LD_LOGIN"))
         self.sb.type("#session_password", os.getenv("LD_PASSWORD") + "\n")
         wait_for_page_load(self.sb)
