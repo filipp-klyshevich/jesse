@@ -142,6 +142,8 @@ def extract_meta_info(scraped_job, context):
 	json_dict = json_repair.loads(ai_response)
 	context.logger.ai(f"AI identified the language as {json_dict['lang']} and work modes as {json_dict['work_modes']}")
 
+	return json_dict
+
 
 
 def evaluate_offer(scraped_job, context):
