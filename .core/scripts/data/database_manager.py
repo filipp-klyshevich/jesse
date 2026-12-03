@@ -112,8 +112,7 @@ class DatabaseManager:
 				status TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (status IN ('UNKNOWN', 'SUCCESS', 'ERROR', 'TIMEOUT', 'INVALID_RESPONSE')),
 				error_type TEXT,
 
-				FOREIGN KEY (session_id) REFERENCES sessions(id),
-				FOREIGN KEY (job_id) REFERENCES jobs(id)
+				FOREIGN KEY (session_id) REFERENCES sessions(id)
 			)
 		""")
 
