@@ -179,7 +179,7 @@ def en_masse_ai_screening(job_previews, context):
 			continue
 
 		if entry["RESULT"] not in ["OK", "INVALID_LOC", "REJECT"]:
-			context.logger.interruption(f"Unexpected screening result: {entry["RESULT"]} for job {entry['TITLE']} ({entry['ID']})")
+			context.logger.interruption(f"Unexpected screening result: {entry['RESULT']} for job {entry['TITLE']} ({entry['ID']})")
 			continue
 
 		if entry["RESULT"] == "OK":
@@ -220,12 +220,12 @@ def evaluate_offer(scraped_job, context):
 	ai_response_dict = clankerlib.evaluate_offer(scraped_job, context)
 
 	if ai_response_dict["RESULT"] not in ["OK", "INVALID_LOC", "REJECT"]:
-		context.logger.interruption(f"Unexpected evaluation result: {ai_response_dict["RESULT"]} for job {scraped_job.title}")
+		context.logger.interruption(f"Unexpected evaluation result: {ai_response_dict['RESULT']} for job {scraped_job.title}")
 		return None, None, None
 
 	if ai_response_dict["RESULT"] == "OK":
 		context.logger.success("Final filter passed, this job is suitable for the candidate")
 	else:
-		context.logger.failure("Job was rejected by AI")
+		context.logger.failure(f"Job was rejected by AI, reason: {ai_response_dict['REASON']}")
 
 	return ai_response_dict["RESULT"], ai_response_dict["REASON"], ai_response_dict["ENTRIES"]

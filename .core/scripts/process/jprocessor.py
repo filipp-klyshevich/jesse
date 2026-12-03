@@ -233,7 +233,7 @@ class JobSearchWorkflow:
 		result, reason, entries = filters.evaluate_offer(job_details, self)
 
 		if result is None:
-			self.logger.plain("Final evaluation returned all nulls, something went wrong")
+			self.logger.plain("Something went wrong during evaluation, skipping this offer...")
 			return
 
 		if result != "OK":
