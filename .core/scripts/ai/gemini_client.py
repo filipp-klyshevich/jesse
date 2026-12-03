@@ -99,10 +99,10 @@ def request(prompt, context, request_type, retries=3, retry_timer=5):
 	if ai_response.usage_metadata is not None:
 		usage = ai_response.usage_metadata
 
-		cache_read_tokens = usage.cached_content_token_count or 0
-		input_tokens = usage.prompt_token_count - cache_read_tokens
+		input_tokens = usage.prompt_token_count
 		output_tokens = usage.candidates_token_count or 0
 		thinking_tokens = usage.thoughts_token_count or 0
+		cache_read_tokens = usage.cached_content_token_count or 0
 	else:
 		output_tokens = 0
 		thinking_tokens = 0
