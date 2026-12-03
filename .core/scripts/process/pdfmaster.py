@@ -8,7 +8,7 @@ from textwrap import dedent
 
 SECTION_TITLES = {
 	"JOB": "WORK HISTORY",
-	"PROJECT": "PROJECTS",
+	"PROJECT": "PROJECTS \\& ACTIVITIES",
 	"SCHOOL": "EDUCATION",
 	"VOLUNTEER": "VOLUNTEERING"
 }
