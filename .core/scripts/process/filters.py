@@ -165,9 +165,6 @@ def en_masse_ai_screening(job_previews, context):
 
 	ai_response_list = clankerlib.en_masse_screening(job_previews, context)
 
-	if not ai_response_list:
-		return [], []
-
 	remaining = []
 	filtered_out = []
 
@@ -218,9 +215,6 @@ def is_valid_lang(lang_code, context):
 
 def evaluate_offer(scraped_job, context):
 	ai_response_dict = clankerlib.evaluate_offer(scraped_job, context)
-
-	if not ai_response_dict:
-		return None, None, None
 
 	if ai_response_dict["RESULT"] not in ["OK", "INVALID_LOC", "REJECT"]:
 		context.logger.interruption(f"Unexpected evaluation result: {ai_response_dict["RESULT"]} for job {scraped_job.title}")

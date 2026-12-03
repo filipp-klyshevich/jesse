@@ -207,8 +207,6 @@ class JobSearchWorkflow:
 		# Extracting lanuage and work mode info
 		meta_info = clankerlib.extract_meta_info(job_details_unopt, self)
 
-		if not meta_info:
-			return
 
 		job_details_unopt = ScrapedJob(
 			*job_details_unopt.pack_tuple(6),
@@ -264,19 +262,10 @@ class JobSearchWorkflow:
 
 		# Generating PDF args
 		cv_args = clankerlib.generate_cv_args(job_details, entries, max_bullets_entry, recorder, self)
-
-		if not cv_args:
-			self.logger.plain("CV args gen returned null, something went wrong")
-			return
-
 		cv_args = self.assert_args_length(cv_args)
 
 		if self.candidate_profile.should_generate_cover():
 			cv_args["COVER-LETTER-BODY-L1600"] = clankerlib.generate_cover_body(job_details, entries, recorder, self)
-
-			if not cv_args["COVER-LETTER-BODY-L1600"]:
-				self.logger.plain("Cover body gen returned null, something went wrong")
-				return
 		
 
 		# Adding static data and technical args
