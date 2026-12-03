@@ -27,9 +27,9 @@ def optimize_desc(job_desc, context):
 
 
 	if not context.gemini_down:
-		ai_response, crit_fail = gemini.request(prompt, context.logger, retries=2, retry_timer=3)
+		ai_response, crit_fail = gemini.request(prompt, context, "OPT_DESC", retries=2, retry_timer=3)
 	else:
-		ai_response, crit_fail = gemini.request(prompt, context.logger, retries=0)
+		ai_response, crit_fail = gemini.request(prompt, context, "OPT_DESC", retries=0)
 
 	context.gemini_down = crit_fail
 

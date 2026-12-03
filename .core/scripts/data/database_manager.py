@@ -110,7 +110,7 @@ class DatabaseManager:
 
 				duration REAL CHECK (duration >= 0),
 				status TEXT NOT NULL DEFAULT 'UNKNOWN' CHECK (status IN ('UNKNOWN', 'SUCCESS', 'ERROR', 'TIMEOUT', 'INVALID_RESPONSE')),
-				error_data TEXT,
+				error_type TEXT,
 
 				FOREIGN KEY (session_id) REFERENCES sessions(id),
 				FOREIGN KEY (job_id) REFERENCES jobs(id)
@@ -296,7 +296,7 @@ class DatabaseManager:
 	def record_ai_request(
 		self, *, request_type, timestamp, provider, model, thinking,
 		input_tokens, output_tokens, thinking_tokens, cache_write_tokens, cache_read_tokens,
-		duration, status, error_data=None
+		duration, status, error_type=None
 	):
 		self.logger.plain(f"Recording AI request of type {request_type} with status {status}")
 
@@ -306,7 +306,7 @@ class DatabaseManager:
 			provider=provider, model=model, thinking=thinking,
 			input_tokens=input_tokens, output_tokens=output_tokens, thinking_tokens=thinking_tokens,
 			cache_write_tokens=cache_write_tokens, cache_read_tokens=cache_read_tokens,
-			duration=duration, status=status, error_data=error_data
+			duration=duration, status=status, error_type=error_type
 		)
 
 
