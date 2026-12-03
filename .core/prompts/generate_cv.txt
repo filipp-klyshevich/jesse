@@ -24,7 +24,7 @@ Below is the schema that you must use for json:
 Retrieve entries from my profile corresponding to codes I sent. For each entry with <CODE>, create fields:
 "CODE-TITLE-L50": Title, organization and/or project name if applicable; don't mention type of entry, it's redundant; EMB-TITLE-RULES
 "CODE-DATES-L18": This entry's date or range of dates; if absent, generate an empty field;
-"CODE-BULLETS-L110": Array of bullets describing this entry, 110 symbols max each, based on info about this entry in my profile. Rewrite the simplified source bullets into polished, ATS-optimized, professional sentences, using vocabulary and keywords from the job description. Use highlights for all bullets.
+"CODE-BULLETS-L110": Array of bullets describing this entry, 110 symbols max each, based on info about this entry in my profile. Completely rewrite the simplified source bullets into polished, ATS-optimized, professional sentences, using vocabulary and keywords from the job description. Use highlights for all bullets.
 
 "HARD-SKILLS-L24" and "SOFT-SKILLS-L24": arrays of 5 hard/soft skills respectively, 24 symbols max each. Tailor skills to job description. EMB-SKILL-RULES Software counts as hard skill. Avoid overly specific skills. Don't shorten words.
 
