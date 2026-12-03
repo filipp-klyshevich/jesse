@@ -217,7 +217,7 @@ class LinkedInScraper:
                 if (!linked_title || new URL(linked_title.href).pathname.split("/")[3] !== jobId) return null;
 
                 const publisher = panel.querySelector("div:has(+ button[aria-label='More options']) figure + p")?.textContent.trim();
-                const description = panel.querySelector(descSelector)?.textContent.trim();
+                const description = panel.querySelector(descSelector)?.textContent;
                 if (!publisher || !description) return null;
 
                 const location = panel.querySelector("div:has(> button[aria-label='More options']) ~ p > span:nth-child(1)")?.textContent.trim();
@@ -252,7 +252,7 @@ class LinkedInScraper:
         return ScrapedJob(
             job_id, self.get_website_name(), result["title"], result["publisher"], job_preview.url,
             result['location'] if result['location'] else job_preview.location, job_preview.modes,
-            result["description"]
+            result["description"].trim()
         )
 
 
