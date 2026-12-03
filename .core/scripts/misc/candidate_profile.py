@@ -9,7 +9,7 @@ class CandidateProfile:
         self.config_path = self.user_path / "config"
 
         if not self.user_path.is_dir() or not self.config_path.is_dir():
-            raise ValueException(f"Missing main folder or config folder for a user {candidate_name}")
+            raise ValueError(f"Missing main folder or config folder for a user {candidate_name}")
 
         try:
             self.static_data = json.loads((self.config_path / "candidate_static_data.json").read_text(encoding="utf-8"))

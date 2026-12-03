@@ -218,13 +218,14 @@ def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context)
 	)
 
 	ai_response, req_id = claude.request_sonnet(prompt, system_prompt, 1500, context, "GEN_CV")
-	recorder.write_debug("cv_gen", ai_response)
 
 	if not ai_response:
 		if req_id is not None:
 			context.database.invalidate_ai_request(req_id)
 
 		raise RuntimeError("AI returned an invalid response during CV generation")
+
+	recorder.write_debug("cv_gen", ai_response)
 
 	json_dict = json_repair.loads(ai_response)
 	context.logger.ai(f"AI successfully generated a CV dictionary with {len(json_dict)} entries")
@@ -253,13 +254,14 @@ def generate_cover_body(scraped_job, entries, recorder, context):
 	)
 
 	ai_response, req_id = claude.request_sonnet(prompt, system_prompt, 1000, context, "GEN_COVER")
-	recorder.write_debug("cover_gen", ai_response)
 
 	if not ai_response:
 		if req_id is not None:
 			context.database.invalidate_ai_request(req_id)
 
 		raise RuntimeError("AI returned an invalid response during cover generation")
+
+	recorder.write_debug("cover_gen", ai_response)
 
 	context.logger.ai(f"AI successfully generated a cover body")
 	return ai_response
