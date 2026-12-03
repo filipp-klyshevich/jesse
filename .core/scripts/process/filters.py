@@ -185,11 +185,14 @@ def en_masse_ai_screening(job_previews, context):
 		if entry["RESULT"] == "OK":
 			remaining.append(original_job)
 		else:
-			filtered_out.append(original_job, entry["RESULT"], entry["REASON"])
+			filtered_out.append((original_job, entry["RESULT"], entry["REASON"]))
 
+
+	# Failsafe: adding back jobs that are missing from the AI output
+	rejected_jobs = [job for job, _, _ in filtered_out]
 	remaining.extend(
 		missing for missing in job_previews
-		if missing not in remaining and missing not in filtered_out
+		if missing not in remaining and missing not in rejected_jobs
 	)
 
 	if not remaining:
@@ -220,7 +223,7 @@ def evaluate_offer(scraped_job, context):
 		context.logger.interruption(f"Unexpected evaluation result: {ai_response_dict["RESULT"]} for job {scraped_job.title}")
 		return None, None, None
 
-	if ai_response_dict["RESULT"] != "OK":
+	if ai_response_dict["RESULT"] == "OK":
 		context.logger.success("Final filter passed, this job is suitable for the candidate")
 	else:
 		context.logger.failure("Job was rejected by AI")
