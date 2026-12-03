@@ -178,7 +178,7 @@ class DatabaseManager:
 		with self.dbConn:
 			cursor = self.dbConn.execute(query, tuple(data.values()))
 
-		self.logger.plain(f"Inserted {cursor.rowcount} rows into {table}")
+		self.logger.plain(f"Inserted {cursor.rowcount} row{'s' if cursor.rowcount > 1 else ''} into {table}")
 		return cursor.lastrowid
 
 
