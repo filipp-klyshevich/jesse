@@ -43,7 +43,7 @@ def main():
 
 		if candidate_name and database.exists("users", name=candidate_name):
 			logger.plain(f"Previous user: {candidate_name}, continue using their profile?")
-			if logger.ask_input("Choose y/n: ").lower() not in "yes":
+			if logger.ask_input("Choose y/n: ").strip().lower() not in ("y", "yes"):
 				candidate_name = ""
 		
 		while not database.exists("users", name=candidate_name):
@@ -79,7 +79,7 @@ def main():
 	shutil.rmtree("latest_logs", ignore_errors=True)
 	shutil.rmtree("downloaded_files", ignore_errors=True)
 
-	logger.major("Program execution finished successfully")
+	logger.major("Program execution is over")
 
 
 

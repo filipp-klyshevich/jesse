@@ -126,7 +126,7 @@ class JobSearchWorkflow:
 		# Preview scraping and initial filtering
 		job_previews = self.get_pre_filtered_previews(job_ids)
 		
-		if not job_previews:
+		if not job_previews or not self.still_running():
 			return
 
 
@@ -142,14 +142,14 @@ class JobSearchWorkflow:
 
 		# Individual job processing
 		for job_preview in job_previews:
-			self.fully_process_job(job_preview)
-
 			if self.patience <= 0:
 				self.logger.failure("Ran out of patience, time to switch locations")
 				return
 
 			if not self.still_running():
 				return
+
+			self.fully_process_job(job_preview)
 
 			
 		self.logger.plain("Current page is finished")
@@ -160,6 +160,9 @@ class JobSearchWorkflow:
 		accepted_previews = []
 
 		for job_id in job_ids:
+			if not self.still_running():
+				return
+
 			self.logger.major(f"Pre-filtering for id {job_id}")
 
 			job_preview = self.scraper.scrape_preview_for(job_id, self)
@@ -187,9 +190,6 @@ class JobSearchWorkflow:
 
 			# All passed
 			accepted_previews.append(job_preview)
-
-			if not self.still_running():
-				return
 
 		return accepted_previews
 
