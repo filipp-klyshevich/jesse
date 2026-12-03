@@ -8,7 +8,7 @@ Your json schema:
 
 RESULT: INVALID_LOC if the job explicitly fails location or remote work requirements; REJECT if it matches location but fails any other requirement; OK if job passes all requirements.
 REASON: A short 5-8 word explanation why if result is INVALID_LOC or REJECT; empty otherwise.
-ENTRIES: An array of 4 entry codes for entries from my profile that demonstrate why I'm a perfect candidate; at least 1 should be a school entry, prioritizing uni degrees; if not enough entries, send less. Empty if job fails.
+ENTRIES: An array of 4 entry codes for entries from my profile that demonstrate why I'm a perfect candidate; at least 1 should be a school entry, prioritizing uni degrees; if my profile has less than 4 entries, send what you can. Empty if job fails.
 
 Job filter:
 - The posting must be for an actual paid job or internship position; avoid talent pools.
