@@ -4,6 +4,7 @@ import time
 
 from seleniumbase import SB
 from seleniumbase.common.exceptions import TimeoutException
+from urllib.parse import quote
 
 from misc.job_mode_bm import encode_work_modes
 from misc.scraped_job import ScrapedJob
@@ -63,7 +64,7 @@ class LinkedInScraper:
 
                 if destination_url in self.sb.get_current_url():
                     wait_for_page_load(self.sb)
-                    break
+                    return
 
             raise TimeoutException("Captcha not passed")
 
@@ -86,7 +87,9 @@ class LinkedInScraper:
         # Geo ID and keyword search query
         target_url = "www.linkedin.com/jobs/search/"
         target_url += "?geoId=" + location_data.get("GEO-ID")
-        target_url += "&keywords=" + promptDirections + "jobs%20from%20these%20fields%3A%20" + boolean_search.replace('"', '')
+        
+        encoded_query = quote(boolean_search.replace('"', ''), safe="")
+        target_url += "&keywords=" + promptDirections + "jobs%20from%20these%20fields%3A%20" + encoded_query
 
 
         # Search date range
