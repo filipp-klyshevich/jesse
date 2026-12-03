@@ -82,11 +82,10 @@ def build_sections(cv_args, entries, total_extra_bullets):
 	bullets_count_list = [1] * entries_count
 	remaining_extra_bullets = total_extra_bullets
 
-	while remaining_extra_bullets > 0:
-		for i in range(min(entries_count, remaining_extra_bullets)):
-			if "SCHOOL" in entries[i]:
-				continue
+	dynamic_indices = [i for i, entry in enumerate(entries) if not entry.startswith("SCHOOL")]
 
+	while remaining_extra_bullets > 0 and dynamic_indices:
+		for i in dynamic_indices[:remaining_extra_bullets]:
 			bullets_count_list[i] += 1
 			remaining_extra_bullets -= 1
 
@@ -211,7 +210,9 @@ def compile_pdf(file_name, plain_tex, recorder, context):
 	)
 
 
-	if recorder.exists_file(file_name, "pdf"):
+	comp_successful = comp_result.returncode == 0 and recorder.exists_file(file_name, "pdf")
+
+	if comp_successful:
 		context.logger.success(f"File {file_name} compliled successfully")
 	else:
 		err_text = f"STDOUT:\n{comp_result.stdout}\n\nSTDERR:\n{comp_result.stderr}"
@@ -219,8 +220,10 @@ def compile_pdf(file_name, plain_tex, recorder, context):
 		context.logger.write_log(err_text)
 		recorder.write_debug(f"{file_name} comp error", err_text)
 
-
 	# Hiding unneeded files to debug
 	recorder.move_to_debug(output_tex_file)
+
+	if not comp_successful:
+		raise RuntimeError(f"Failed to compile PDF: {file_name}")
 
 	context.logger.plain(f"Compilation process finished")

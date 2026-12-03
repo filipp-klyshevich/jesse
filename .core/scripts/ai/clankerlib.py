@@ -305,10 +305,10 @@ def assert_text_length(text, max_length, context):
 			if req_id is not None:
 				context.database.invalidate_ai_request(req_id)
 
-		if not is_overcapped(ai_response, max_length):
+		if ai_response and not is_overcapped(ai_response, max_length):
 			break # indicates success
 	
-	best_attempt = min(results_list, key=len)
+	best_attempt = min(results_list, key=true_length)
 
 	context.logger.ai(f"AI shortened the text from {text_tlength} to {true_length(best_attempt)} symbols, took {shorten_attempts} attempt(s)")
 
