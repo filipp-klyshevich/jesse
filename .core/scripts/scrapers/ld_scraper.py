@@ -42,9 +42,14 @@ class LinkedInScraper:
 
         start_url = "www.linkedin.com/jobs/"
         
-        while start_url not in self.sb.get_current_url():
+        for attempt in range(3):
             self.sb.goto(start_url)
             wait_for_page_load(self.sb)
+
+            if start_url in self.sb.get_current_url():
+                break  # indicates success
+        else:
+            raise TimeoutException(f"Failed to open LD's login page, stuck on {self.sb.get_current_url()}")
 
         self.sb.type("#session_key", os.getenv("LD_LOGIN"))
         self.sb.type("#session_password", os.getenv("LD_PASSWORD") + "\n")
