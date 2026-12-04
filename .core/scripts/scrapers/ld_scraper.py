@@ -252,7 +252,7 @@ class LinkedInScraper:
         return ScrapedJob(
             job_id, self.get_website_name(), result["title"], result["publisher"], job_preview.url,
             result['location'] if result['location'] else job_preview.location, job_preview.modes,
-            result["description"].trim()
+            result["description"].strip()
         )
 
 
@@ -285,7 +285,7 @@ class LinkedInScraper:
         result = click_and_wait(self.sb, next_button, page_changed, context.logger, timeout=10)
 
         if not result:
-            raise RuntimeException("Next page could not be opened after multiple attempts")
+            raise RuntimeError("Next page could not be opened after multiple attempts")
 
         wait_for_page_load(self.sb)
 
