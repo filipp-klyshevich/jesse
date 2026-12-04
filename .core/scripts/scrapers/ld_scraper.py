@@ -265,20 +265,27 @@ class LinkedInScraper:
         next_button = ("#workspace div[componentkey='SearchResultsMainContent'] button[data-testid='pagination-controls-next-button-visible']")
         previous_ids = self._retrieve_ids()
 
-        try:
-            self.sb.cdp.click(next_button, timeout=3)
-        except Exception as e:
-            context.logger.failure(f"Next page not found ({e.__class__.__name__})")
+        def find_next_button():
+            return execute_js(self.sb, """
+                const btn = document.querySelector(selector);
+                return btn ? !btn.disabled : false;
+        """, selector=next_button)
+
+        next_button_exists = wait_until(find_next_button, timeout=5)
+
+        if not next_button_exists:
+            context.logger.failure(f"Next page button not found")
             return False
+
 
         def page_changed():
             ids = self._retrieve_ids()
             return bool(ids and ids != previous_ids)
 
-        if not wait_until(page_changed, timeout=20):
-            context.logger.interruption("Next page did not load, something is wrong; stopping session...")
-            context.stop_event.set()
-            return False
+        result = click_and_wait(self.sb, next_button, page_changed, context.logger, timeout=10)
+
+        if not result:
+            raise RuntimeException("Next page could not be opened after multiple attempts")
 
         wait_for_page_load(self.sb)
 
