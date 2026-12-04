@@ -161,7 +161,7 @@ def evaluate_offer(scraped_job, context):
 	prompt = (
 		Prompts.new()
 		.add_literal(scraped_job.title)
-		.add_literal(f"Location: {scraped_job.location}")
+		.add_literal(f"Office location: {scraped_job.location}")
 		.add_literal(f"Work mode: {', '.join(decode_work_modes(scraped_job.modes)) or 'On-site'}")  # If unknown, assume on-site
 		.add_literal(scraped_job.desc)
 		.build()
