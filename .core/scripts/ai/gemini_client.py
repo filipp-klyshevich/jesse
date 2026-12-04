@@ -54,7 +54,7 @@ def request(prompt, context, request_type, retries=3, retry_timer=5):
 		input_tokens = 0
 
 		try:
-			with genai.Client(api_key=get_rotating_api_key(), http_options={"timeout": 20_000}) as gemini_client:
+			with genai.Client(api_key=get_rotating_api_key(), http_options={"timeout": 15_000}) as gemini_client:
 				gemini_chat = gemini_client.chats.create(model=MODEL_NAME)
 
 				# Request should go through even if token counting fails
