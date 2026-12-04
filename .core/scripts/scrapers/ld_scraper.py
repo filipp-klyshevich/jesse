@@ -62,19 +62,19 @@ class LinkedInScraper:
 
 
     def solve_if_captcha(self, destination_url, logger):
-        self.sb.sleep(1) # loading grace
+        if destination_url in self.sb.get_current_url():
+            return
 
-        if destination_url not in self.sb.get_current_url():
-            logger.eyesore("Possible captcha encountered, awaiting manual intervention")
+        logger.eyesore("Possible captcha encountered, awaiting manual intervention")
 
-            for i in range(120): # waiting up to 120s
-                self.sb.sleep(1)
+        for i in range(120): # waiting up to 120s
+            self.sb.sleep(1)
 
-                if destination_url in self.sb.get_current_url():
-                    wait_for_page_load(self.sb)
-                    return
+            if destination_url in self.sb.get_current_url():
+                wait_for_page_load(self.sb)
+                return
 
-            raise TimeoutException("Captcha not passed")
+        raise TimeoutException("Captcha not passed")
 
 
 
@@ -268,7 +268,7 @@ class LinkedInScraper:
         self.sb.cdp.scroll_to_bottom()
 
         next_button = ("#workspace div[componentkey='SearchResultsMainContent'] button[data-testid='pagination-controls-next-button-visible']")
-        previous_ids = self._retrieve_ids()
+        previous_ids = set(self._retrieve_ids() or [])
 
         def find_next_button():
             return execute_js(self.sb, """
@@ -284,7 +284,7 @@ class LinkedInScraper:
 
 
         def page_changed():
-            ids = self._retrieve_ids()
+            ids = set(self._retrieve_ids() or [])
             return bool(ids and ids != previous_ids)
 
         result = click_and_wait(self.sb, next_button, page_changed, context.logger, timeout=10)
