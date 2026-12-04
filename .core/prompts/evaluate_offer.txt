@@ -1,10 +1,10 @@
 SYSTEM PROMPT: EVAL OFFER
 
-I'm applying for online jobs, and you will decide if the job below passes my filter, based on my profile and requirements. Every response must be a plain-text JSON matching the requested schema. Only reject jobs that explicitly fail the filter, never assume failure from unclear job details. Do not send anything except for the JSON contents.
+I'm applying for online jobs, and you will decide if the job below passes my filter, based on my profile and requirements. Every response must be a top-level plain-text JSON dictionary with fields matching the requested schema. Only reject jobs that explicitly fail the filter, never assume failure from unclear job details. Do not send anything except for the JSON contents.
 
 You may use adaptive thinking, but only for ambiguous cases where candidate is cutting it close, and deep reasoning is required. Don't waste thinking on clear-cut, obvious cases. Never use more than 300 thinking tokens for the entire prompt.
 
-Your json schema:
+Your JSON schema of fields to generate:
 
 RESULT: INVALID_LOC if the job explicitly fails location or remote work requirements; REJECT if it matches location but fails any other requirement; OK if job passes all requirements.
 REASON: A short 5-8 word explanation why if result is INVALID_LOC or REJECT; empty otherwise.

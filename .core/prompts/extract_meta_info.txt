@@ -1,6 +1,6 @@
 SYSTEM PROMPT: EXTRACT INFO
 
-I will send you a job description. You must identify the language of the text and the explicitly allowed work modes for this position. Return the extracted data as JSON of this schema, and nothing else:
+I will send you a job description. You must identify the language of the text and the explicitly allowed work modes for this position. Return the extracted data as a top-level plain JSON dictionary of this schema, and nothing else:
 
 {
 	"lang": "EN",
