@@ -8,7 +8,7 @@ from urllib.parse import quote
 
 from misc.job_mode_bm import encode_work_modes
 from misc.scraped_job import ScrapedJob
-from scrapers.scraper_utils import execute_js, wait_until, wait_for_page_load
+from scrapers.scraper_utils import execute_js, wait_until, wait_for_page_load, click_and_wait
 
 
 
@@ -211,8 +211,6 @@ class LinkedInScraper:
         card_sel = f"{self.JOB_CARDS_SEL}[componentkey='job-card-component-ref-{job_id}']"
         desc_sel = f"#JobDetailsPeopleWhoCanHelpSlot_{job_id} + div span"
 
-        self.sb.cdp.click(card_sel, timeout=5)
-
         def read_details():
             return execute_js(self.sb, r"""
                 const panel = document.querySelector(panelSelector);
@@ -228,7 +226,7 @@ class LinkedInScraper:
                 return {title: linked_title.textContent.trim(), publisher, description, location};
             """, panelSelector=self.DETAIL_PANEL_SEL, descSelector=desc_sel, jobId=job_id)
 
-        result = wait_until(read_details, timeout=10)
+        result = click_and_wait(self.sb, card_sel, read_details, context.logger)
 
         if not result:
             context.logger.interruption(f"Details for {job_id} did not load properly")
@@ -245,8 +243,7 @@ class LinkedInScraper:
             return None
 
         if self.sb.cdp.is_element_visible(more_sel):
-            self.sb.cdp.click(more_sel, timeout=3)
-            result = wait_until(expanded, timeout=3) or result
+            result = click_and_wait(self.sb, more_sel, expanded, context.logger, timeout=3) or result
 
 
         context.logger.plain(f"Scraped details for {result['title']} by {result['publisher']}")
