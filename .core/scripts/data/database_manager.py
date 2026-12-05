@@ -13,7 +13,7 @@ class DatabaseManager:
 
 	def __init__(self, logger):
 		self.logger = logger
-		self.dbConn = sqlite3.connect(f".core/job_records.db")
+		self.dbConn = sqlite3.connect(f"users/job_records.db")
 
 		self.logger.plain(f"Database connection established")
 

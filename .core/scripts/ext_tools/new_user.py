@@ -5,7 +5,7 @@ from pathlib import Path
 from misc.timemaster import curr_date_time
 
 
-with sqlite3.connect("../job_records.db") as conn:
+with sqlite3.connect("../../users/job_records.db") as conn:
     if not conn.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='users'").fetchone():
         print("The users table does not exist")
         exit()
