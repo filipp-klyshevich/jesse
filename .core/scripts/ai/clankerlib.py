@@ -32,17 +32,20 @@ def optimize_desc(job_desc, context):
 		ai_response, req_id = gemini.request(prompt, context, "OPT_DESC", retries=0)
 
 
-	if ai_response:
-		optimization = 1 - len(ai_response) / len(job_desc)
-		context.logger.ai(f"AI optimized desc by {optimization:.1%}")
-		return ai_response
-	else:
+	if not ai_response:
 		if req_id is not None:
 			context.database.invalidate_ai_request(req_id)
 
 		context.logger.interruption(f"AI failed to respond, skipping optimization")
 		return job_desc
 
+
+	if len(ai_response) >= len(job_desc):  # in case AI optimization has failed
+		ai_response = job_desc
+
+	context.logger.ai(f"AI optimized desc by {(1 - len(ai_response) / len(job_desc)):.1%}")
+	return ai_response
+		
 
 
 # ===== Claude ============================================================================
