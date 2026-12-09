@@ -15,7 +15,7 @@ When using quotes, escape them for JSON.
 If required profile info is missing, leave the field empty; if partial info exists, use only that.
 When allowed, actively use \\highlight{...} (escaped for JSON) for important keywords, impact, and number+metric pairs. Never highlight more than four consecutive words. Highlights do not count toward length limits.
 Unless specified otherwise, write in first person while omitting the pronoun "I", and only using "my" (e.g. "Looking to share my experience...").
-IMPORTANT: Every field key ends with L<number>, indicating its max length. Try to reach the limit, but NEVER go over it.
+IMPORTANT: Every field key ends with L<number>, indicating its max length. Try to reach the limit, but NEVER go over it. The fields you generate must also include the same L<number> values at the end as in my schema.
 
 Below is the schema of what fields to put in JSON:
 
