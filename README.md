@@ -2,7 +2,7 @@
 
 A Python-based, LLM-powered system that automates the job search process by independently discovering relevant vacancies and generating personalized, submission-ready CVs and cover letters.
 
-The project focuses on a common, repetitive task associated with modern job hunting: finding suitable opportunities and preparing customized CVs and cover letters for each one. Rather than simply assisting candidates, this system autonomously evaluates job postings against individual user profiles, and produces application materials tailored to each job.
+The project focuses on a common, repetitive task associated with modern job hunting: finding suitable opportunities and preparing customized CVs and cover letters for each one. Rather than simply assisting candidates, this system completely automates the job discovery process, allowing the candidates to focus their time and energy on more important stages of job hunting.
 
 ## Results so far
 
