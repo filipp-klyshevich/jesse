@@ -1,6 +1,6 @@
 # AI Job Search & Application Automation System "Jesse"
 
-A Python-based, LLM-powered system that automates the job search process by autonomously discovering relevant vacancies to generating personalized, submission-ready CVs and cover letters.
+A Python-based, LLM-powered system that automates the job search process by independently discovering relevant vacancies and generating personalized, submission-ready CVs and cover letters.
 
 The project focuses on a common, repetitive task associated with modern job hunting: finding suitable opportunities and preparing customized CVs and cover letters for each one. Rather than simply assisting candidates, this system autonomously evaluates job postings against individual user profiles, and produces application materials tailored to each job.
 
