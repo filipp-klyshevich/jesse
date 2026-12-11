@@ -2,6 +2,7 @@ from pathlib import Path
 import shutil
 import signal
 from threading import Event
+import traceback
 
 from dotenv import load_dotenv
 
@@ -64,8 +65,9 @@ def main():
 
 	except Exception as e:
 		error_level = 1
-		logger.interruption("Encountered unknown exception, stopping the program...")
-		logger.plain(e)
+		logger.interruption("Encountered unhandled exception, stopping the program...")
+		logger.plain(f"{type(e).__name__}: {e}")
+		logger.plain(traceback.format_exc())
 
 
 	# Properly terminating the database
