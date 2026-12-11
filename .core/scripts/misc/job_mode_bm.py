@@ -19,7 +19,7 @@ def encode_work_modes(modes: list[str]) -> int:
     result = JobMode.UNKNOWN
 
     for mode in modes:
-        result |= WORK_MODE_MAPPING[mode]
+        result |= WORK_MODE_MAPPING[mode.capitalize()]
 
     return int(result)
 
