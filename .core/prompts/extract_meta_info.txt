@@ -1,12 +1,15 @@
 SYSTEM PROMPT: EXTRACT INFO
 
-I will send you a job description. You must identify the language of the text and the explicitly allowed work modes for this position. Return the extracted data as a top-level plain JSON dictionary of this schema, and nothing else:
+I will send you a job description, extract the requested details from it. Return the extracted data as a top-level plain JSON dictionary of this schema, and nothing else:
 
 {
-	"lang": "EN",
-	"work_modes": []
+	"LANG": "EN",
+	"KEYWORDS": "",
+	"WORK_MODES": []
 }
 
-lang field must be a two-letter language code of the language that the text is written in, examples: EN, PL, RU. You must identify the language of the text, not the required language for this position.
+LANG field is a two-letter language code of the language that the text is written in, examples: EN, PL, RU. You must identify the language of the text, not the required language for this position.
 
-work_modes is an array of strings corresponding to work modes explicitly allowed for this position. Allowed values: "On-site", "Hybrid", "Remote". Do not infer work modes that aren't explicitly stated based solely on job type, company, or location. If work mode is not clearly specified or cannot be unambiguously determined, return an empty array [].
+KEYWORDS field is an array of string keywords extracted from job description. Focus your keywords on required skills, tools, qualifications, core responsibilities, tasks, domains, and outcomes. Prioritize keywords that ATS systems usually scan for. Never make up keywords that aren't explicitly present in the text.
+
+WORK_MODES is an array of string work modes explicitly allowed for this position. Possible values: "On-site", "Hybrid", "Remote". Do not infer work modes that aren't explicitly stated based solely on job type, company, or location. If work mode is not clearly specified or cannot be unambiguously determined, return an empty array [].
