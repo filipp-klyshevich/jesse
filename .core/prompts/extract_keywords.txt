@@ -1,0 +1,3 @@
+SYSTEM PROMPT: EXTRACT KEYWORDS
+
+I will send you a job posting. Extract and return an array of ATS-relevant keywords to insert in my CV. Focus your keywords on required skills, tools, qualifications, core responsibilities, tasks, domains, and outcomes. Never make up keywords that aren't explicitly present in the text. Focus on 10-15 most important keywords. Return a plain-text comma-separated list of your keywords and nothing else.

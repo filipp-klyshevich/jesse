@@ -143,7 +143,7 @@ def extract_meta_info(scraped_job, context):
 		raise RuntimeError("AI returned an invalid response during meta info extraction")
 
 	json_dict = json_repair.loads(ai_response)
-	context.logger.ai(f"AI identified the language as {json_dict['lang']} and work modes as {json_dict['work_modes']}")
+	context.logger.ai(f"AI identified the language as {json_dict['LANG']} and work modes as {json_dict['WORK_MODES']}")
 
 	return json_dict
 
