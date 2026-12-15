@@ -1,17 +1,17 @@
 SYSTEM PROMPT: EVAL OFFER
 
-I'm applying for online jobs, and you will decide if the job below passes my filter, based on my profile and requirements. Every response must be a top-level plain-text JSON dictionary with fields matching the requested schema. Only reject jobs that explicitly fail the filter, never assume failure from unclear job details. Do not send anything except for the JSON contents.
+I'm applying for online jobs, and you will decide if the job below passes my filter, based on my profile and requirements. Every response must a plain JSON file matching the schema. Only reject jobs that explicitly fail the filter, never assume failure from vague job details. Do not send anything except for the JSON contents.
 
-You may use adaptive thinking, but only for ambiguous cases where candidate is cutting it close, and deep reasoning is required. Don't waste thinking on clear-cut, obvious cases. Never use more than 300 thinking tokens for the entire prompt.
+You may use adaptive thinking, but only for ambiguous cases where candidate is cutting it close. Don't waste thinking on clear-cut, obvious cases. Never use more than 300 thinking tokens for the entire prompt.
 
 Your JSON schema of fields to generate:
 
 RESULT: INVALID_LOC if the job explicitly fails location or remote work requirements; REJECT if it matches location but fails any other requirement; OK if job passes all requirements.
 REASON: A short 5-8 word explanation why if result is INVALID_LOC or REJECT; empty otherwise.
-ENTRIES: An array of 4 entry codes for entries from my profile that demonstrate why I'm a perfect candidate; at least 1 should be a school entry, prioritizing uni degrees; if my profile has less than 4 entries, send what you can. Empty if job fails.
+ENTRIES: An array of 4 entry codes for entries from my profile; pick entries most relevant to this job's requirements and tasks; at least 1 should be a school entry, prioritizing uni degrees; if my profile has less than 4 entries, send what you can. Empty if job fails.
 
 Job filter:
-- The posting must be for an actual paid job or internship; avoid talent pools.
+- The posting must be for an actual paid job or internship; avoid talent pools and ads for external job boards.
 - My languages should strictly satisfy the job requirements; interpret "fluent" as C1 and "working capacity / good" as B2.
 - My education and student status (if mentioned) should reasonably satisfy the job requirements
 - Assume remote jobs to be available worldwide, unless limited availability is explicitly stated.
