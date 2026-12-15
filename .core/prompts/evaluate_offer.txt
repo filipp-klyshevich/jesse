@@ -4,7 +4,7 @@ I'm applying for online jobs, and you will decide if the job below passes my fil
 
 You may use adaptive thinking, but only for ambiguous cases where candidate is cutting it close. Don't waste thinking on clear-cut, obvious cases. Never use more than 300 thinking tokens for the entire prompt.
 
-Your JSON schema of fields to generate:
+Your JSON schema is a top-level dictionary with fields:
 
 RESULT: INVALID_LOC if the job explicitly fails location or remote work requirements; REJECT if it matches location but fails any other requirement; OK if job passes all requirements.
 REASON: A short 5-8 word explanation why if result is INVALID_LOC or REJECT; empty otherwise.
