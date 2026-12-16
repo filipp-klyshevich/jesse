@@ -185,6 +185,36 @@ def evaluate_offer(scraped_job, context):
 
 
 
+def extract_keywords(scraped_job, context):
+	context.logger.ai("Extracting keywords...")
+
+	system_prompt = (
+		Prompts.new()
+		.add_file_prompt("extract_keywords")
+		.add_literal(f"Below is the job description:")
+		.build()
+	)
+
+	prompt = (
+		Prompts.new()
+		.add_literal(f"{scraped_job.title} by {scraped_job.publisher}")
+		.add_literal(scraped_job.desc)
+		.build()
+	)
+
+	ai_response, req_id = claude.request_haiku(prompt, system_prompt, 150, context, "KEYWORDS")
+
+	if not ai_response:
+		if req_id is not None:
+			context.database.invalidate_ai_request(req_id)
+
+		raise RuntimeError("AI returned an invalid response while extracting keywords")
+
+	context.logger.ai(f"AI extracted keywords: {ai_response}")
+	return ai_response
+
+
+
 def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context):
 	context.logger.ai("Generating params for CV...")
 
