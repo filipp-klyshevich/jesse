@@ -215,7 +215,7 @@ def extract_keywords(scraped_job, context):
 
 
 
-def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context):
+def generate_cv_args(scraped_job, keywords, entries, max_bullets_entry, recorder, context):
 	context.logger.ai("Generating params for CV...")
 
 	emb_mode = context.candidate_profile.get_static_data("EMBELLISHMENT-MODE")
@@ -246,6 +246,7 @@ def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context)
 		Prompts.new()
 		.add_literal(f"Only use profile entries {str(entries)} and additional skills section; when generating bullets, do exactly {max_bullets_entry} per entry. Job description:")
 		.add_literal(f"Title: {scraped_job.title}")
+		.add_literal(f"Keywords: {keywords}")
 		.add_literal(scraped_job.desc)
 		.build()
 	)
@@ -267,7 +268,7 @@ def generate_cv_args(scraped_job, entries, max_bullets_entry, recorder, context)
 
 
 
-def generate_cover_body(scraped_job, entries, recorder, context):
+def generate_cover_body(scraped_job, keywords, entries, recorder, context):
 	context.logger.ai("Generating body for cover...")
 
 	system_prompt = (
@@ -282,6 +283,7 @@ def generate_cover_body(scraped_job, entries, recorder, context):
 		Prompts.new()
 		.add_literal(f"Only use info from entries {str(entries)} in my profile. Role description:")
 		.add_literal(f"{scraped_job.title} published by {scraped_job.publisher}")
+		.add_literal(f"Keywords: {keywords}")
 		.add_literal(scraped_job.desc)
 		.build()
 	)

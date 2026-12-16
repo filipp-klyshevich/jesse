@@ -237,7 +237,7 @@ class JobSearchWorkflow:
 			return
 
 		if result != "OK":
-			self.database.record_job(job_details_unopt, curr_date_time(), result, verdict_data=reason, stage="EVALUATION")  # recording unopt. desc is intentional
+			self.database.record_job(job_details_unopt, curr_date_time(), result, verdict_data=reason, stage="EVALUATION")
 			self.add_patience(-2)
 			return
 
@@ -260,12 +260,15 @@ class JobSearchWorkflow:
 		max_bullets_entry, total_extra_bullets = pdfmaster.extra_bullets_per_entry(entries, dynamic_entries)
 
 
+		# Extracting keywords
+		keywords = clankerlib.extract_keywords(job_details_unopt, self)  # using unopt desc is intentional
+
 		# Generating PDF args
-		cv_args = clankerlib.generate_cv_args(job_details, entries, max_bullets_entry, recorder, self)
+		cv_args = clankerlib.generate_cv_args(job_details, keywords, entries, max_bullets_entry, recorder, self)
 		cv_args = self.assert_args_length(cv_args)
 
 		if self.candidate_profile.should_generate_cover():
-			cv_args["COVER-LETTER-BODY-L1600"] = clankerlib.generate_cover_body(job_details, entries, recorder, self)
+			cv_args["COVER-LETTER-BODY-L1600"] = clankerlib.generate_cover_body(job_details, keywords, entries, recorder, self)
 		
 
 		# Adding static data and technical args
