@@ -210,13 +210,13 @@ class JobSearchWorkflow:
 
 		job_details_unopt = ScrapedJob(
 			*job_details_unopt.pack_tuple(6),
-			job_details_unopt.modes | encode_work_modes(meta_info["work_modes"]),
+			job_details_unopt.modes | encode_work_modes(meta_info["WORK_MODES"]),
 			job_details_unopt.desc
 		)
 
 
 		# Filtering by language
-		lang_code = meta_info["lang"]
+		lang_code = meta_info["LANG"]
 		result = filters.is_valid_lang(lang_code, self)
 
 		if not result:
