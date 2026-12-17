@@ -202,7 +202,7 @@ def extract_keywords(scraped_job, context):
 		.build()
 	)
 
-	ai_response, req_id = claude.request_haiku(prompt, system_prompt, 150, context, "KEYWORDS")
+	ai_response, req_id = claude.request_haiku(prompt, system_prompt, 200, context, "KEYWORDS")
 
 	if not ai_response:
 		if req_id is not None:
