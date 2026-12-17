@@ -13,7 +13,7 @@ class WorkerThreadManager:
         next_tick = monotonic() + 1
 
         while not future.done():
-            wait((future,), timeout=0.25)
+            wait((future,), timeout=3)
 
             if future.done():
                 break

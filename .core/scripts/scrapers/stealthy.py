@@ -2,8 +2,8 @@ import random
 
 
 class Stealthy:
-    def __init__(self, sb):
-        self.sb = sb
+    def __init__(self, scraper):
+        self.scraper = scraper
 
 
     def click_random_element(self):

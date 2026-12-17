@@ -1,3 +1,4 @@
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import shutil
 import signal
@@ -59,8 +60,8 @@ def main():
 
 
 		# Launching the main workflow
-		with LinkedInScraper() as scraper:
-			workflow = JobSearchWorkflow(scraper, candidate_profile, database, logger, stop_event)
+		with LinkedInScraper() as scraper, ThreadPoolExecutor(max_workers=1) as thread_executor:
+			workflow = JobSearchWorkflow(scraper, thread_executor, candidate_profile, database, logger, stop_event)
 			workflow.run()
 
 	except Exception as e:
