@@ -6,9 +6,9 @@ from misc.job_file_record import JobFileRecord
 from misc.job_mode_bm import encode_work_modes
 from misc.scraped_job import ScrapedJob
 from misc.timemaster import curr_date_time, get_formatted_cover_date
-from misc.worker_thread_manager import WorkerThreadManager
 import process.filters as filters
 import process.pdfmaster as pdfmaster
+from scraper.stealthy import Stealthy
 
 
 
@@ -20,8 +20,7 @@ class JobSearchWorkflow:
 		self.logger = logger
 		self.stop_event = stop_event
 
-		self.worker_thread = WorkerThreadManager(thread_executor, self)
-		self.stealthy = (self.scraper)
+		self.stealthy = Stealthy(thread_executor, self)
 
 		self.patience = self.get_max_patience()
 		self.gemini_down = False
