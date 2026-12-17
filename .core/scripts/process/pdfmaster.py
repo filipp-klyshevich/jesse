@@ -194,7 +194,8 @@ def compile_pdf(file_name, plain_tex, recorder, context):
 	comp_dir = output_tex_file.parent.resolve()
 	aux_folder = context.candidate_profile.get_aux_folder()
 
-	comp_result = subprocess.run(
+	comp_result = context.stealthy.run_while_waiting(
+		subprocess.run,
 		args=[
 			"latexmk",
 			"-xelatex",

@@ -23,7 +23,7 @@ class Stealthy:
 
         action()"""
 
-        print("EXECUTING RANDOM STEALTHY FUNCTION")
+        self.context.logger.eyesore("SIMULATING HUMAN ACTION")
 
 
 

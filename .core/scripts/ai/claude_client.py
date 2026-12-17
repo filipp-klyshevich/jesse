@@ -74,7 +74,7 @@ def _request(prompt, system_prompt, exp_max_tokens, context, request_type, model
 				sent_timestamp = curr_date_time()
 				req_time = time.perf_counter()
 
-				ai_response = client.messages.create(**request_params)
+				ai_response = context.stealthy.run_while_waiting(client.messages.create, **request_params)
 
 			break  # Indicates success
 

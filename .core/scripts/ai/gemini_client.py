@@ -67,7 +67,7 @@ def request(prompt, context, request_type, retries=3, retry_timer=5):
 				sent_timestamp = curr_date_time()
 				req_time = time.perf_counter()
 
-				ai_response = gemini_chat.send_message(prompt)
+				ai_response = context.stealthy.run_while_waiting(gemini_chat.send_message, prompt)
 
 			break # Indicates success
 
