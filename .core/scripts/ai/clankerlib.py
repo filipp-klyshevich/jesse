@@ -221,15 +221,15 @@ def generate_cv_args(scraped_job, keywords, entries, max_bullets_entry, recorder
 	emb_mode = context.candidate_profile.get_static_data("EMBELLISHMENT-MODE")
 
 	emb_title_rules = [
-		"Keep past work and project titles as they are.",
-		"You may ATS-optimize project names.",
-		"You must aggresively ATS-optimize past work and project titles, without implying higher seniority or different scope."
+		"Keep past titles and project names unchanged.",
+		"Keep past titles unchanged. Optimize project names for ATS.",
+		"Always aggresively ATS-optimize past titles and project names, without implying higher seniority or scope."
 	][emb_mode]
 
 	emb_skill_rules = [
-		"Only add skills mentioned in my profile.",
-		"Assume I have all required soft skills.",
-		"Assume I have all required skills. Do not assume niche programming or software expertise unless it's mentioned in my profile."
+		"Only add skills explicitly mentioned in my profile or past jobs.",
+		"Assume I have all required soft skills. Only add hard skills explicitly mentioned in my profile or past jobs.",
+		"Assume I have all required soft and hard skills. Only add specific named software if mentioned in my profile or past jobs."
 
 	][emb_mode]
 
