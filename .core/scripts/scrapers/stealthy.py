@@ -9,6 +9,8 @@ class Stealthy:
         self.executor = executor
         self.context = context
 
+        self.cooldown = 5.0
+
 
 
     def simulate_human(self):
@@ -17,7 +19,7 @@ class Stealthy:
             self.context.scraper.accidental_scroll
         ]
 
-        action = actions[random.randint(0, len(actions))]
+        action = random.choice(actions)
 
         action()"""
 
@@ -27,16 +29,17 @@ class Stealthy:
 
     def run_while_waiting(self, func, *args, **kwargs):
         future = self.executor.submit(func, *args, **kwargs)
-        next_tick = monotonic() + 1
         is_broken = False
 
         while not future.done():
-            wait((future,), timeout=random.randint(2, 5))
+            started = monotonic()
+            wait((future,), timeout=0.25)
+            self.cooldown -= monotonic() - started
 
             if future.done():
                 break
 
-            if not is_broken and self.context.still_running() and monotonic() >= next_tick:
+            if not is_broken and self.context.still_running() and self.cooldown <= 0:
                 try:
                     self.simulate_human()
 
@@ -44,6 +47,6 @@ class Stealthy:
                     self.context.logger.interruption(f"Stealthy activity failed with {e}, temporarily disabling it")
                     is_broken = True
 
-                next_tick = monotonic() + 1
+                self.cooldown = random.uniform(2, 5)
 
         return future.result()
