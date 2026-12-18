@@ -8,7 +8,7 @@ from misc.scraped_job import ScrapedJob
 from misc.timemaster import curr_date_time, get_formatted_cover_date
 import process.filters as filters
 import process.pdfmaster as pdfmaster
-from scraper.stealthy import Stealthy
+from scrapers.stealthy import Stealthy
 
 
 
