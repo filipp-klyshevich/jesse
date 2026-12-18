@@ -84,12 +84,16 @@ class LinkedInScraper:
         candidate_profile = context.candidate_profile
         exp_levels = candidate_profile.get_static_data("FILTER-EXP-LEVELS")
         empl_types = candidate_profile.get_static_data("FILTER-EMPL-TYPES")
+
+        remote_only = location_data["MODES"] == ["remote"]
+        part_time_only = empl_types == ["part-time"]
         internships_only = exp_levels == ["internship"]
 
 
         # Specific prompt directions for LD's AI search
-        promptDirections = "internship%20" if internships_only else ""
-        promptDirections += "part-time%20" if empl_types == ["part-time"] else "" 
+        promptDirections = "remote%20" if remote_only else ""
+        promptDirections += "part-time%20" if part_time_only else ""
+        promptDirections += "internship%20" if internships_only else ""
 
 
         # Geo ID and keyword search query
