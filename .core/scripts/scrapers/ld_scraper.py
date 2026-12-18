@@ -1,4 +1,5 @@
 import os
+import random
 import re
 import time
 
@@ -15,6 +16,8 @@ from scrapers.scraper_utils import execute_js, wait_until, wait_for_page_load, c
 class LinkedInScraper:
     JOB_CARDS_SEL = "#workspace div[componentkey='SearchResultsMainContent'] div[role='button'][componentkey^='job-card-component-ref']"
     DETAIL_PANEL_SEL = "div[data-sdui-screen*='SemanticJobDetails']"
+
+    START_URL = "www.linkedin.com/jobs/"
 
 
     def __enter__(self):
@@ -39,14 +42,12 @@ class LinkedInScraper:
 
     def login(self, context):
         context.logger.plain("Logging in to LinkedIn...")
-
-        start_url = "www.linkedin.com/jobs/"
         
         for attempt in range(3):
-            self.sb.goto(start_url)
+            self.sb.goto(START_URL)
             wait_for_page_load(self.sb)
 
-            if start_url in self.sb.get_current_url():
+            if START_URL in self.sb.get_current_url():
                 break  # indicates success
         else:
             raise TimeoutException(f"Failed to open LD's login page, stuck on {self.sb.get_current_url()}")
@@ -55,7 +56,7 @@ class LinkedInScraper:
         self.sb.type("#session_password", os.getenv("LD_PASSWORD") + "\n")
         wait_for_page_load(self.sb)
 
-        self.solve_if_captcha(start_url, context.logger)
+        self.solve_if_captcha(START_URL, context.logger)
 
         context.logger.success("Login successful")
 
@@ -97,7 +98,7 @@ class LinkedInScraper:
 
 
         # Geo ID and keyword search query
-        target_url = "www.linkedin.com/jobs/search/"
+        target_url = START_URL + "search/"
         target_url += "?geoId=" + location_data.get("GEO-ID")
         
         encoded_query = quote(boolean_search.replace('"', ''), safe="")
@@ -263,6 +264,35 @@ class LinkedInScraper:
             result['location'] if result['location'] else job_preview.location, job_preview.modes,
             result["description"].strip()
         )
+
+
+
+    def random_click(self, context):
+        if START_URL in self.sb.get_current_url():
+            return False
+
+        # Safe means not leading to other pages
+        safe_elements = {
+            f"{self.DETAIL_PANEL_SEL} button[aria-label='More options']:has(> span)": "More job options",
+            "#msg-overlay > div > header div:has(> #msg-overlay-list-bubble-header__button)": "Expand chats",
+            "nav > ul > li > button[aria-label='More']:has(svg#bars-outline-medium)": "More tabs"
+        }
+
+        visible_elements = [ sel for sel in safe_elements.keys() if self.sb.cdp.is_element_visible(sel) ]
+
+        if not visible_elements:
+            return False
+
+        selector = random.choice(visible_elements)
+        context.logger.eyesore(f"Clicking element '{safe_elements[selector]}'")
+
+        try:
+            self.sb.cdp.click(selector, timeout=1, scroll=False)
+        except Exception as e:
+            context.logger.interruption(f"Failed to click element '{safe_elements[selector]}' with {e}")
+            return False
+
+        return True
 
 
 

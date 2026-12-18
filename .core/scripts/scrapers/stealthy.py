@@ -14,16 +14,14 @@ class Stealthy:
 
 
     def simulate_human(self):
-        """actions = [
+        actions = [
             self.context.scraper.random_click,
             self.context.scraper.accidental_scroll
         ]
 
         action = random.choice(actions)
 
-        action()"""
-
-        self.context.logger.eyesore("SIMULATING HUMAN ACTION")
+        action()
 
 
 
