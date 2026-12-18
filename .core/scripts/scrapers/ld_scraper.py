@@ -296,6 +296,26 @@ class LinkedInScraper:
 
 
 
+    def accidental_scroll(self, context):
+        if START_URL in self.sb.get_current_url():
+            return False
+
+        selector = "#workspace div[componentkey='SearchResultsMainContent']"
+        amount = random.choice((-50, 50))
+
+        context.logger.eyesore(f"Scrolling page by {amount}")
+
+        return execute_js(self.sb, """
+            const el = document.querySelector(selector);
+            if (!el) return false;
+
+            const previous = el.scrollTop;
+            el.scrollBy({ top: amount, behavior: "smooth" });
+            return el.scrollTop !== previous;
+        """, selector=selector, amount=amount)
+
+
+
     def try_next_page(self, context):
         context.logger.plain("Going to the next page...")
 
